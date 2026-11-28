@@ -108,12 +108,13 @@ interface Episode {
   slug: string;
   driveFileId: string;
   audioFile?: string;
+  status?: "live" | "refreshing";
   description: string;
   tag: string;
 }
 
 const DRIVE_FOLDER_URL =
-  "https://drive.google.com/drive/folders/1DPUJCRCBx5gU3Y1kAS8_YWohYlKl9OE2";
+  "https://drive.google.com/drive/folders/14y4jmA9A3caHIWPoRBX0sbtJ0GUGV-fR";
 
 const drivePreviewUrl = (fileId: string) =>
   `https://drive.google.com/file/d/${fileId}/preview`;
@@ -125,389 +126,182 @@ const driveDownloadUrl = (fileId: string) =>
   `https://drive.google.com/uc?export=download&id=${fileId}`;
 
 const EPISODES: Episode[] = [
-  // ── SEASON 1 (24 FULL 1080P VIDEO BROADCASTS) ─────────────────────────────
+  // ── SEASON 1: THE FOUR-COLOR VAULT (CANONICAL BOOK ONE · 1080P HD MASTERS) ──
   {
     id: "ep-01",
     number: 1,
     code: "S1 · EP 01",
     collection: "season-1",
-    title: "The $130 Check That Bought Superman",
-    subtitle: "The Genesis of Sequential Art Equities",
-    duration: "48m 09s",
-    slug: "the-130-dollar-check-that-bought-superman",
-    driveFileId: "1uHeu-HExGOcDQaF2ynry73DP4WJzUG7t",
-    audioFile: "/audio/podcasts/the-130-dollar-check-that-bought-superman.m4a",
+    title: "From Newsprint Relics to The Room Test",
+    subtitle: "Prologue & Chapter 1 · Book One by Gregory D. Goyins",
+    duration: "Audio Refreshing",
+    slug: "s1-ep01-from-newsprint-relics-to-the-room-test",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "Marcus Vance and Elena Rostov dissect the fateful 1938 check cut to Jerry Siegel and Joe Shuster, tracing how an unheralded 10-cent pamphlet became the most valuable paper asset in human history.",
-    tag: "ORIGIN & PROPERTY RIGHTS",
+      "Marcus Vance and Dr. Elena Rostovo open The Four-Color Vault with the Prologue and Chapter 1: why ten-cent disposable newsprint entered fine-art rooms, and how Panel Profits trains collectors in a 100% virtual-currency simulation with zero real money at risk.",
+    tag: "BOOK ONE · CH 01",
   },
   {
     id: "ep-02",
     number: 2,
     code: "S1 · EP 02",
     collection: "season-1",
-    title: "Why Ten-Cent Comics Rival Fine Art",
-    subtitle: "Mechanical Reproduction vs. The Salon Vitrine",
-    duration: "51m 43s",
-    slug: "why-ten-cent-comics-rival-fine-art",
-    driveFileId: "1EctBRxQauYaKgIuekGHckL0A7fJTzPLE",
-    audioFile: "/audio/podcasts/why-ten-cent-comics-rival-fine-art.m4a",
+    title: "Genesis (1895–1955): Platinum, Golden & Atomic",
+    subtitle: "Chapter 2 · Semantic-Matched 1080p HD Broadcast Master",
+    duration: "47m 14s",
+    slug: "s1-ep02-genesis-1895-1955-platinum-golden-atomic",
+    driveFileId: "1ZEWj5FflpgDbwdjHJLfWghNK3Hkmqz0k",
+    audioFile: "/audio/podcasts/s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a",
+    status: "live",
     description:
-      "An actuarial investigation into Walter Benjamin's theory of mechanical reproduction. Why mass-printed wood pulp shattered the private dealer oligopoly and outpaced traditional European masters.",
-    tag: "FINE ART PARITY",
+      "Marcus Vance and Dr. Elena Rostovo trace six foundational decades from Victorian newspaper strips and Platinum Age prototypes through Action Comics #1, wartime scrap drives, and the 1954 censorship crucible.",
+    tag: "1080P HD · LIVE",
   },
   {
     id: "ep-03",
     number: 3,
     code: "S1 · EP 03",
     collection: "season-1",
-    title: "Why Action Comics Outpriced Picasso",
-    subtitle: "Condition Scarcity & The Parity Inversion",
-    duration: "42m 13s",
-    slug: "why-action-comics-outpriced-picasso",
-    driveFileId: "14vDCJzrwhYk4cDGVvTR9fVcwq2-lphly",
-    audioFile: "/audio/podcasts/why-action-comics-outpriced-picasso.m4a",
+    title: "The Other Precious Metals: Silver & Bronze",
+    subtitle: "Chapter 3 · Semantic-Matched 1080p HD Broadcast Master",
+    duration: "44m 24s",
+    slug: "s1-ep03-the-other-precious-metals",
+    driveFileId: "1z-Wvs-1ZwMJb4XJNMCv2iOSPkndutwhJ",
+    audioFile: "/audio/podcasts/s1-ep03-the-other-precious-metals.m4a",
+    status: "live",
     description:
-      "Picasso painted for sovereign dynasties and private salons. Action Comics #1 was printed for millions and pulped by millions. How survival attrition created unprecedented exponential value.",
-    tag: "AUCTION FORENSICS",
+      "From Showcase #4 and the Marvel creative explosion to the 1970s Bronze Age, direct-market comic shops, and the emergence of the first institutional collector census and price-guide discipline.",
+    tag: "1080P HD · LIVE",
   },
   {
     id: "ep-04",
     number: 4,
     code: "S1 · EP 04",
     collection: "season-1",
-    title: "How Comic Books Beat Salvador Dalí",
-    subtitle: "Surrealism, Destino, and Sequential Currency",
-    duration: "1h 00m 52s",
-    slug: "how-comic-books-beat-salvador-dali",
-    driveFileId: "1Qfes_hLQAxYSjLhqbnWpLgMxj2Qwfc8S",
-    audioFile: "/audio/podcasts/how-comic-books-beat-salvador-dali.m4a",
+    title: "The Modern & Postmodern Ledger (1985–Present)",
+    subtitle: "Chapter 4 · Semantic-Matched 1080p HD Broadcast Master",
+    duration: "42m 32s",
+    slug: "s1-ep04-the-modern-and-postmodern-ledger",
+    driveFileId: "12elXWBXJpdi1QyDiXawrs9AZ5fsAxQdo",
+    audioFile: "/audio/podcasts/s1-ep04-the-modern-and-postmodern-ledger.m4a",
+    status: "live",
     description:
-      "Dissecting the surrealist collision: Dalí's aborted Destino project, comic page grammar as subconscious dream architecture, and how comic grails outstripped post-war surrealist canvases.",
-    tag: "SURREALIST ARBITRAGE",
+      "Dissecting the 1990s polybagged speculator bubble, the 1996 retail bust, third-party ultrasonic encapsulation in 2000, and how digital census ledgers reshaped modern sequential-art collecting.",
+    tag: "1080P HD · LIVE",
   },
   {
     id: "ep-05",
     number: 5,
     code: "S1 · EP 05",
     collection: "season-1",
-    title: "How Warhol Turned Cheap Comics Into Millions",
-    subtitle: "The Pop Vitrine & The Re-Appropriation Tax",
-    duration: "24m 55s",
-    slug: "how-warhol-turned-cheap-comics-into-millions",
-    driveFileId: "1jjNsYJJK0Bk-KhroRlFnNpNb4iscFhkq",
-    audioFile: "/audio/podcasts/how-warhol-turned-cheap-comics-into-millions.m4a",
+    title: "The Secular Temple & The Virtual-Currency Simulation",
+    subtitle: "Chapter 5 · Zero Real Money · Educational Market Training Tool",
+    duration: "Audio Refreshing",
+    slug: "s1-ep05-the-secular-temple",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "Pop art lifted panel art from newsstand pulp to museum pedestals. But the underlying source material—the raw comic books—eventually outperformed the Pop canvases that copied them.",
-    tag: "POP ART REVERSAL",
+      "How Panel Profits models a real financial exchange using 100% virtual game currency, simulated brokers, and simulated clients—so you practice reading market mechanics risk-free before ever buying real comics at auction.",
+    tag: "SIMULATION · CH 05",
   },
   {
     id: "ep-06",
     number: 6,
     code: "S1 · EP 06",
     collection: "season-1",
-    title: "Valuing Comic Books Like Rembrandt",
-    subtitle: "Condition Convexity, Chiaroscuro & Pulp Preservation",
-    duration: "13m 55s",
-    slug: "valuing-comic-books-like-rembrandt",
-    driveFileId: "1MEMCoSsmk5oXFPoTrVOr4VlDIPDIGFxn",
-    audioFile: "/audio/podcasts/valuing-comic-books-like-rembrandt.m4a",
+    title: "The CE70 Index & Simulated Derivatives",
+    subtitle: "Chapter 6 · Modeling Real Benchmark Mechanics Risk-Free",
+    duration: "Audio Refreshing",
+    slug: "s1-ep06-the-ce70-index-and-derivatives",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "Prologue to Panel Profits: The Valhalla of American Gods. Why CGC 9.8 condition grades command higher market liquidity than seventeenth-century Dutch Golden Age oil etchings.",
-    tag: "BOOK PROLOGUE",
+      "Inside the 70-comic CE70 benchmark and virtual-currency derivative contracts: how simulated options, futures, and index weighting mirror real institutional markets without a single real dollar changing hands.",
+    tag: "SIMULATION · CH 06",
   },
   {
     id: "ep-07",
     number: 7,
     code: "S1 · EP 07",
     collection: "season-1",
-    title: "Why Blank Space Makes Comics Valuable",
-    subtitle: "Cognitive Closure & McCloud's Actuarial Gutter",
-    duration: "54m 01s",
-    slug: "why-blank-space-makes-comics-valuable",
-    driveFileId: "1hpDqB3duJlnfifnJnVWtgCr2DfMdb3qs",
-    audioFile: "/audio/podcasts/why-blank-space-makes-comics-valuable.m4a",
+    title: "Non-Linear Progression & Market State Spaces",
+    subtitle: "Chapter 7 · Volatility Surfaces & Virtual-Currency Risk Drills",
+    duration: "Audio Refreshing",
+    slug: "s1-ep07-non-linear-progression",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "The economic value of what is not drawn. Examining Nick Sousanis's Unflattening, Scott McCloud's gutter mechanics, and how cognitive participation drives psychological and financial lock-in.",
-    tag: "COGNITIVE VALUATION",
+      "Why real collectible markets move in sudden non-linear regime shifts rather than smooth straight lines—and how practicing inside a zero-real-money simulation builds composure for real auction rooms.",
+    tag: "SIMULATION · CH 07",
   },
   {
     id: "ep-08",
     number: 8,
     code: "S1 · EP 08",
     collection: "season-1",
-    title: "How Rare Comic Books Became Sovereign Assets",
-    subtitle: "From Dime Racks to Institutional Vaults",
-    duration: "28m 49s",
-    slug: "how-rare-comic-books-became-sovereign-assets",
-    driveFileId: "1obV31QZcSmeE3RaO3_gowe8jyjGE2JFH",
-    audioFile: "/audio/podcasts/how-rare-comic-books-became-sovereign-assets.m4a",
+    title: "The University & The Simulated Trading Desk",
+    subtitle: "Chapter 8 · Flight-Simulator Training Before Real Auctions",
+    duration: "Audio Refreshing",
+    slug: "s1-ep08-the-university-and-the-trading-desk",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "The migration of certified sequential art into Swiss freeports, offshore trust funds, and actuarial balance sheets as an uncorrelated alternative store of value.",
-    tag: "INSTITUTIONAL FINANCE",
+      "Just as commercial pilots master emergencies inside a Boeing 777 flight simulator before touching real passengers, Panel Profits pairs structured curriculum with simulated order-book execution using strictly virtual game funds.",
+    tag: "SIMULATION · CH 08",
   },
   {
     id: "ep-09",
     number: 9,
     code: "S1 · EP 09",
     collection: "season-1",
-    title: "Why America Burned Its Comic Books",
-    subtitle: "Fredric Wertham, Senate Crucible & Supply Destruction",
-    duration: "53m 28s",
-    slug: "why-america-burned-its-comic-books",
-    driveFileId: "1fyruMagGJ9_X0ZUmOeSVccodaqvUC73D",
-    audioFile: "/audio/podcasts/why-america-burned-its-comic-books.m4a",
+    title: "Career Authority & Segregated Simulation Sheets",
+    subtitle: "Chapter 9 · Simulated Clients, Brokers & Fiduciary Discipline",
+    duration: "Audio Refreshing",
+    slug: "s1-ep09-career-authority-and-segregated-sheets",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "The 1954 moral panic and Senate hearings ignited community bonfires across America. How catastrophic supply destruction laid the mathematical foundation for surviving pre-Code grails.",
-    tag: "SUPPLY CRUCIBLE",
+      "How simulated institutional desks, fiduciary mandates, and segregated virtual balance sheets teach real-world position sizing and conflict-of-interest guardrails with zero real money changing hands.",
+    tag: "SIMULATION · CH 09",
   },
   {
     id: "ep-10",
     number: 10,
     code: "S1 · EP 10",
     collection: "season-1",
-    title: "Why Action Comics #1 Is Worth Millions",
-    subtitle: "The 0.1% Survival Metric & The Nicolas Cage Copy",
-    duration: "50m 51s",
-    slug: "why-action-comics-1-is-worth-millions",
-    driveFileId: "1L8QVi4nrMQm34myWvujVicafYqvD2PSm",
-    audioFile: "/audio/podcasts/why-action-comics-1-is-worth-millions.m4a",
+    title: "The Twenty-Five Simulated Firms",
+    subtitle: "Chapter 10 · Institutional Simulants Across Five Market Archetypes",
+    duration: "Audio Refreshing",
+    slug: "s1-ep10-the-twenty-five-firms",
+    driveFileId: "",
+    status: "refreshing",
     description:
-      "Tracing the verified 2026 fifteen-million-dollar private sale of the Nicolas Cage CGC 9.0 copy. Why survival attrition and global character equity converge into the pinnacle blue-chip asset.",
-    tag: "CENSUS LEDGER",
-  },
-  {
-    id: "ep-11",
-    number: 11,
-    code: "S1 · EP 11",
-    collection: "season-1",
-    title: "How Action Comics #1 Survived Mass Pulping",
-    subtitle: "World War II Paper Drives & Organic Lignin Decay",
-    duration: "23m 02s",
-    slug: "how-action-comics-1-survived-mass-pulping",
-    driveFileId: "1JXyEECDlJCzWmWtFrt5GlXH5foPUjSKh",
-    audioFile: "/audio/podcasts/how-action-comics-1-survived-mass-pulping.m4a",
-    description:
-      "Wartime scrap drives shredded over 90% of Golden Age print runs. How the survivors escaped pulping and slow acid self-destruction to become the rarest modern cultural artifacts.",
-    tag: "SURVIVOR ARCHAEOLOGY",
-  },
-  {
-    id: "ep-12",
-    number: 12,
-    code: "S1 · EP 12",
-    collection: "season-1",
-    title: "The 32-Dimensional Math of Market Progression",
-    subtitle: "State Manifolds & Non-Linear Valuation Mechanics",
-    duration: "25m 17s",
-    slug: "the-32-dimensional-math-of-market-progression",
-    driveFileId: "1W5CpiN6WKp9a3rtCHgSxQrKbuBBPfGtv",
-    audioFile: "/audio/podcasts/the-32-dimensional-math-of-market-progression.m4a",
-    description:
-      "Marcus Vance presents the quantitative mathematical engine from Chapter 07: moving beyond simple linear sales averages to multi-dimensional state spaces and volatility surfaces.",
-    tag: "QUANTITATIVE ENGINE",
-  },
-  {
-    id: "ep-13",
-    number: 13,
-    code: "S1 · EP 13",
-    collection: "season-1",
-    title: "Why Crumbling Comic Books Outperform Gold",
-    subtitle: "Macroeconomic Inelasticity & The Alpha of Imperfection",
-    duration: "56m 55s",
-    slug: "why-crumbling-comic-books-outperform-gold",
-    driveFileId: "1jpD2tKGLDMsVOJgHeIthZ0ZNORh85yW0",
-    audioFile: "/audio/podcasts/why-crumbling-comic-books-outperform-gold.m4a",
-    description:
-      "Comparing 50-year compound annual growth rates of investment-grade comics against bullion, the S&P 500, and commercial real estate. Why non-reproducible cultural supply creates true alpha.",
-    tag: "MACRO ALPHA",
-  },
-  {
-    id: "ep-14",
-    number: 14,
-    code: "S1 · EP 14",
-    collection: "season-1",
-    title: "The Brutal Economics of Vintage Comics",
-    subtitle: "Dealer War Stories, Shadow Spreads & Liquidity Traps",
-    duration: "42m 55s",
-    slug: "the-brutal-economics-of-vintage-comics",
-    driveFileId: "1RggOjhAQVKwnvjceUKLfF-W-22tuKwYs",
-    audioFile: "/audio/podcasts/the-brutal-economics-of-vintage-comics.m4a",
-    description:
-      "Elena and Marcus lift the veil on backstage convention floor deals, hidden auction shill rings, and the bid-ask spreads that catch amateur collectors off guard.",
-    tag: "DEALER FORENSICS",
-  },
-  {
-    id: "ep-15",
-    number: 15,
-    code: "S1 · EP 15",
-    collection: "season-1",
-    title: "How Wall Street Trades Rare Comic Books",
-    subtitle: "Order Book Microstructure & Actuarial Depth",
-    duration: "59m 31s",
-    slug: "how-wall-street-trades-rare-comic-books",
-    driveFileId: "1m_GspxRFRscfTFRPvuQWH-ZzFqxir7dc",
-    audioFile: "/audio/podcasts/how-wall-street-trades-rare-comic-books.m4a",
-    description:
-      "Translating proprietary trading desk methodologies—limit orders, margin haircuts, and liquidity pooling—into the Comic Book Stock Exchange terminal.",
-    tag: "MARKET MICROSTRUCTURE",
-  },
-  {
-    id: "ep-16",
-    number: 16,
-    code: "S1 · EP 16",
-    collection: "season-1",
-    title: "Why Wall Street Banned Action Comics #1",
-    subtitle: "Regulatory Jurisprudence & Tangible Asset Classification",
-    duration: "48m 53s",
-    slug: "why-wall-street-banned-action-comics-1",
-    driveFileId: "1jstXuO6RRn2s9bJ73kTQwvRiBXyL4vBZ",
-    audioFile: "/audio/podcasts/why-wall-street-banned-action-comics-1.m4a",
-    description:
-      "The historical friction between traditional securities regulators and alternative collectible funds: custody protocols, authentication mandates, and the battle over fractionalization.",
-    tag: "REGULATORY COMPLIANCE",
-  },
-  {
-    id: "ep-17",
-    number: 17,
-    code: "S1 · EP 17",
-    collection: "season-1",
-    title: "How Comic Books Become Museum Art",
-    subtitle: "Institutional Curatorial Validation & Academic Chairs",
-    duration: "25m 47s",
-    slug: "how-comic-books-become-museum-art",
-    driveFileId: "1s1JKFzJOxq4iZzCt5qB8dedKnTH-pNRY",
-    audioFile: "/audio/podcasts/how-comic-books-become-museum-art.m4a",
-    description:
-      "From the Whitney to the Louvre: how sequential art transitioned from gutter ephemera to major retrospective exhibitions and permanent institutional collections.",
-    tag: "CURATORIAL FIT",
-  },
-  {
-    id: "ep-18",
-    number: 18,
-    code: "S1 · EP 18",
-    collection: "season-1",
-    title: "Measuring Comic Books Against Fine Art",
-    subtitle: "The 20-Metric Canonical Scorecard",
-    duration: "47m 19s",
-    slug: "measuring-comic-books-against-fine-art",
-    driveFileId: "1RAnDBP1EudwyhsdB24tGCGZ9LTmRcZoW",
-    audioFile: "/audio/podcasts/measuring-comic-books-against-fine-art.m4a",
-    description:
-      "A masterclass on the CBSE 20-Metric Appraisal Apparatus: auditing historical significance, emotional intensity, character durability, and certified slab census.",
-    tag: "APPRAISAL METRICS",
-  },
-  {
-    id: "ep-19",
-    number: 19,
-    code: "S1 · EP 19",
-    collection: "season-1",
-    title: "Why Disposable 1938 Comics Sell for Millions",
-    subtitle: "The Paradox of the Ephemeral Masterpiece",
-    duration: "37m 01s",
-    slug: "why-disposable-1938-comics-sell-for-millions",
-    driveFileId: "1IFvbqA1cIOK7WTSaYS7ETZ-vY3CErlym",
-    audioFile: "/audio/podcasts/why-disposable-1938-comics-sell-for-millions.m4a",
-    description:
-      "The psychological and sociological drivers that transformed disposable Depression-era entertainment into holy relics of twentieth-century American mythology.",
-    tag: "MYTHOLOGICAL VALUE",
-  },
-  {
-    id: "ep-20",
-    number: 20,
-    code: "S1 · EP 20",
-    collection: "season-1",
-    title: "How Disposable Comics Became Million-Dollar Assets",
-    subtitle: "The Five Platform Supply Regimes",
-    duration: "53m 42s",
-    slug: "how-disposable-comics-became-million-dollar-assets",
-    driveFileId: "1GzYaj2KWi53vCYJvYvFaHZFVaMs2JC1A",
-    audioFile:
-      "/audio/podcasts/how-disposable-comics-became-million-dollar-assets.m4a",
-    description:
-      "Tracing the historical eras from Platinum and Golden through Modern. How each regime's print run size and paper chemistry dictated its modern valuation floor.",
-    tag: "SUPPLY REGIMES",
-  },
-  {
-    id: "ep-21",
-    number: 21,
-    code: "S1 · EP 21",
-    collection: "season-1",
-    title: "The High Finance of Vintage Comic Books",
-    subtitle: "Leverage, Collateralized Lending & Title Insurance",
-    duration: "54m 25s",
-    slug: "the-high-finance-of-vintage-comic-books",
-    driveFileId: "1qJnycAl8QKVX3eKXkbztR0iYbbRaezBD",
-    audioFile: "/audio/podcasts/the-high-finance-of-vintage-comic-books.m4a",
-    description:
-      "How modern high-net-worth collectors borrow against multi-million dollar comic vaults, utilize specialty title insurance, and execute tax-deferred asset exchanges.",
-    tag: "LENDING & COLLATERAL",
-  },
-  {
-    id: "ep-22",
-    number: 22,
-    code: "S1 · EP 22",
-    collection: "season-1",
-    title: "Turning Comic Books Into Financial Assets",
-    subtitle: "Securitization, Indexes & Structured Products",
-    duration: "33m 54s",
-    slug: "turning-comic-books-into-financial-assets",
-    driveFileId: "1FxBax6DsnU7M9bqX-hT2VZhKY52Onmvo",
-    audioFile: "/audio/podcasts/turning-comic-books-into-financial-assets.m4a",
-    description:
-      "Designing the CBSE Tri-Index: the Sovereign Grail Index, the Mid-Tier Liquidity Index, and the Speculative Bronze Index. Mathematical portfolio construction for sequential art.",
-    tag: "INDEX ARCHITECTURE",
-  },
-  {
-    id: "ep-23",
-    number: 23,
-    code: "S1 · EP 23",
-    collection: "season-1",
-    title: "How Decaying Comics Outvalued Fine Art",
-    subtitle: "The Entropy Arbitrage & The Physical Clock",
-    duration: "25m 49s",
-    slug: "how-decaying-comics-outvalued-fine-art",
-    driveFileId: "1GqCqmPXb0vW4lqOF2xLv6OlWC2Gjf2lf",
-    audioFile: "/audio/podcasts/how-decaying-comics-outvalued-fine-art.m4a",
-    description:
-      "Oil paintings can be restored for centuries. Wood-pulp newsprint has a terminal lifespan. Why the unstoppable physical decay of comic books accelerates their financial value.",
-    tag: "ENTROPY ARBITRAGE",
-  },
-  {
-    id: "ep-24",
-    number: 24,
-    code: "S1 · EP 24",
-    collection: "season-1",
-    title: "How Disposable Comics Become Fine Art",
-    subtitle: "The Final Consecration of Sequential Art",
-    duration: "57m 32s",
-    slug: "how-disposable-comics-become-fine-art",
-    driveFileId: "11yqxXFrxifPd_Rmf5f5lwnzalW07ifIf",
-    audioFile: "/audio/podcasts/how-disposable-comics-become-fine-art.m4a",
-    description:
-      "Marcus and Elena conclude Season 1: sequential art as the supreme narrative achievement of modern civilization, standing alongside Greek drama and Renaissance frescoes.",
-    tag: "MASTER SYNTHESIS",
+      "Meet the twenty-five simulated market institutions—market makers, custodians, research desks, and clearing entities modeled as realistic simulants so traders learn how real financial ecosystems interact.",
+    tag: "SIMULATION · CH 10",
   },
 
   // ── SEASON 2 ──────────────────────────────────────────────────────────────
   {
     id: "s2-ep-01",
-    number: 25,
+    number: 11,
     code: "S2 · EP 01",
     collection: "season-2",
-    title: "How Rare Comics Became Financial Securities",
-    subtitle: "Season 2 Premiere · Sovereign Indexing, Custody & Market Clearing",
+    title: "How Rare Comics Model Institutional Benchmarks",
+    subtitle: "Season 2 Preview · Indexing, Custody & Market Clearing Mechanics",
     duration: "1h 00m 22s",
     slug: "how-rare-comics-became-financial-securities",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
+    status: "live",
     description:
-      "Season 2 opens with a deep institutional breakdown of how third-party census grading, sovereign benchmark indices, and verifiable auction ledgers transformed rare comics into tradable financial securities.",
-    tag: "SEASON 2 PREMIERE",
+      "A deep educational breakdown of how third-party census grading, benchmark indices, and verifiable auction ledgers allow a financial simulation to model rare comics with Wall Street precision.",
+    tag: "SEASON 2",
   },
 
   // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
   {
     id: "special-01",
-    number: 26,
+    number: 12,
     code: "SPECIAL 01",
     collection: "specials",
     title: "How Duchamp Paid His Dentist With Art",
@@ -515,13 +309,14 @@ const EPISODES: Episode[] = [
     duration: "43m 11s",
     slug: "how-duchamp-paid-his-dentist-with-art",
     driveFileId: "1tADj6AzSjHyIIUWdrSSbqxR1EBKj3pjn",
+    status: "live",
     description:
       "In 1919 Marcel Duchamp hand-drew a bank check to settle his dentist's bill—and later bought it back for far more than face value. What the Tzanck Check reveals about scarcity, provenance, and cultural currency.",
     tag: "ART CURRENCY",
   },
   {
     id: "special-02",
-    number: 27,
+    number: 13,
     code: "SPECIAL 02",
     collection: "specials",
     title: "The Stolen Artists Behind Roy Lichtenstein",
@@ -529,13 +324,14 @@ const EPISODES: Episode[] = [
     duration: "42m 26s",
     slug: "the-stolen-artists-behind-roy-lichtenstein",
     driveFileId: "1fxwlgOBy02K3c5-zdw8gw0BAHdJ_HRQn",
+    status: "live",
     description:
       "A forensic reckoning with the Golden and Silver Age comic illustrators—Russ Heath, Tony Abruzzo, Irv Novick, and Jack Kirby—whose panels powered Roy Lichtenstein's museum empire.",
     tag: "PROVENANCE AUDIT",
   },
   {
     id: "special-03",
-    number: 28,
+    number: 14,
     code: "SPECIAL 03",
     collection: "specials",
     title: "How Destroying Comics Created $680,000 Assets",
@@ -543,13 +339,14 @@ const EPISODES: Episode[] = [
     duration: "53m 10s",
     slug: "how-destroying-comics-created-680000-assets",
     driveFileId: "1h5sOcUju4QS8YVx7YtNo6oOTZepXhTIC",
+    status: "live",
     description:
       "Tracing the exact census math of wartime scrap drives, newsstand returns, and 1950s bonfires—and why catastrophic physical destruction forged six-figure Golden Age survivors.",
     tag: "ATTRITION MATH",
   },
   {
     id: "special-04",
-    number: 29,
+    number: 15,
     code: "SPECIAL 04",
     collection: "specials",
     title: "Pricing a $3.6 Million Comic Book",
@@ -557,13 +354,14 @@ const EPISODES: Episode[] = [
     duration: "46m 34s",
     slug: "pricing-a-3-6-million-comic-book",
     driveFileId: "1PI0-Az4-5diTiAl1eZirGEeR6CydXYQC",
+    status: "live",
     description:
-      "How institutional desks value a single-copy pedigree grail when comparable sales occur once per decade: census concentration, elastic grade spreads, and liquidity haircuts.",
+      "How analytical desks value a single-copy pedigree grail when comparable sales occur once per decade: census concentration, elastic grade spreads, and liquidity haircuts.",
     tag: "TROPHY VALUATION",
   },
   {
     id: "special-05",
-    number: 30,
+    number: 16,
     code: "SPECIAL 05",
     collection: "specials",
     title: "Wall Street Math for Vintage Comics",
@@ -571,6 +369,7 @@ const EPISODES: Episode[] = [
     duration: "23m 12s",
     slug: "wall-street-math-for-vintage-comics",
     driveFileId: "1__dyCuqW60WBtodQkKD9H2SQXbFiK_Xs",
+    status: "live",
     description:
       "A quantitative walkthrough of raw-to-slab replacement cost underwriting, CGC census transition probabilities, and Benjamin Graham margin-of-safety thresholds applied to vintage comics.",
     tag: "QUANT UNDERWRITING",
@@ -578,7 +377,9 @@ const EPISODES: Episode[] = [
 ];
 
 export default function PodcastsPage() {
-  const previewEligibleEpisodes = EPISODES.filter((ep) => Boolean(ep.audioFile));
+  const previewEligibleEpisodes = EPISODES.filter(
+    (ep) => ep.status !== "refreshing" && Boolean(ep.audioFile)
+  );
   const [featuredEpisode, setFeaturedEpisode] = useState<Episode>(
     previewEligibleEpisodes[0] || EPISODES[0]
   );
@@ -656,7 +457,9 @@ export default function PodcastsPage() {
     const usedIds = readPersistedPreviewIds();
     setPreviewedIds(usedIds);
 
-    const pool = EPISODES.filter((ep) => Boolean(ep.audioFile));
+    const pool = EPISODES.filter(
+      (ep) => ep.status !== "refreshing" && Boolean(ep.audioFile)
+    );
     if (!unlocked && usedIds.length >= MAX_FREE_PREVIEWS) {
       // Visitor has already used all 3 free previews across prior loads — hard-lock until mailing list sign-up
       setQuotaExhausted(true);
@@ -796,6 +599,9 @@ export default function PodcastsPage() {
     mode: "video" | "audio" = "video",
     surface: "banner" | "card" = "banner"
   ) => {
+    if (ep.status === "refreshing" || (!ep.driveFileId && !ep.audioFile)) {
+      return;
+    }
     if (!isUnlocked) {
       if (quotaExhausted || previewExpired || ep.id !== featuredEpisode.id || !ep.audioFile) {
         // Hard gate after 3 free previews or on any locked episode — scroll straight to the icy-blue release-list signup
@@ -976,39 +782,42 @@ export default function PodcastsPage() {
             <div className="lg:col-span-8">
               <div className="inline-block p-6 md:p-8 rounded-2xl bg-[#060b14]/50 backdrop-blur-2xl border border-emerald-500/30 shadow-2xl shadow-black/60 space-y-4">
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-[11px] tracking-widest uppercase backdrop-blur-md">
-                  <span>◆</span> OFFICIAL VIDEO PODCAST ARCHIVE // {EPISODES.length}{" "}
-                  FULL 1080P BROADCASTS
+                  <span>◆</span> THE FOUR-COLOR VAULT // OFFICIAL BOOK ONE VIDEO BROADCASTS
                 </div>
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
-                  Sequential Art Equities <br />
+                  The Four-Color Vault <br />
                   <span className="text-emerald-400">
-                    Master Video Broadcasts
+                    1080p Master Broadcasts
                   </span>
                 </h1>
                 <p className="text-slate-100 text-sm md:text-base leading-relaxed max-w-2xl font-light drop-shadow">
-                  Forensic market telemetry, actuarial pricing models, and
-                  unvarnished dealer history. Hosted by{" "}
+                  The companion video &amp; audio broadcast to{" "}
+                  <strong className="text-white font-normal">
+                    Gregory D. Goyins&apos;s
+                  </strong>{" "}
+                  <em>Panel Profits: Book One</em>. Hosted by{" "}
                   <strong className="text-white font-normal">
                     Marcus Vance
                   </strong>{" "}
-                  (Quantitative Finance Lead) and{" "}
+                  and{" "}
                   <strong className="text-white font-normal">
-                    Elena Rostov
-                  </strong>{" "}
-                  (Art History &amp; Pedigree Provenance).
+                    Dr. Elena Rostovo
+                  </strong>
+                  &mdash;exploring comic history and our 100% virtual-currency
+                  financial simulation (zero real money at risk).
                 </p>
                 <div className="flex flex-wrap gap-4 pt-1 text-[11px] uppercase tracking-wider text-slate-300">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    {season1Count} Season 1 + Season 2 + {specialsCount} Specials
+                    Season 1 ({season1Count} Ch.) + Season 2 + {specialsCount} Specials
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    Full 1080p HD Video Masters
+                    Semantic-Matched 1080p HD Masters
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    Zero Corporate Shilling
+                    100% Virtual-Currency Educational Sim
                   </span>
                 </div>
               </div>
@@ -1018,7 +827,7 @@ export default function PodcastsPage() {
               <div className="relative rounded-2xl overflow-hidden border border-emerald-500/40 shadow-2xl shadow-black/80 group bg-slate-900/40 backdrop-blur-xl max-w-[280px] lg:max-w-none mx-auto aspect-square">
                 <img
                   src={PODCAST_HERO_IMAGE_B64}
-                  alt="Marcus Vance & Elena Rostov - Comic Book Stock Exchange"
+                  alt="Marcus Vance & Dr. Elena Rostovo - The Four-Color Vault"
                   className="w-full h-full object-cover block"
                   loading="eager"
                 />
@@ -1026,10 +835,10 @@ export default function PodcastsPage() {
                 <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-[#060b14]/60 backdrop-blur-xl border border-emerald-500/40 flex justify-between items-center text-[11px] uppercase tracking-wider">
                   <div>
                     <div className="text-emerald-400 font-normal">
-                      Marcus Vance &amp; Elena Rostov
+                      Marcus Vance &amp; Dr. Elena Rostovo
                     </div>
                     <div className="text-slate-300 text-[10px]">
-                      CBSE Research Desk
+                      The Four-Color Vault
                     </div>
                   </div>
                   <div className="text-emerald-300 font-mono text-[10px]">
@@ -1514,13 +1323,15 @@ export default function PodcastsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredEpisodes.map((ep) => {
+                const isRefreshing = ep.status === "refreshing";
                 const isThisFeatured =
-                  !quotaExhausted && ep.id === featuredEpisode.id;
+                  !isRefreshing && !quotaExhausted && ep.id === featuredEpisode.id;
                 const isThisActive = activeEpisode?.id === ep.id;
                 const isThisLocked =
-                  !isUnlocked && (quotaExhausted || !isThisFeatured);
+                  !isRefreshing && !isUnlocked && (quotaExhausted || !isThisFeatured);
                 const isSelectedLocked = isThisLocked && selectedLockedId === ep.id;
                 const showInlineCardStream =
+                  !isRefreshing &&
                   !isUnlocked &&
                   !quotaExhausted &&
                   isThisFeatured &&
@@ -1528,7 +1339,9 @@ export default function PodcastsPage() {
                   previewSurface === "card" &&
                   Boolean(ep.audioFile);
 
-                const rimClass = isThisFeatured
+                const rimClass = isRefreshing
+                  ? "border border-amber-500/45 bg-[#0c0a05]/70"
+                  : isThisFeatured
                   ? "podcast-rim-green bg-[#04140c]/70"
                   : isSelectedLocked
                   ? "podcast-rim-red podcast-rim-red-selected"
@@ -1547,13 +1360,16 @@ export default function PodcastsPage() {
                         : undefined
                     }
                     onClick={() =>
+                      !isRefreshing &&
                       handlePlayEpisode(
                         ep,
                         isUnlocked ? "video" : "audio",
                         isThisFeatured && !isUnlocked ? "card" : "banner"
                       )
                     }
-                    className={`group p-5 rounded-lg backdrop-blur-xl flex flex-col justify-between cursor-pointer ${rimClass}`}
+                    className={`group p-5 rounded-lg backdrop-blur-xl flex flex-col justify-between ${
+                      isRefreshing ? "cursor-default" : "cursor-pointer"
+                    } ${rimClass}`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-slate-400">
@@ -1721,58 +1537,68 @@ export default function PodcastsPage() {
 
                     <div className="pt-4 mt-4 border-t border-slate-800/60 flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-xs text-slate-400 font-mono">
-                        {ep.duration} · 1080p HD
+                        {isRefreshing
+                          ? "Master Audio Updating · 1080p Pending"
+                          : `${ep.duration} · 1080p HD`}
                       </span>
 
                       <div className="flex items-center gap-2">
-                        {ep.audioFile && isUnlocked && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handlePlayEpisode(ep, "audio", "banner");
-                            }}
-                            className="px-2.5 py-1.5 rounded bg-slate-900/70 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-mono uppercase tracking-wider transition-all cursor-pointer"
-                          >
-                            Audio
-                          </button>
+                        {isRefreshing ? (
+                          <span className="px-3 py-1.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/45 text-[11px] font-mono uppercase tracking-wider">
+                            ↻ UPDATING MASTER
+                          </span>
+                        ) : (
+                          <>
+                            {ep.audioFile && isUnlocked && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handlePlayEpisode(ep, "audio", "banner");
+                                }}
+                                className="px-2.5 py-1.5 rounded bg-slate-900/70 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-[11px] font-mono uppercase tracking-wider transition-all cursor-pointer"
+                              >
+                                Audio
+                              </button>
+                            )}
+                            <button
+                              onMouseEnter={
+                                isThisFeatured && !isUnlocked
+                                  ? () => handleHoverLoadPreview(ep, "card")
+                                  : undefined
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePlayEpisode(
+                                  ep,
+                                  isUnlocked ? "video" : "audio",
+                                  isThisFeatured && !isUnlocked ? "card" : "banner"
+                                );
+                              }}
+                              className={`px-3.5 py-1.5 rounded text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
+                                isThisFeatured
+                                  ? "text-slate-950 font-semibold"
+                                  : isThisLocked
+                                  ? "bg-red-500/20 group-hover:bg-red-500/35 hover:bg-red-500 text-red-300 hover:text-white border border-red-500/60"
+                                  : "bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/40"
+                              }`}
+                              style={
+                                isThisFeatured
+                                  ? {
+                                      backgroundColor: "#00ff66",
+                                      boxShadow: "0 0 14px rgba(0, 255, 102, 0.55)",
+                                    }
+                                  : undefined
+                              }
+                            >
+                              <span>{isThisLocked ? "🔒" : "▶"}</span>{" "}
+                              {isUnlocked
+                                ? "WATCH 1080P"
+                                : isThisFeatured
+                                ? "2-MIN PREVIEW"
+                                : "UNLOCK 1080P"}
+                            </button>
+                          </>
                         )}
-                        <button
-                          onMouseEnter={
-                            isThisFeatured && !isUnlocked
-                              ? () => handleHoverLoadPreview(ep, "card")
-                              : undefined
-                          }
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePlayEpisode(
-                              ep,
-                              isUnlocked ? "video" : "audio",
-                              isThisFeatured && !isUnlocked ? "card" : "banner"
-                            );
-                          }}
-                          className={`px-3.5 py-1.5 rounded text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                            isThisFeatured
-                              ? "text-slate-950 font-semibold"
-                              : isThisLocked
-                              ? "bg-red-500/20 group-hover:bg-red-500/35 hover:bg-red-500 text-red-300 hover:text-white border border-red-500/60"
-                              : "bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/40"
-                          }`}
-                          style={
-                            isThisFeatured
-                              ? {
-                                  backgroundColor: "#00ff66",
-                                  boxShadow: "0 0 14px rgba(0, 255, 102, 0.55)",
-                                }
-                              : undefined
-                          }
-                        >
-                          <span>{isThisLocked ? "🔒" : "▶"}</span>{" "}
-                          {isUnlocked
-                            ? "WATCH 1080P"
-                            : isThisFeatured
-                            ? "2-MIN PREVIEW"
-                            : "UNLOCK 1080P"}
-                        </button>
                       </div>
                     </div>
                   </div>
