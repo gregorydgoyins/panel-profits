@@ -854,9 +854,10 @@ export default function PodcastsPage() {
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
                   Preeminent market quant from Meridian Quantitative Partners.
-                  Breaks down order-book depth, CE70 benchmark indexing, grade
-                  convexity, and how our risk-free virtual-currency simulation
-                  prepares collectors for real auction rooms.
+                  Relates Panel Profits&apos; simulated order book, virtual CE70
+                  benchmark, and game-currency mechanics to how real-world
+                  financial markets and real comic auctions actually operate—with
+                  zero real money at risk.
                 </div>
               </div>
 
