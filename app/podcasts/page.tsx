@@ -841,18 +841,19 @@ export default function PodcastsPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/50 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
-                    CO-HOST · QUANTITATIVE SIMULATION
+                    CO-HOST · PREEMINENT MARKET QUANT
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
                     <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
                       Marcus Vance
                     </h2>
                     <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                      Market Microstructure &amp; Desk Mechanics
+                      Market Quant · Meridian Quantitative Partners
                     </div>
                   </div>
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
+                  Preeminent market quant from Meridian Quantitative Partners.
                   Breaks down order-book depth, CE70 benchmark indexing, grade
                   convexity, and how our risk-free virtual-currency simulation
                   prepares collectors for real auction rooms.
@@ -870,21 +871,23 @@ export default function PodcastsPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                    CO-HOST · ART HISTORY &amp; PROVENANCE
+                    CO-HOST · ART CONSERVATION &amp; HISTORY
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
                     <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
                       Dr. Elena Rostovo
                     </h2>
                     <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
-                      Archival History &amp; Pedigree Forensics
+                      Art Conservationist &amp; Professor · Whitfield University
                     </div>
                   </div>
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
-                  Traces sequential art from Victorian newsprint and Pre-Code
-                  bonfires to museum provenance, paper chemistry, and the
-                  cultural durability behind enduring grails.
+                  Art conservationist and Professor of Art History at Whitfield
+                  University. Traces sequential art from Victorian newsprint and
+                  Pre-Code bonfires to paper-conservation chemistry, museum
+                  provenance, and the cultural durability behind enduring
+                  grails.
                 </div>
               </div>
             </div>
