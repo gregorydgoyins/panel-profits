@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { PODCAST_HERO_IMAGE_B64 } from "@/lib/podcasts/hero-image";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
 
 const PREVIEW_LIMIT_SECONDS = 120;
@@ -776,74 +775,116 @@ export default function PodcastsPage() {
         {/* Shared Sticky Parallax Header — 3 glowing sibling pills (Private Beta · Monograph / Book · Donate) */}
         <EditorialStickyNav currentPage="podcasts" />
 
-        {/* Hero Header */}
+        {/* Hero Header + Prominent Dual-Host Broadcast Showcase */}
         <section className="relative overflow-hidden py-6 md:py-8 px-6">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8">
-              <div className="inline-block p-6 md:p-8 rounded-2xl bg-[#060b14]/50 backdrop-blur-2xl border border-emerald-500/30 shadow-2xl shadow-black/60 space-y-4">
-                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-[11px] tracking-widest uppercase backdrop-blur-md">
-                  <span>◆</span> THE FOUR-COLOR VAULT // OFFICIAL BOOK ONE VIDEO BROADCASTS
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-5 flex">
+              <div className="w-full p-6 md:p-8 rounded-2xl bg-[#060b14]/65 backdrop-blur-2xl border border-emerald-500/30 shadow-2xl shadow-black/60 flex flex-col justify-between space-y-5">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-[11px] tracking-widest uppercase backdrop-blur-md">
+                    <span>◆</span> THE FOUR-COLOR VAULT // OFFICIAL VIDEO BROADCASTS
+                  </div>
+                  <h1 className="text-3xl md:text-4xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
+                    The Four-Color Vault <br />
+                    <span className="text-emerald-400">
+                      1080p Master Broadcasts
+                    </span>
+                  </h1>
+                  <p className="text-slate-100 text-sm md:text-[15px] leading-relaxed font-light drop-shadow">
+                    The companion video &amp; audio broadcast to{" "}
+                    <strong className="text-white font-normal">
+                      Gregory D. Goyins&apos;s
+                    </strong>{" "}
+                    <em>Panel Profits: Book One</em>. Hosted by{" "}
+                    <strong className="text-white font-normal">
+                      Marcus Vance
+                    </strong>{" "}
+                    and{" "}
+                    <strong className="text-white font-normal">
+                      Dr. Elena Rostovo
+                    </strong>
+                    &mdash;our signature virtual broadcast anchors unpacking comic
+                    history and our 100% virtual-currency financial simulation
+                    (zero real money at risk).
+                  </p>
                 </div>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
-                  The Four-Color Vault <br />
-                  <span className="text-emerald-400">
-                    1080p Master Broadcasts
-                  </span>
-                </h1>
-                <p className="text-slate-100 text-sm md:text-base leading-relaxed max-w-2xl font-light drop-shadow">
-                  The companion video &amp; audio broadcast to{" "}
-                  <strong className="text-white font-normal">
-                    Gregory D. Goyins&apos;s
-                  </strong>{" "}
-                  <em>Panel Profits: Book One</em>. Hosted by{" "}
-                  <strong className="text-white font-normal">
-                    Marcus Vance
-                  </strong>{" "}
-                  and{" "}
-                  <strong className="text-white font-normal">
-                    Dr. Elena Rostovo
-                  </strong>
-                  &mdash;exploring comic history and our 100% virtual-currency
-                  financial simulation (zero real money at risk).
-                </p>
-                <div className="flex flex-wrap gap-4 pt-1 text-[11px] uppercase tracking-wider text-slate-300">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    Season 1 ({season1Count} Ch.) + Season 2 + {specialsCount} Specials
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    Semantic-Matched 1080p HD Masters
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>{" "}
-                    100% Virtual-Currency Educational Sim
-                  </span>
+
+                <div className="space-y-2.5 pt-3 border-t border-emerald-500/20 text-[11px] uppercase tracking-wider text-slate-300">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span>
+                      Season 1 ({season1Count} Ch.) + Season 2 + {specialsCount} Specials
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span>Semantic-Matched 1080p HD Masters</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span>100% Virtual-Currency Educational Sim · {EPISODES.length} Volumes</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-4 relative">
-              <div className="relative rounded-2xl overflow-hidden border border-emerald-500/40 shadow-2xl shadow-black/80 group bg-slate-900/40 backdrop-blur-xl max-w-[280px] lg:max-w-none mx-auto aspect-square">
-                <img
-                  src={PODCAST_HERO_IMAGE_B64}
-                  alt="Marcus Vance & Dr. Elena Rostovo - The Four-Color Vault"
-                  className="w-full h-full object-cover block"
-                  loading="eager"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#05080e]/80 via-transparent to-transparent opacity-60 pointer-events-none"></div>
-                <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-[#060b14]/60 backdrop-blur-xl border border-emerald-500/40 flex justify-between items-center text-[11px] uppercase tracking-wider">
-                  <div>
-                    <div className="text-emerald-400 font-normal">
-                      Marcus Vance &amp; Dr. Elena Rostovo
-                    </div>
-                    <div className="text-slate-300 text-[10px]">
-                      The Four-Color Vault
+            {/* LARGE PROMINENT DUAL-HOST PORTRAIT SHOWCASE */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {/* MARCUS VANCE */}
+              <div className="group relative rounded-2xl overflow-hidden border border-emerald-500/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                  <img
+                    src="/brand/host-marcus-vance.jpg"
+                    alt="Marcus Vance — Co-Host of The Four-Color Vault"
+                    className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                    loading="eager"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/50 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                    CO-HOST · QUANTITATIVE SIMULATION
+                  </div>
+                  <div className="absolute bottom-3 left-4 right-4">
+                    <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                      Marcus Vance
+                    </h2>
+                    <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
+                      Market Microstructure &amp; Desk Mechanics
                     </div>
                   </div>
-                  <div className="text-emerald-300 font-mono text-[10px]">
-                    {EPISODES.length} VOLUMES
+                </div>
+                <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
+                  Breaks down order-book depth, CE70 benchmark indexing, grade
+                  convexity, and how our risk-free virtual-currency simulation
+                  prepares collectors for real auction rooms.
+                </div>
+              </div>
+
+              {/* DR. ELENA ROSTOVO */}
+              <div className="group relative rounded-2xl overflow-hidden border border-amber-400/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                  <img
+                    src="/brand/host-elena-rostovo.jpg"
+                    alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
+                    className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                    loading="eager"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+                    CO-HOST · ART HISTORY &amp; PROVENANCE
                   </div>
+                  <div className="absolute bottom-3 left-4 right-4">
+                    <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                      Dr. Elena Rostovo
+                    </h2>
+                    <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                      Archival History &amp; Pedigree Forensics
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
+                  Traces sequential art from Victorian newsprint and Pre-Code
+                  bonfires to museum provenance, paper chemistry, and the
+                  cultural durability behind enduring grails.
                 </div>
               </div>
             </div>
