@@ -853,11 +853,14 @@ export default function PodcastsPage() {
                   </div>
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
-                  Preeminent market quant and Senior Desk Analyst from Medallion
-                  Renaissance. Explains Panel Profits&apos; simulated order
-                  book, virtual CE70 benchmark, and game-currency mechanics
-                  through real-world financial corollaries and how real comic
-                  auctions operate—with zero real money at risk.
+                  Preeminent market quant and Senior Desk Analyst shaped in the
+                  secretive Jim Simons Medallion tradition&mdash;famed for a
+                  phenomenal statistical win rate across quantitative desks.
+                  Explains Panel Profits&apos; simulated order book, virtual
+                  CE70 benchmark, and game-currency mechanics through real-world
+                  financial corollaries so viewers grasp how real markets and
+                  live comic auctions actually behave&mdash;with zero real money
+                  at risk.
                 </div>
               </div>
 
@@ -872,23 +875,30 @@ export default function PodcastsPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
                   <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                    CO-HOST · ART CONSERVATION &amp; HISTORY
+                    CO-HOST · TENURED PROFESSOR &amp; CONSERVATIONIST
                   </div>
                   <div className="absolute bottom-3 left-4 right-4">
                     <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
                       Dr. Elena Rostovo
                     </h2>
                     <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
-                      Art Conservationist &amp; Professor · Whitfield University
+                      Tenured Professor of Art History · Whitfield University
                     </div>
                   </div>
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
-                  Art conservationist and Professor of Art History at Whitfield
-                  University. Traces sequential art from Victorian newsprint and
-                  Pre-Code bonfires to paper-conservation chemistry, museum
-                  provenance, and the cultural durability behind enduring
-                  grails.
+                  Art conservationist and Tenured Professor of Art History at
+                  Whitfield University&mdash;laureate of the{" "}
+                  <span className="text-amber-200">
+                    Alden-Kensington Prize for Archival Conservation
+                  </span>{" "}
+                  and the{" "}
+                  <span className="text-amber-200">
+                    Whitfield Luminous Chair Medal for Distinguished Teaching
+                  </span>
+                  . Traces sequential art from Victorian newsprint and Pre-Code
+                  bonfires to paper-conservation chemistry and museum
+                  provenance.
                 </div>
               </div>
             </div>
