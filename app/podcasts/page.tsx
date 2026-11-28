@@ -848,16 +848,16 @@ export default function PodcastsPage() {
                       Marcus Vance
                     </h2>
                     <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                      Market Quant · Meridian-Ashford Capital Partners, New York
+                      Senior Desk Analyst · Medallion Renaissance
                     </div>
                   </div>
                 </div>
                 <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
-                  Preeminent market quant from Meridian-Ashford Capital
-                  Partners, New York. Relates Panel Profits&apos; simulated
-                  order book, virtual CE70 benchmark, and game-currency
-                  mechanics to how real-world financial markets and real comic
-                  auctions actually operate—with zero real money at risk.
+                  Preeminent market quant and Senior Desk Analyst from Medallion
+                  Renaissance. Explains Panel Profits&apos; simulated order
+                  book, virtual CE70 benchmark, and game-currency mechanics
+                  through real-world financial corollaries and how real comic
+                  auctions operate—with zero real money at risk.
                 </div>
               </div>
 
