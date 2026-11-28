@@ -365,49 +365,66 @@ export function BookExcerptsShowcase({
               : "1 FREE CHAPTER SAMPLE • FULL 700+ PAGE EDITION AVAILABLE NOW"}
           </div>
           <h3 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
-            Own Gregory D. Goyins&apos;s Complete Monograph
+            Own Gregory D. Goyins&apos;s Complete Book One Edition
           </h3>
           <p className="text-xs sm:text-sm text-cyan-100/85 font-light leading-relaxed">
             Readers may preview{" "}
             <strong className="text-white">one</strong> of the four featured
-            chapters free. Purchase the complete Magazine-Textbook digital
-            edition ($9.99) or reserve the clothbound hardcover ($195.00) to
-            unlock every chapter, all 140+ color plates, and all 70 asset
-            dossiers immediately.
+            chapters free. Unlock the full 1,000+ page edition—loaded with BDAI
+            worksheets, CE70 ledgers, and study add-ons—in{" "}
+            <strong className="text-white">Digital ($9.99)</strong>,{" "}
+            <strong className="text-white">Annotated Study Paperback ($19.99)</strong>,
+            or{" "}
+            <strong className="text-white">All-Access Hardcover Textbook ($49.99)</strong>.
           </p>
 
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() =>
                 onOpenCheckout(
-                  "Complete eBook & Digital Field Manual",
+                  "Digital Edition + Full Bonus Suite",
                   "$9.99"
                 )
               }
-              className="w-full sm:w-auto px-7 py-3.5 rounded-lg text-[#03101a] font-mono font-bold uppercase tracking-widest text-xs transition-all hover:brightness-110 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-[#03101a] font-mono font-bold uppercase tracking-widest text-xs transition-all hover:brightness-110 cursor-pointer"
               style={{
                 background:
                   "linear-gradient(90deg, #00e5ff 0%, #00b8ff 52%, #0084ff 100%)",
                 boxShadow: "0 0 18px rgba(0, 174, 255, 0.65)",
               }}
             >
-              BUY COMPLETE EBOOK ($9.99)
+              DIGITAL + BONUSES ($9.99)
             </button>
             <button
               type="button"
               onClick={() =>
-                onOpenCheckout("Clothbound Library Edition", "$195.00")
+                onOpenCheckout(
+                  "Annotated Study Paperback + Chapter Notes & Add-Ons",
+                  "$19.99"
+                )
               }
-              className="w-full sm:w-auto px-6 py-3.5 rounded-lg bg-[#040c18] hover:bg-cyan-950/60 text-[#38e2ff] border border-[#00c8ff]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-emerald-950/60 text-[#8affb8] border border-[#00ff66]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
             >
-              PRE-ORDER HARDCOVER ($195)
+              ANNOTATED PAPERBACK ($19.99)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  "Hardcover Textbook Collector's Edition (All Add-Ons)",
+                  "$49.99"
+                )
+              }
+              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-amber-950/60 text-[#ffe066] border border-[#ffd147]/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+            >
+              HARDCOVER TEXTBOOK ($49.99)
             </button>
           </div>
 
           <div className="text-[10px] font-mono text-cyan-200/70 pt-1 uppercase tracking-wider">
-            Instant PDF + EPUB + Kindle Download &bull; Complete 700+ Page
-            Edition by Gregory D. Goyins
+            Instant PDF + EPUB + Kindle + 6 Free Digital Add-Ons &bull; Every
+            Print Edition Includes Instant Digital Access
           </div>
         </div>
       </div>
@@ -637,7 +654,7 @@ export function BookExcerptsShowcase({
                   onClick={() => {
                     setActiveModalExcerpt(null);
                     onOpenCheckout(
-                      "Complete eBook & Digital Field Manual",
+                      "Digital Edition + Full Bonus Suite",
                       "$9.99"
                     );
                   }}

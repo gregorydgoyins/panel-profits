@@ -109,13 +109,20 @@ export function BookOrderModal({
                 }}
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
-                Instant Checkout &bull; {price} Digital Access
+                {selectedFormat.toLowerCase().includes("paperback") ||
+                selectedFormat.toLowerCase().includes("hardcover")
+                  ? `Print + Instant Digital Bundle • ${price}`
+                  : `Instant Digital + 6 Free Bonuses • ${price}`}
               </div>
               <h3 className="text-xl font-serif font-bold text-white">
                 {selectedFormat} &bull; <span className="text-[#7df9ff]">{price}</span>
               </h3>
               <p className="text-xs text-cyan-100/70 font-sans mt-1">
-                Enter your information below to complete checkout and receive instant download links for EPUB, PDF, and Kindle.
+                {selectedFormat.toLowerCase().includes("hardcover")
+                  ? "Reserve your Smyth-sewn Hardcover Textbook (with annotated chapter note pages + all add-ons) and receive your complete Digital Edition & bonus suite immediately."
+                  : selectedFormat.toLowerCase().includes("paperback")
+                  ? "Reserve your Annotated Study Paperback (with dedicated chapter note-keeping margins + study add-ons) and unlock your full Digital Edition immediately."
+                  : "Enter your details below to complete checkout and receive instant download links for PDF, EPUB, Kindle, and all 6 included digital bonus packs."}
               </p>
             </div>
 
