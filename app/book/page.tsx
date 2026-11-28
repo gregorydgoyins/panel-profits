@@ -222,7 +222,7 @@ export default function BookPage() {
                   num: "03",
                   badge: "BONUS DATA",
                   title: "CE70 Constitutional Benchmark Ledger (CSV + PDF)",
-                  desc: "Complete reference tables for all 65 certified CE70 seats across 9 eras plus the 5 open constitutional seats, survival curves, and grade spreads.",
+                  desc: "Complete reference tables for all 70 certified CE70 benchmark seats across 9 canonical eras, survival curves, and grade spreads.",
                 },
                 {
                   num: "04",
@@ -343,7 +343,7 @@ export default function BookPage() {
                         <strong className="text-white font-medium">
                           CE70 Master Reference Ledger
                         </strong>{" "}
-                        (65 Certified + 5 Open Seats CSV &amp; PDF)
+                        (All 70 Certified Benchmark Seats — CSV &amp; PDF)
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
