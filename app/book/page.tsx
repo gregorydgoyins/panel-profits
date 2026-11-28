@@ -126,7 +126,7 @@ export default function BookPage() {
                     href="#excerpts-reader"
                     className="text-cyan-300 hover:underline font-semibold ml-1"
                   >
-                    Read Free Sample &darr;
+                    Read 3 Free Chapters &darr;
                   </a>
                 </div>
               </div>
