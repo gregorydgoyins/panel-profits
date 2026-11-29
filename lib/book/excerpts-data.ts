@@ -166,7 +166,7 @@ export const BOOK_EXCERPTS: BookExcerpt[] = [
   {
     id: "chapter-23-banksy-action-comics-gift-shop",
     bookId: "book-one",
-    volume: "BOOK ONE • CAPSTONE FINALE",
+    volume: "BOOK ONE • FINE ART × COMICS",
     chapter: "Chapter 23",
     title: "This Is Not the Pipe: Banksy, Action Comics #1 ($15M) & The Gift Shop",
     subtitle: "Shoreditch Stencils, Love is in the Bin (£18.58M), Celebrity Provenance & Mr. Brainwash",
@@ -193,6 +193,44 @@ export const BOOK_EXCERPTS: BookExcerpt[] = [
         src: "/book-pages/ch23-new/page_23.jpg",
         pageNumber: 23,
         label: "Chapter 23 • Page 23 — §23.8 The Anonymity–IP Paradox & Gross Domestic Product (Croydon, 2019)",
+      },
+    ],
+  },
+  {
+    id: "chapter-24-comics-to-comics-final-assertion",
+    bookId: "book-one",
+    volume: "BOOK ONE • 199-PAGE CAPSTONE CONCLUSION",
+    chapter: "Chapter 24",
+    title: "Comics to Comics: Autonomous Valuation, Five-Pillar Final Assertion & Bridge to Book Two",
+    subtitle: "Six Native Medium Laws, All 70 Settled CE70 Seats + 98 PPiX 100 Warhorses (168 Covers) & Book Two Handoff",
+    topic: "AUTONOMOUS COMICS-TO-COMICS VALUATION & CAPSTONE",
+    summary:
+      "A 4-page sample from the monumental 199-page Capstone Conclusion of Book One: stepping out of the museum gift shop back onto native comic-rack soil to prove how comics price other comics (origin vs. solo #1, full debut vs. cameo, ASM #121/#122 dark-cover inversions, Newsstand vs. Direct barcode spreads), delivering the Five-Pillar Final Assertion across 144 single-page dossiers and 168 unique covers, and handing the baton into Book Two.",
+    quote:
+      "External comparisons prove legitimacy; internal comparisons prove a market. Once you understand how one comic book prices another comic book on its own native soil, sequential art stands on its own two feet.",
+    wordCount: "4-Page Free Sample",
+    pagesInTextbook: "pp. 1, 4, 6, 179 (of 199 pp.)",
+    readTime: "10 min read",
+    renderedPageImages: [
+      {
+        src: "/book-pages/ch24-new/page_001.jpg",
+        pageNumber: 1,
+        label: "Chapter 24 • Page 1 — Capstone Title Plate: Comics to Comics, Five-Pillar Final Assertion & Bridge to Book Two",
+      },
+      {
+        src: "/book-pages/ch24-new/page_004.jpg",
+        pageNumber: 4,
+        label: "Chapter 24 • Page 4 — §24.1 Stepping Out of the Museum Gift Shop, ASM #194 (#1 Velocity) & Simulation Scope",
+      },
+      {
+        src: "/book-pages/ch24-new/page_006.jpg",
+        pageNumber: 6,
+        label: "Chapter 24 • Page 6 — §24.2 Law #1: The Six-Tier Internal Narrative Hierarchy & ASM #129 (1st Punisher)",
+      },
+      {
+        src: "/book-pages/ch24-new/page_179.jpg",
+        pageNumber: 179,
+        label: "Chapter 24 • Page 179 — Cohort K Dossier 24.128: Daredevil [Newsstand] #168 (1st Elektra) vs. #181 Death Ratio",
       },
     ],
   },

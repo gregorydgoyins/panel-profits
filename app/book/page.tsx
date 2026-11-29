@@ -53,7 +53,7 @@ export default function BookPage() {
               href="#book-one"
               className="px-3 py-1.5 rounded-lg bg-amber-950/70 border border-[#ffd147]/65 text-[#ffe066] hover:bg-amber-900/70 transition-colors font-bold"
             >
-              ◆ Book One: Sequential Art Equities (24 Volumes)
+              ◆ Book One: Sequential Art Equities (25 Volumes)
             </a>
             <a
               href="#book-two"
@@ -82,7 +82,7 @@ export default function BookPage() {
             <div className="lg:col-span-8">
               <div className="p-6 md:p-8 rounded-2xl bg-[#060b14]/70 backdrop-blur-2xl book-rim-gold space-y-5">
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-amber-950/60 border border-[#ffd147]/60 text-[#ffe066] text-[11px] font-mono tracking-widest uppercase">
-                  <span>◆</span> BOOK ONE BY GREGORY D. GOYINS // COMPLETE 24-VOLUME ILLUSTRATED EDITION
+                  <span>◆</span> BOOK ONE BY GREGORY D. GOYINS // COMPLETE 25-VOLUME ILLUSTRATED EDITION
                 </div>
 
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
@@ -98,14 +98,15 @@ export default function BookPage() {
                     Gregory D. Goyins
                   </strong>
                   , founder and architect of the Comic Book Stock Exchange.
-                  Spanning <strong className="text-white">Prologue + 23 illustrated chapters (3,000+ pages)</strong>:
+                  Spanning <strong className="text-white">Prologue + 24 illustrated chapters (3,200+ pages)</strong>:
                   from 1895 newsprint press economics, wood-pulp decay kinetics,
                   forensic authentication, the 20-lens BDAI standard, all 70
                   certified CE70 benchmark seats, and 25 simulated institutional
                   firms to the six-chapter Fine-Art &times; Comics crossover
                   (Picasso &rarr; Duchamp &rarr; Magritte &rarr; Dal&iacute; &rarr;
                   Lichtenstein &rarr; Warhol &rarr; Peter Max &amp; Keith Haring
-                  &rarr; Banksy, Mr. Brainwash &amp; <em>Exit Through the Gift Shop</em>).
+                  &rarr; Banksy, Mr. Brainwash &amp; <em>Exit Through the Gift Shop</em>),
+                  culminating in Chapter 24&rsquo;s 199-page <em>Comics to Comics</em> final assertion.
                 </p>
 
                 {/* Instant Digital Purchase Bar */}
@@ -490,7 +491,7 @@ export default function BookPage() {
                   num: "01",
                   badge: "INCLUDED FREE",
                   title: "Complete Illustrated & Quantitative Editions",
-                  desc: "Gregory D. Goyins's unabridged Book One (24 illustrated volumes) or Book Two (12 quantitative volumes & 208-equation formulary) in 300 DPI searchable PDF, EPUB & Kindle.",
+                  desc: "Gregory D. Goyins's unabridged Book One (25 illustrated volumes) or Book Two (Prologue + 12 quantitative chapters & 208-equation formulary) in 300 DPI searchable PDF, EPUB & Kindle.",
                 },
                 {
                   num: "02",
@@ -609,7 +610,7 @@ export default function BookPage() {
                         <strong className="text-white font-medium">
                           300 DPI Searchable PDF, EPUB &amp; Kindle
                         </strong>{" "}
-                        (Book One 24 Volumes or Book Two 12 Quantitative Volumes)
+                        (Book One 25 Volumes or Book Two Prologue + 12 Chapters)
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
