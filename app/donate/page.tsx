@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   ExternalLink,
+  Heart,
   HeartHandshake,
   Scale,
   ShieldCheck,
@@ -22,14 +23,14 @@ interface CharityPillar {
   legalStatus: string;
   headline: string;
   mission: string;
-  whyItMatters: string;
+  humanImpact: string;
   directUrl: string;
   directCta: string;
-  img: string;
-  imgAlt: string;
+  icon: "creator" | "shop" | "legal";
   accentText: string;
   accentBorder: string;
   accentBg: string;
+  glowGradient: string;
 }
 
 const CHARITY_PILLARS: CharityPillar[] = [
@@ -37,63 +38,69 @@ const CHARITY_PILLARS: CharityPillar[] = [
     id: "hero-initiative",
     centsLabel: "20¢ of Every $1",
     percentLabel: "20% Allocation",
-    badge: "Pillar 01 • Creator Safety Net",
+    badge: "Creator Healthcare & Retirement Safety Net",
     name: "The Hero Initiative",
     legalStatus: "Federally Recognized 501(c)(3) Nonprofit Charity",
-    headline: "Emergency Medical, Financial & Quality-of-Life Aid for Comic Book Creators",
+    headline: "Medical Aid, Emergency Living Relief & Dignified Care for Veteran Comic Creators",
     mission:
-      "Chartered in 2000 as the first federally recognized 501(c)(3) charity dedicated exclusively to comic book creators, The Hero Initiative builds a vital financial safety net for the writers, pencillers, inkers, colorists, and letterers whose work created sequential art.",
-    whyItMatters:
-      "Generations of Golden, Silver, and Bronze Age masters worked under work-for-hire contracts with zero royalties, zero health insurance, and zero pensions. When medical crises, surgeries, or emergency housing costs hit, The Hero Initiative steps in directly so the artists who built this medium are never forgotten.",
+      "Chartered in 2000 as the first federally recognized 501(c)(3) charity dedicated exclusively to comic book creators, The Hero Initiative creates a real financial safety net for the writers, pencillers, inkers, colorists, and letterers who built sequential art.",
+    humanImpact:
+      "For decades, work-for-hire creators poured their eyesight and youth onto Bristol board with zero health insurance, zero royalties, and zero retirement plans. Today, The Hero Initiative pays hospital and dental bills, prevents evictions, keeps heat and utilities on, and ensures aging comic creators live with dignity and care.",
     directUrl: "https://www.heroinitiative.org/",
-    directCta: "Give Directly at HeroInitiative.org",
-    img: "/images/fig05_kirby_ditko_portraits.jpg",
-    imgAlt: "Archival portraits of comic book creators Jack Kirby and Steve Ditko",
+    directCta: "Donate Directly at HeroInitiative.org",
+    icon: "creator",
     accentText: "text-[#ffd147]",
     accentBorder: "border-[#ffd147]/45",
     accentBg: "bg-amber-950/55",
+    glowGradient: "from-amber-500/20 via-amber-900/10 to-transparent",
   },
   {
     id: "binc-foundation",
     centsLabel: "15¢ of Every $1",
     percentLabel: "15% Allocation",
-    badge: "Pillar 02 • Local Comic Shops & Booksellers",
+    badge: "Comic Shop Owners & Employees in Crisis",
     name: "Book Industry Charitable (Binc) Foundation",
-    legalStatus: "501(c)(3) Nonprofit • Brick-and-Mortar Emergency Relief",
-    headline: "Emergency Hardship & Medical Assistance for Comic Shop Owners & Employees",
+    legalStatus: "501(c)(3) Nonprofit • Comic Shop & Bookstore Relief",
+    headline: "Emergency Financial & Medical Grants for Independent Comic Shop Workers",
     mission:
-      "The only 501(c)(3) nonprofit organization in America dedicated specifically to assisting independent bookstore and comic shop owners and employees facing unforeseen financial emergencies, serious medical crises, natural disasters, or severe personal hardship.",
-    whyItMatters:
-      "Independent neighborhood comic book stores are the living street-level heart of sequential art culture. When illness, flood, fire, or unexpected crisis strikes a comic shop owner or staff member, Binc delivers confidential emergency financial grants that keep families housed and local shops open.",
+      "The only 501(c)(3) nonprofit organization in the country dedicated specifically to assisting independent bookstore and comic shop owners and employees facing unforeseen financial emergencies, medical crises, or severe hardship.",
+    humanImpact:
+      "Local comic shops operate on thin margins driven by pure love for the medium. When a sudden cancer diagnosis, surgery, flood, fire, or family tragedy hits a shopkeeper or counter employee, Binc steps in with confidential emergency grants so the people keeping neighborhood comic culture alive are never left to fall alone.",
     directUrl: "https://bincfoundation.org/how-can-i-support/",
     directCta: "One-Time or Monthly Gift at BincFoundation.org",
-    img: "/media/newsdesk-poster.jpg",
-    imgAlt: "Independent comic shop and archival bookseller preservation",
+    icon: "shop",
     accentText: "text-[#38f6ff]",
     accentBorder: "border-[#38f6ff]/45",
     accentBg: "bg-cyan-950/55",
+    glowGradient: "from-cyan-500/20 via-cyan-900/10 to-transparent",
   },
   {
     id: "cbldf",
     centsLabel: "15¢ of Every $1",
     percentLabel: "15% Allocation",
-    badge: "Pillar 03 • First Amendment Defense",
+    badge: "Legal Aid & First Amendment Protection",
     name: "Comic Book Legal Defense Fund (CBLDF)",
-    legalStatus: "501(c)(3) Nonprofit • Free Expression & Legal Aid",
-    headline: "Legal Aid & First Amendment Defense for Retailers, Creators & Libraries",
+    legalStatus: "501(c)(3) Nonprofit • Legal Aid & Free Expression",
+    headline: "Legal Aid, First Amendment Defense & Rights Education for the Comic Community",
     mission:
-      "Founded in 1986 as a 501(c)(3) nonprofit organization, the Comic Book Legal Defense Fund provides urgent legal aid, expert First Amendment defense, and educational resources to protect comic book retailers, creators, educators, and libraries facing censorship or legal challenges.",
-    whyItMatters:
-      "From the 1954 Senate comic hearings to modern book challenges across schools, libraries, and independent shops, sequential art exists only when freedom of expression is defended. CBLDF ensures no retailer, librarian, or creator stands alone when challenged.",
+      "A 501(c)(3) nonprofit organization providing urgent legal aid, First Amendment constitutional defense, and educational resources to protect comic book retailers, creators, educators, and libraries facing censorship or legal challenges.",
+    humanImpact:
+      "Most working artists, local shop owners, teachers, and librarians could never afford tens of thousands of dollars in legal retainers when threatened with censorship, local takedowns, or prosecution. CBLDF puts experienced legal counsel directly in their corner when it matters most.",
     directUrl: "https://cbldf.org/",
-    directCta: "Support First Amendment Defense at CBLDF.org",
-    img: "/images/fig09_crime_suspenstories_22.jpg",
-    imgAlt: "Archival 1954 Crime SuspenStories #22 cover symbolizing comic book First Amendment history",
+    directCta: "Support Legal Defense at CBLDF.org",
+    icon: "legal",
     accentText: "text-emerald-300",
     accentBorder: "border-emerald-400/45",
     accentBg: "bg-emerald-950/55",
+    glowGradient: "from-emerald-500/20 via-emerald-900/10 to-transparent",
   },
 ];
+
+function PillarIcon({ kind, className }: { kind: CharityPillar["icon"]; className?: string }) {
+  if (kind === "creator") return <Heart className={className} />;
+  if (kind === "shop") return <Store className={className} />;
+  return <Scale className={className} />;
+}
 
 function formatUsd(amount: number): string {
   return amount.toLocaleString("en-US", {
@@ -195,8 +202,8 @@ export default function DonatePage() {
           backgroundImage: `url('/brand/cbse-donate-temple-bg.jpg?v=20261124')`,
         }}
       />
-      {/* Rich atmospheric vignette */}
-      <div className="fixed inset-0 pointer-events-none z-0 bg-gradient-to-b from-[#070b14]/55 via-[#070b14]/25 to-[#070b14]/85" />
+      {/* Rich atmospheric vignette — lightened so temple architecture shines through glass */}
+      <div className="fixed inset-0 pointer-events-none z-0 bg-gradient-to-b from-[#05080e]/25 via-transparent to-[#05080e]/60" />
 
       {/* Main interactive container */}
       <div className="relative z-10">
@@ -204,46 +211,45 @@ export default function DonatePage() {
         <EditorialStickyNav currentPage="donate" />
 
         {/* GLASSY HERO HEADER & PLEDGE GATE */}
-        <header className="relative pt-14 md:pt-16 pb-12 px-6 max-w-6xl mx-auto text-center">
-          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/65 backdrop-blur-2xl border border-[#c5a059]/35 shadow-2xl shadow-black/85 space-y-7">
+        <header className="relative pt-14 md:pt-16 pb-10 px-6 max-w-6xl mx-auto text-center">
+          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/38 backdrop-blur-xl border border-[#c5a059]/40 shadow-2xl shadow-black/65 space-y-7">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/45 text-[#f3d893] text-xs font-mono tracking-widest uppercase">
               <span className="inline-block w-2 h-2 rounded-full bg-[#ffd147] animate-pulse" />
-              50¢ of Every Dollar Supports Sequential Art&apos;s Three 501(c)(3) Nonprofits
+              50¢ of Every Dollar Cares for Creators, Comic Shops &amp; Legal Defense
             </div>
 
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight text-white leading-tight drop-shadow-lg">
-              KEEP THE SCHOLARSHIP INDEPENDENT.
+              CARE FOR THE PEOPLE WHO BUILT COMICS.
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ffe299] via-[#c5a059] to-[#e7c87d]">
-                BACK CREATORS, SHOPS &amp; FREE SPEECH.
+                KEEP THE SCHOLARSHIP INDEPENDENT.
               </span>
             </h1>
 
             <p className="text-base md:text-xl text-slate-100/90 font-serif max-w-3xl mx-auto leading-relaxed drop-shadow">
-              Panel Profits accepts zero corporate money from grading companies, zero auction-house
-              kickbacks, and zero paid dealer hype. When you contribute to our Scholarship &amp;
-              Community Fund,{" "}
+              Behind every treasured comic book are real human beings—aging artists and writers who
+              worked decades without pensions or health insurance, independent shopkeepers keeping
+              neighborhood stores alive, and creators and retailers who need legal protection when
+              challenged. That is why{" "}
               <strong className="text-[#ffe066]">
-                50¢ of every dollar goes directly toward supporting the creators who draw comics,
-                the independent shops that sell them, and the legal defenders who keep them uncensored
+                50¢ of every dollar pledged here goes directly to The Hero Initiative (20¢), the
+                Binc Foundation (15¢), and the Comic Book Legal Defense Fund (15¢)
               </strong>
-              —while{" "}
-              <strong className="text-white">50¢</strong> keeps our open research, podcasts, and
-              financial literacy tools independent and ad-free.
+              —while <strong className="text-white">50¢</strong> funds ad-free, kickback-free Panel
+              Profits scholarship.
             </p>
 
             {/* Visual Per-Dollar Allocation Bar */}
-            <div className="max-w-4xl mx-auto rounded-2xl bg-[#040914]/85 border border-white/15 p-4 sm:p-5 text-left space-y-3">
+            <div className="max-w-4xl mx-auto rounded-2xl bg-[#040914]/45 backdrop-blur-md border border-white/20 p-4 sm:p-5 text-left space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono uppercase tracking-wider">
                 <span className="text-[#ffe066] font-bold">
-                  Every $1.00 Pledged — Exact Stewardship Split
+                  How Every $1.00 Is Put to Work
                 </span>
                 <span className="text-cyan-200/80">
-                  50¢ Charity Grant Pool (20¢ + 15¢ + 15¢) • 50¢ Open Scholarship
+                  20¢ Creators • 15¢ Local Shops • 15¢ Legal Defense • 50¢ Open Scholarship
                 </span>
               </div>
 
-              {/* Segmented Progress Bar */}
               <div className="h-3.5 w-full rounded-full overflow-hidden flex border border-white/15 bg-black/50">
                 <div
                   className="h-full bg-gradient-to-r from-[#ffd147] to-[#e0a82e]"
@@ -271,41 +277,40 @@ export default function DonatePage() {
                 <div className="rounded-lg bg-amber-950/40 border border-[#ffd147]/35 p-2.5">
                   <div className="font-mono font-bold text-[#ffd147]">20¢ • Hero Initiative</div>
                   <div className="text-[11px] text-slate-200/85 mt-0.5">
-                    Creator medical &amp; emergency aid
+                    Creator medical &amp; retirement care
                   </div>
                 </div>
                 <div className="rounded-lg bg-cyan-950/40 border border-[#38f6ff]/35 p-2.5">
                   <div className="font-mono font-bold text-[#38f6ff]">15¢ • Binc Foundation</div>
                   <div className="text-[11px] text-slate-200/85 mt-0.5">
-                    Comic shop &amp; bookseller relief
+                    Comic shop &amp; staff hardship aid
                   </div>
                 </div>
                 <div className="rounded-lg bg-emerald-950/40 border border-emerald-400/35 p-2.5">
                   <div className="font-mono font-bold text-emerald-300">15¢ • CBLDF</div>
                   <div className="text-[11px] text-slate-200/85 mt-0.5">
-                    First Amendment &amp; anti-censorship
+                    Legal aid &amp; First Amendment defense
                   </div>
                 </div>
                 <div className="rounded-lg bg-slate-900/75 border border-[#c5a059]/35 p-2.5">
                   <div className="font-mono font-bold text-[#e7c87d]">50¢ • Open Scholarship</div>
                   <div className="text-[11px] text-slate-200/85 mt-0.5">
-                    Research, podcasts &amp; free tools
+                    Research, podcasts &amp; free education
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Donation & Sponsor Form Card — Electric Icy Blue Unlock Gate */}
-            <div className="max-w-xl mx-auto bg-[#040d18]/90 backdrop-blur-2xl rounded-2xl p-6 sm:p-8 relative overflow-hidden text-left unlock-rim-ice">
+            <div className="max-w-xl mx-auto bg-[#040d18]/58 backdrop-blur-xl rounded-2xl p-6 sm:p-8 relative overflow-hidden text-left unlock-rim-ice">
               {checkoutSuccess || submitted ? (
                 <div className="relative z-10 text-center py-8 space-y-4">
                   <CheckCircle2 className="w-16 h-16 text-[#38f6ff] mx-auto animate-bounce" />
                   <h3 className="text-2xl font-serif font-bold text-white">
-                    Thank You for Backing Comic Culture &amp; Independent Research
+                    Thank You for Standing With Creators, Shops &amp; Scholarship
                   </h3>
                   <p className="text-sm text-white/85 leading-relaxed font-sans">
-                    Your pledge has been recorded. Fifty cents of every dollar you contributed is
-                    earmarked for our quarterly grant disbursements to{" "}
+                    Your pledge has been recorded. Fifty cents of every dollar is earmarked for{" "}
                     <strong className="text-[#ffd147]">The Hero Initiative (20¢)</strong>, the{" "}
                     <strong className="text-[#38f6ff]">Binc Foundation (15¢)</strong>, and the{" "}
                     <strong className="text-emerald-300">
@@ -323,11 +328,11 @@ export default function DonatePage() {
                   <div className="mb-5">
                     <h3 className="text-xl font-serif font-bold text-white flex items-center gap-2">
                       <HeartHandshake className="w-5 h-5 text-[#38f6ff]" />
-                      Make a Scholarship &amp; Charity-Split Pledge
+                      Contribute to the Scholarship &amp; Creator Care Fund
                     </h3>
                     <p className="text-xs text-cyan-100/75 font-sans mt-1">
-                      Contribute as a reader/listener or sponsor an upcoming podcast episode on
-                      behalf of your local comic book shop.
+                      Give as a reader or listener, or sponsor an episode on behalf of your local
+                      comic shop.
                     </p>
                   </div>
 
@@ -338,10 +343,9 @@ export default function DonatePage() {
                   )}
 
                   <form className="space-y-4" onSubmit={handleSubmit}>
-                    {/* Amount Selectors */}
                     <div>
                       <label className="block text-xs font-mono uppercase tracking-wider text-cyan-100/85 mb-2">
-                        Select Pledge Amount
+                        Select Contribution Amount
                       </label>
                       <div className="grid grid-cols-4 gap-2 mb-2.5">
                         {["$25", "$50", "$100", "$500"].map((amt) => (
@@ -377,10 +381,10 @@ export default function DonatePage() {
                     <div className="rounded-xl bg-[#030912]/90 border border-cyan-400/25 p-3.5 space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
                         <span className="text-cyan-200">
-                          Your {formatUsd(numericAmount)} Impact Breakdown
+                          Your {formatUsd(numericAmount)} Split
                         </span>
                         <span className="text-[#ffd147] font-bold">
-                          {formatUsd(split.charitiesTotal)} to 3 Nonprofits
+                          {formatUsd(split.charitiesTotal)} to 3 Charities
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
@@ -416,7 +420,7 @@ export default function DonatePage() {
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="Alex Ross"
+                          placeholder="Your Name"
                           className="w-full bg-[#040c18] border border-cyan-400/30 rounded px-3.5 py-2 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#38f6ff]"
                           required
                         />
@@ -430,14 +434,13 @@ export default function DonatePage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="supporter@example.com"
+                          placeholder="you@example.com"
                           className="w-full bg-[#040c18] border border-cyan-400/30 rounded px-3.5 py-2 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#38f6ff]"
                           required
                         />
                       </div>
                     </div>
 
-                    {/* Comic Shop / Sponsor Toggle */}
                     <div className="pt-1">
                       <label className="flex items-center gap-2 cursor-pointer text-xs font-sans text-white/85">
                         <input
@@ -461,7 +464,7 @@ export default function DonatePage() {
                           type="text"
                           value={storeName}
                           onChange={(e) => setStoreName(e.target.value)}
-                          placeholder="e.g. Mile High Comics (Denver, CO)"
+                          placeholder="e.g. Neighborhood Comics (Savannah, GA)"
                           className="w-full bg-[#040c18] border border-[#38f6ff]/40 rounded px-4 py-2 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#38f6ff]"
                         />
                       </div>
@@ -469,13 +472,13 @@ export default function DonatePage() {
 
                     <div>
                       <label className="block text-xs font-mono uppercase tracking-wider text-cyan-100/85 mb-1">
-                        Dedication, Creator Tribute, or Research Note (Optional)
+                        Creator Tribute or Neighborhood Shop Shoutout (Optional)
                       </label>
                       <textarea
                         rows={2}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Honor a favorite comic creator, shout out your neighborhood comic shop, or suggest a key issue for our research desk..."
+                        placeholder="Dedicate your pledge to a creator whose stories mattered to you, or name the local comic shop that raised you..."
                         className="w-full bg-[#040c18] border border-cyan-400/30 rounded px-4 py-2 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#38f6ff]"
                       />
                     </div>
@@ -498,10 +501,9 @@ export default function DonatePage() {
                     </button>
 
                     <p className="text-[11px] text-cyan-100/65 leading-relaxed text-center pt-1">
-                      50¢ of every dollar pledged through Panel Profits is disbursed to The Hero
-                      Initiative (20¢), Binc Foundation (15¢), and CBLDF (15¢). Want an immediate
-                      IRS 501(c)(3) tax receipt for 100% of your gift? Use the direct charity links
-                      below.
+                      50¢ of every dollar pledged here goes to The Hero Initiative (20¢), Binc
+                      Foundation (15¢), and CBLDF (15¢). Prefer a 100% direct IRS tax-deductible
+                      gift straight to the charity? Use their official links below.
                     </p>
                   </form>
                 </div>
@@ -510,30 +512,104 @@ export default function DonatePage() {
           </div>
         </header>
 
-        {/* GLASSY BODY SECTION 1: THE THREE REAL 501(c)(3) CHARITIES (20¢ + 15¢ + 15¢) */}
-        <section className="py-8 px-6 max-w-6xl mx-auto">
-          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/65 backdrop-blur-2xl border border-[#c5a059]/35 shadow-2xl shadow-black/85 space-y-10">
+        {/* GLASSY BODY SECTION 1: WHY THIS HUMAN SAFETY NET EXISTS (NO MORE FORGOTTEN CREATORS) */}
+        <section className="py-6 px-6 max-w-6xl mx-auto">
+          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/38 backdrop-blur-xl border border-[#c5a059]/40 shadow-2xl shadow-black/65 space-y-8">
+            <div className="max-w-3xl mx-auto text-center space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/40 text-[#f3d893] text-xs font-mono tracking-widest uppercase">
+                <Heart className="w-3.5 h-3.5 text-[#ffd147]" />
+                The Human Side of Comic History • Why We Give Back
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
+                No Creator or Shopkeeper Should Ever Go Forgotten, Unprotected, or Without Care
+              </h2>
+              <p className="text-slate-200/90 text-sm md:text-base leading-relaxed">
+                You cannot celebrate multi-million-dollar comic valuations while ignoring what
+                happened to the human beings who created the medium. Too many of the giants who gave
+                the world its most beloved characters grew old without pensions, without legal
+                representation, and without basic healthcare or retirement security.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="rounded-2xl bg-[#040913]/48 backdrop-blur-md border border-[#ffd147]/35 p-6 space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-[#ffd147] font-bold">
+                  Why Creator Care Matters (20¢)
+                </div>
+                <h3 className="font-serif font-bold text-lg text-white">
+                  Aging Pioneers Left Without Pensions or Healthcare
+                </h3>
+                <p className="text-xs text-slate-200/85 leading-relaxed">
+                  For generations, veteran creators worked round-the-clock freelance schedules with
+                  no safety net. Artists who defined entire eras—from pioneers who passed away far
+                  too young without medical coverage, to silver-and-bronze-age architects who
+                  watched studios turn their characters into billion-dollar empires while they
+                  fought for basic recognition or grew old alone in modest walk-up apartments—had
+                  nowhere to turn when eyesight failed, surgeries mounted, or work dried up.{" "}
+                  <strong className="text-[#ffe066]">The Hero Initiative</strong> exists so no
+                  writer, penciller, inker, colorist, or letterer ever faces retirement, illness, or
+                  hardship forgotten and alone.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-[#040913]/48 backdrop-blur-md border border-emerald-400/35 p-6 space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-300 font-bold">
+                  Why Legal Defense Matters (15¢)
+                </div>
+                <h3 className="font-serif font-bold text-lg text-white">
+                  From $130 Check Releases &amp; Uncredited Work to Modern Legal Threats
+                </h3>
+                <p className="text-xs text-slate-200/85 leading-relaxed">
+                  Comic history was scarred from the very beginning by what happens when working
+                  creators and small businesses lack legal counsel—from young kids signing away
+                  billion-dollar creations on the back of a $130 check, to foundational co-creators
+                  dying broke after decades without credit on the very characters they invented, to
+                  local retailers and librarians hauled into legal battles over what people are
+                  allowed to read.{" "}
+                  <strong className="text-emerald-300">
+                    The Comic Book Legal Defense Fund (CBLDF)
+                  </strong>{" "}
+                  provides real legal aid, rights education, and First Amendment defense when
+                  creators, shops, and libraries cannot afford to fight alone.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-[#040913]/48 backdrop-blur-md border border-[#38f6ff]/35 p-6 space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-[#38f6ff] font-bold">
+                  Why Local Shop Relief Matters (15¢)
+                </div>
+                <h3 className="font-serif font-bold text-lg text-white">
+                  Protecting the Families &amp; Staff Behind the Comic Counter
+                </h3>
+                <p className="text-xs text-slate-200/85 leading-relaxed">
+                  Independent comic book stores saved sequential art when newsstands walked away.
+                  Yet most local shops are family-run businesses staffed by devoted employees with
+                  minimal financial cushion. One unexpected hospital stay, storm flood, shop fire,
+                  or family crisis can push a shop owner or employee to the brink overnight.{" "}
+                  <strong className="text-[#38f6ff]">The Binc Foundation</strong> is the only
+                  501(c)(3) in America dedicated to emergency financial and medical assistance for
+                  independent comic shop and bookstore owners and staff.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* GLASSY BODY SECTION 2: THE THREE REAL 501(c)(3) CHARITIES (20¢ + 15¢ + 15¢) */}
+        <section className="py-6 px-6 max-w-6xl mx-auto">
+          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/38 backdrop-blur-xl border border-[#c5a059]/40 shadow-2xl shadow-black/65 space-y-10">
             <div className="text-center space-y-3 max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/40 text-[#f3d893] text-xs font-mono uppercase tracking-widest">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#ffd147]" />
-                Three Verified 501(c)(3) Nonprofits • 50¢ of Every Dollar
+                Three Verified 501(c)(3) Nonprofits • 20¢ + 15¢ + 15¢ of Every Dollar
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
-                The Three Charities Our Scholarship Fund Supports
+                The Three Charities Supported by Every Pledge
               </h2>
               <p className="text-slate-200/85 text-sm md:text-base leading-relaxed">
-                Comics only exist—and endure as cultural equity—because of{" "}
-                <strong className="text-white">the artists and writers who create them</strong>,{" "}
-                <strong className="text-white">
-                  the independent local shops that put them in readers&apos; hands
-                </strong>
-                , and{" "}
-                <strong className="text-white">
-                  the First Amendment advocates who defend them from censorship
-                </strong>
-                . Every pledge to Panel Profits dedicates 50¢ on the dollar across these three
-                organizations—and we also link each charity directly below so you can give 100%
-                straight to their 501(c)(3) funds anytime.
+                Every dollar contributed to our Scholarship Fund allocates 50¢ across these three
+                501(c)(3) organizations—and we also link each organization directly below so you can
+                make a one-time or recurring 100% tax-deductible donation straight to them anytime.
               </p>
             </div>
 
@@ -541,45 +617,47 @@ export default function DonatePage() {
               {CHARITY_PILLARS.map((pillar) => (
                 <div
                   key={pillar.id}
-                  className={`rounded-2xl overflow-hidden bg-[#040913]/85 backdrop-blur-xl border ${pillar.accentBorder} hover:border-white/50 transition-all duration-300 flex flex-col shadow-xl`}
+                  className={`rounded-2xl overflow-hidden bg-[#040913]/50 backdrop-blur-md border ${pillar.accentBorder} hover:border-white/50 transition-all duration-300 flex flex-col shadow-xl`}
                 >
-                  <div className="relative h-48 w-full overflow-hidden bg-black/70">
-                    <img
-                      src={pillar.img}
-                      alt={pillar.imgAlt}
-                      className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500 opacity-85"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#040913] via-[#040913]/25 to-transparent" />
-                    <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-widest bg-black/85 text-white px-2.5 py-1 rounded border border-white/20">
-                      {pillar.badge}
-                    </span>
-                    <span
-                      className={`absolute bottom-3 right-3 text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${pillar.accentBg} ${pillar.accentBorder} ${pillar.accentText}`}
-                    >
-                      {pillar.centsLabel}
-                    </span>
+                  {/* Glassy Medallion Header (Zero Specimen Cover Clutter) */}
+                  <div
+                    className={`p-6 border-b border-white/10 bg-gradient-to-br ${pillar.glowGradient} space-y-3`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div
+                        className={`w-11 h-11 rounded-xl border ${pillar.accentBorder} ${pillar.accentBg} flex items-center justify-center`}
+                      >
+                        <PillarIcon kind={pillar.icon} className={`w-5 h-5 ${pillar.accentText}`} />
+                      </div>
+                      <span
+                        className={`text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${pillar.accentBg} ${pillar.accentBorder} ${pillar.accentText}`}
+                      >
+                        {pillar.centsLabel}
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-slate-300/80">
+                        {pillar.badge}
+                      </div>
+                      <h3 className="font-serif font-bold text-xl text-white mt-1">
+                        {pillar.name}
+                      </h3>
+                      <div
+                        className={`text-[11px] font-mono font-semibold mt-0.5 ${pillar.accentText}`}
+                      >
+                        {pillar.legalStatus}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                     <div className="space-y-3">
-                      <div>
-                        <div
-                          className={`text-[11px] font-mono uppercase tracking-wider font-semibold ${pillar.accentText}`}
-                        >
-                          {pillar.legalStatus}
-                        </div>
-                        <h3 className="font-serif font-bold text-xl text-white mt-1">
-                          {pillar.name}
-                        </h3>
-                        <p className="text-xs font-medium text-slate-200 mt-1">
-                          {pillar.headline}
-                        </p>
-                      </div>
-
-                      <p className="text-xs text-slate-300/90 leading-relaxed">{pillar.mission}</p>
-
-                      <p className="text-xs text-slate-300/75 leading-relaxed border-l-2 border-[#c5a059]/50 pl-3">
-                        {pillar.whyItMatters}
+                      <p className="text-xs font-semibold text-white leading-snug">
+                        {pillar.headline}
+                      </p>
+                      <p className="text-xs text-slate-200/90 leading-relaxed">{pillar.mission}</p>
+                      <p className="text-xs text-slate-300/85 leading-relaxed border-l-2 border-[#c5a059]/50 pl-3">
+                        {pillar.humanImpact}
                       </p>
                     </div>
 
@@ -607,16 +685,16 @@ export default function DonatePage() {
             </div>
 
             {/* Clear Stewardship & Cause-Support Transparency Box */}
-            <div className="rounded-2xl bg-[#040914]/90 border border-[#c5a059]/35 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div className="rounded-2xl bg-[#040914]/48 backdrop-blur-md border border-[#c5a059]/40 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
               <div className="space-y-1.5 max-w-3xl">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#ffe066] font-bold">
                   <Scale className="w-4 h-4 text-[#ffd147]" />
-                  Transparent Stewardship &amp; Tax-Deductibility Guidance
+                  Transparent Stewardship &amp; Direct 501(c)(3) Giving Option
                 </div>
                 <p className="text-xs text-slate-200/85 leading-relaxed">
                   Panel Profits (<em>The Comic Book Stock Exchange</em>) is an independent research,
-                  publishing, and educational simulation platform—not a 501(c)(3) charity. Pledges
-                  processed through our site allocate{" "}
+                  publishing, and educational simulation platform—not itself a 501(c)(3) charity.
+                  Pledges made through our checkout allocate{" "}
                   <strong className="text-white">50¢ of every net dollar</strong> across{" "}
                   <strong className="text-[#ffd147]">The Hero Initiative (20¢)</strong>, the{" "}
                   <strong className="text-[#38f6ff]">Binc Foundation (15¢)</strong>, and the{" "}
@@ -624,173 +702,84 @@ export default function DonatePage() {
                     Comic Book Legal Defense Fund (15¢)
                   </strong>{" "}
                   while funding independent open scholarship with the remaining{" "}
-                  <strong className="text-white">50¢</strong>; accordingly, site pledges are not
-                  tax-deductible as charitable contributions by the payer. Supporters wishing to
-                  claim an immediate 100% IRS 501(c)(3) tax deduction may donate directly to{" "}
+                  <strong className="text-white">50¢</strong>; accordingly, pledges through Panel
+                  Profits are not tax-deductible as direct charitable contributions. Supporters who
+                  wish to claim a 100% IRS 501(c)(3) tax deduction can donate directly at{" "}
                   <a
                     href="https://www.heroinitiative.org/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline text-[#ffd147] hover:text-white"
                   >
-                    The Hero Initiative
+                    HeroInitiative.org
                   </a>
-                  , the{" "}
+                  ,{" "}
                   <a
                     href="https://bincfoundation.org/how-can-i-support/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline text-[#38f6ff] hover:text-white"
                   >
-                    Binc Foundation
+                    BincFoundation.org
                   </a>
-                  , or the{" "}
+                  , or{" "}
                   <a
                     href="https://cbldf.org/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline text-emerald-300 hover:text-white"
                   >
-                    CBLDF
-                  </a>{" "}
-                  using their official links above.
+                    CBLDF.org
+                  </a>
+                  .
                 </p>
               </div>
               <div className="shrink-0 rounded-xl bg-amber-950/50 border border-[#ffd147]/40 px-4 py-3 text-center font-mono">
                 <div className="text-lg font-bold text-[#ffd147]">20¢ + 15¢ + 15¢</div>
                 <div className="text-[10px] uppercase tracking-widest text-amber-100/85">
-                  50¢ Charity Commitment
+                  50¢ Human Care Split
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* GLASSY BODY SECTION 2: THE GIANTS WHO BUILT THE FOUR-COLOR UNIVERSE */}
-        <section className="py-8 px-6 max-w-6xl mx-auto">
-          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/65 backdrop-blur-2xl border border-[#c5a059]/35 shadow-2xl shadow-black/85 space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c5a059]/15 border border-[#c5a059]/40 text-[#f3d893] text-xs font-mono tracking-widest uppercase">
-                  Why Creator Support Leads at 20¢ • Primary Archival Portraits
-                </div>
-                <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white drop-shadow-lg">
-                  Honoring the Draughtsmen Who Built Sequential Art
-                </h2>
-                <p className="text-slate-200/85 text-sm leading-relaxed">
-                  Every multi-million-dollar auction record and modern blockbuster traces back to a
-                  drawing board, a bottle of India ink, and creators who often signed away lifetime
-                  rights on the back of a paycheck. That history is why The Hero Initiative leads
-                  our charitable commitment at 20¢ of every dollar.
-                </p>
-              </div>
-              <div>
-                <span className="inline-block text-xs font-mono text-[#ffe066] border border-[#c5a059]/45 bg-[#c5a059]/10 px-3.5 py-1.5 rounded-lg uppercase tracking-wider">
-                  Creator Heritage Archive
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  name: "Jerry Siegel & Joe Shuster",
-                  role: "Creators of Superman (1938)",
-                  desc: "Historic 1930s Cleveland studio portrait taken before assigning Action Comics #1 rights for $130.",
-                  img: "/images/fig02_siegel_shuster_cleveland.jpg",
-                  tag: "Golden Age Pioneers",
-                },
-                {
-                  name: "Jack Kirby & Steve Ditko",
-                  role: "Architects of Silver Age Marvel",
-                  desc: "Archival portraits of the visual minds behind Captain America, Fantastic Four, and Spider-Man.",
-                  img: "/images/fig05_kirby_ditko_portraits.jpg",
-                  tag: "Visual Architects",
-                },
-                {
-                  name: "Matt Baker & Phantom Lady",
-                  role: "Pioneering Golden Age Master",
-                  desc: "Celebrated African American illustrator whose line elegance defined pre-Code Golden Age sequential art.",
-                  img: "/images/fig07_matt_baker_phantom_lady_17.jpg",
-                  tag: "Pre-Code Virtuoso",
-                },
-                {
-                  name: "Bill Everett & Sub-Mariner",
-                  role: "Creator of Namor & Daredevil",
-                  desc: "1941 wartime sequential composition exemplifying early comic kinetic storytelling and hand-lettered craft.",
-                  img: "/images/fig04_sub_mariner_wwii.jpg",
-                  tag: "Founding Master",
-                },
-              ].map((creator) => (
-                <div
-                  key={creator.name}
-                  className="group rounded-2xl overflow-hidden bg-[#040913]/85 border border-white/15 hover:border-[#c5a059]/65 transition-all duration-300 flex flex-col shadow-lg"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/70">
-                    <img
-                      src={creator.img}
-                      alt={creator.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-85 group-hover:opacity-100"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#040913] via-transparent to-transparent" />
-                    <span className="absolute top-2.5 left-2.5 text-[9px] font-mono font-bold uppercase tracking-wider bg-black/85 text-[#ffe066] px-2 py-0.5 rounded border border-[#c5a059]/40">
-                      {creator.tag}
-                    </span>
-                  </div>
-                  <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h4 className="text-sm font-serif font-bold text-white group-hover:text-[#ffe066] transition-colors">
-                        {creator.name}
-                      </h4>
-                      <div className="text-[11px] font-mono text-[#c5a059] font-medium">
-                        {creator.role}
-                      </div>
-                      <p className="text-xs text-slate-300/80 font-sans leading-relaxed mt-2">
-                        {creator.desc}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </section>
 
         {/* GLASSY BODY SECTION 3: PATRON & LOCAL COMIC SHOP SPONSORSHIP TIERS */}
-        <section className="py-8 px-6 max-w-6xl mx-auto">
-          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/65 backdrop-blur-2xl border border-[#c5a059]/35 shadow-2xl shadow-black/85 space-y-8">
+        <section className="py-6 px-6 max-w-6xl mx-auto">
+          <div className="p-7 sm:p-10 md:p-12 rounded-3xl bg-[#060b14]/38 backdrop-blur-xl border border-[#c5a059]/40 shadow-2xl shadow-black/65 space-y-8">
             <div className="text-center space-y-2 max-w-2xl mx-auto">
               <div className="text-xs font-mono uppercase tracking-widest text-[#ffe066]">
                 Ways to Partner &amp; Support
               </div>
               <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
-                Individual Patrons, Local Comic Shops &amp; Monograph Underwriters
+                Reader Patrons, Local Comic Shops &amp; Monograph Supporters
               </h2>
               <p className="text-xs sm:text-sm text-slate-200/80">
-                Every tier below carries the exact same 50¢-per-dollar charitable commitment (20¢
-                Hero Initiative • 15¢ Binc Foundation • 15¢ CBLDF).
+                Every contribution tier shares the exact same 50¢-per-dollar commitment to creator
+                retirement &amp; medical care (20¢), comic shop emergency aid (15¢), and legal
+                defense (15¢).
               </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-[#040913]/85 border border-white/15 rounded-2xl p-6 space-y-3">
+              <div className="bg-[#040913]/48 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-3">
                 <Radio className="w-8 h-8 text-[#38f6ff]" />
                 <div>
                   <h3 className="font-serif font-bold text-white text-lg">
-                    Reader &amp; Listener Patron
+                    Reader &amp; Listener Supporter
                   </h3>
                   <p className="text-xs font-mono text-[#38f6ff] mt-0.5">
                     $25 – $100 • ($12.50 – $50.00 to Charity)
                   </p>
                 </div>
                 <p className="text-xs text-slate-200/85 leading-relaxed">
-                  Directly supports creators in medical need, independent shop workers facing
-                  emergencies, First Amendment legal defense, and ad-free Panel Profits episodes and
-                  open market-history white papers.
+                  Helps fund medical, dental, and living support for aging creators, emergency aid
+                  for local shop workers, First Amendment legal defense, and ad-free Panel Profits
+                  episodes.
                 </p>
               </div>
 
-              <div className="bg-[#040913]/85 border border-[#c5a059]/45 rounded-2xl p-6 space-y-3">
+              <div className="bg-[#040913]/48 backdrop-blur-md border border-[#c5a059]/45 rounded-2xl p-6 space-y-3">
                 <Store className="w-8 h-8 text-[#ffd147]" />
                 <div>
                   <h3 className="font-serif font-bold text-white text-lg">
@@ -801,26 +790,26 @@ export default function DonatePage() {
                   </p>
                 </div>
                 <p className="text-xs text-slate-200/85 leading-relaxed">
-                  Dedicated podcast episode shoutout and store spotlight honoring your brick-and-mortar
-                  comic shop—while channeling half of your sponsorship into Hero Initiative, Binc
+                  On-air episode spotlight celebrating your neighborhood brick-and-mortar comic book
+                  store while directing half of your sponsorship into Hero Initiative, Binc
                   Foundation, and CBLDF.
                 </p>
               </div>
 
-              <div className="bg-[#040913]/85 border border-emerald-400/40 rounded-2xl p-6 space-y-3">
+              <div className="bg-[#040913]/48 backdrop-blur-md border border-emerald-400/40 rounded-2xl p-6 space-y-3">
                 <Sparkles className="w-8 h-8 text-emerald-300" />
                 <div>
                   <h3 className="font-serif font-bold text-white text-lg">
-                    Monograph &amp; Research Patron
+                    Monograph &amp; Fellowship Patron
                   </h3>
                   <p className="text-xs font-mono text-emerald-300 mt-0.5">
                     $1,000+ • ($500+ to Charity)
                   </p>
                 </div>
                 <p className="text-xs text-slate-200/85 leading-relaxed">
-                  Permanent patron acknowledgment in the published <em>Panel Profits</em> edition
-                  roll of honor alongside a $500+ combined grant allocation across sequential
-                  art&apos;s three flagship 501(c)(3) nonprofits.
+                  Permanent patron recognition in the published <em>Panel Profits</em> edition roll
+                  of honor alongside $500+ supporting creator retirement care, shopkeeper relief,
+                  and legal defense.
                 </p>
               </div>
             </div>
@@ -828,9 +817,9 @@ export default function DonatePage() {
         </section>
 
         {/* Glassy Footer Card */}
-        <footer className="mt-8 mb-12 max-w-3xl mx-auto px-6 py-5 rounded-2xl border border-[#c5a059]/35 bg-[#060b14]/70 backdrop-blur-2xl text-center text-xs uppercase tracking-widest text-slate-200 shadow-2xl">
+        <footer className="mt-8 mb-12 max-w-3xl mx-auto px-6 py-5 rounded-2xl border border-[#c5a059]/40 bg-[#060b14]/42 backdrop-blur-xl text-center text-xs uppercase tracking-widest text-slate-100 shadow-2xl">
           <p className="mb-1 font-semibold text-white">
-            Panel Profits • Scholarship &amp; Sequential Art Community Fund
+            Panel Profits • Creator Care, Shopkeeper Relief &amp; Independent Scholarship Fund
           </p>
           <p className="text-slate-300/80 text-[10px]">
             20¢ The Hero Initiative • 15¢ Binc Foundation • 15¢ Comic Book Legal Defense Fund • 50¢
