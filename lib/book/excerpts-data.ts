@@ -391,6 +391,44 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
       },
     ],
   },
+  {
+    id: "book2-vol04-market-microstructure",
+    bookId: "book-two",
+    volume: "BOOK TWO • CHAPTER 4",
+    chapter: "Chapter 4 (30-Page Edition)",
+    title: "Scarcity, Hoard Lockup, Market Microstructure & Simulated Order Books",
+    subtitle: "2008 Porsche–VW Squeeze • Kyle's Lambda (λ_k) • Glosten–Milgrom & VPIN Toxicity • Walrasian Call Auctions & Almgren–Chriss Whales",
+    topic: "FLOAT LOCKUP, SPREAD PHYSICS & ORDER-BOOK EXECUTION",
+    summary:
+      "A 4-page sample from the 30-page Book Two, Chapter 4 publication edition: terminal supply inelasticity (ε_S ≤ 0), mover-stayer zero-sale estimation exposing 3.4×–11.4× naive census market-cap illusions, the October 2008 Porsche–Volkswagen float-squeeze prohibition on physical slab shorting, Three-World venue separation, Kyle's lambda, Glosten–Milgrom adverse selection, 50-bucket VPIN toxicity defense, twice-daily Walrasian call auctions, and Almgren–Chriss Whale block slicing.",
+    quote:
+      "Valuation answers what a cultural asset is worth in equilibrium; market microstructure answers what happens when an actual buyer or seller tries to trade twenty copies before Friday afternoon.",
+    wordCount: "4-Page Free Sample (30pp Ch. 4)",
+    pagesInTextbook: "Ch. 4, pp. 1, 5, 20, 29",
+    readTime: "9 min read",
+    renderedPageImages: [
+      {
+        src: "/book-pages/b2-vol04/page_001.jpg",
+        pageNumber: 1,
+        label: "Book Two • Chapter 4, Page 1 — Cover: Scarcity, Hoard Lockup, Market Microstructure & Simulated Order Books (30 Pages)",
+      },
+      {
+        src: "/book-pages/b2-vol04/page_005.jpg",
+        pageNumber: 5,
+        label: "Book Two • Chapter 4, Page 5 — Figure 4.2, Börse Frankfurt & Equation 4.1: Hoard Lockup & The 2008 Porsche–VW Squeeze",
+      },
+      {
+        src: "/book-pages/b2-vol04/page_020.jpg",
+        pageNumber: 20,
+        label: "Book Two • Chapter 4, Page 20 — Table 4.14, Incredible Hulk #181 & Figure 4.12: Walrasian Calls & Almgren–Chriss Whale Slicing",
+      },
+      {
+        src: "/book-pages/b2-vol04/page_029.jpg",
+        pageNumber: 29,
+        label: "Book Two • Chapter 4, Page 29 — Quantitative Summary: Fourteen Core Scarcity, Float & Market-Microstructure Rules",
+      },
+    ],
+  },
 ];
 
 // Curated architectural syllabus of Book Two (Prologue + Chapters 1–12) showcased on /book
@@ -429,11 +467,11 @@ export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
   },
   {
     code: "CHAPTER 4",
-    title: "Tradable Float Lockup, Spreads & Simulated Order Books",
-    subtitle: "2008 Porsche–VW Squeeze, Kyle's Lambda (λ), Glosten–Milgrom Spreads & Whale Slicing",
-    metrics: "38 Equations • 65 Tables • Microstructure Twins",
+    title: "Scarcity, Hoard Lockup, Market Microstructure & Simulated Order Books",
+    subtitle: "2008 Porsche–VW Squeeze, Kyle's Lambda (λ), Glosten–Milgrom & VPIN Toxicity, Walrasian Calls & Almgren–Chriss Whales",
+    metrics: "30 Pages • 16 SVGs • 21 Tables • 24 Plates",
     summary:
-      "Contrasts asynchronous real-world auctions and convention booths against Panel Profits' virtual continuous double-auction order books—showing why 85% vault lockup widens spreads and how simulated Whales slice block orders.",
+      "30-page execution and liquidity engine: terminal supply inelasticity, zero-sale hoard mixtures exposing 3.4×–11.4× naive census-cap illusions, the 2008 Porsche–VW physical-short ban, Three-World venue separation, Kyle's lambda, Glosten–Milgrom adverse selection, 50-bucket VPIN toxicity defense, Four-Tier routing (CDA, DMMs, Walrasian Call Auctions, RFQ), and Almgren–Chriss Whale slicing.",
   },
   {
     code: "CHAPTER 5",
