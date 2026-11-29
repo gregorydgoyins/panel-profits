@@ -106,7 +106,7 @@ export default function BookPage() {
                   (Picasso &rarr; Duchamp &rarr; Magritte &rarr; Dal&iacute; &rarr;
                   Lichtenstein &rarr; Warhol &rarr; Peter Max &amp; Keith Haring
                   &rarr; Banksy, Mr. Brainwash &amp; <em>Exit Through the Gift Shop</em>),
-                  culminating in Chapter 24&rsquo;s 199-page <em>Comics to Comics</em> final assertion.
+                  culminating in Chapter 24&rsquo;s 200-page <em>Comics to Comics</em> final assertion.
                 </p>
 
                 {/* Instant Digital Purchase Bar */}
