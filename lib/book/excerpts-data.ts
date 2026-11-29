@@ -353,6 +353,44 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
       },
     ],
   },
+  {
+    id: "book2-vol03-empirical-valuation",
+    bookId: "book-two",
+    volume: "BOOK TWO • CHAPTER 3",
+    chapter: "Chapter 3 (32-Page Edition)",
+    title: "Empirical Valuation, Hedonic Surfaces, Repeat-Sale Econometrics & Sparse Matrix Pricing",
+    subtitle: "4D Rosen Surfaces • Ramsay Monotone Cubic I-Splines • Empirical-Bayes AVE / WAV / TAW • Case–Shiller WRS & Split-Conformal Bounds",
+    topic: "HEDONIC SURFACES, REPEAT SALES & SPARSE MATRIX PRICING",
+    summary:
+      "A 4-page sample from the 32-page Book Two, Chapter 3 publication edition: Sherwin Rosen four-dimensional log-hedonic surfaces parameterized with Ramsay monotone cubic I-splines (capturing 4.19× CGC 9.6-to-9.8 cliffs with 0.0% grade inversions), municipal-bond matrix pricing across 298.78M cells (keeping 97.39% silent Level 1 cells strictly NULL), James–Stein Empirical-Bayes shrinkage, the AVE / Bühlmann WAV / account TAW stack, Case–Shiller repeat-sale GLS, and split-conformal 95% intervals.",
+    quote:
+      "Every quantitative valuation system in cultural equity lives or dies on a single foundational test: how accurately can it price an asset cell that did not trade today without fabricating a print or importing a wrong-grade price?",
+    wordCount: "4-Page Free Sample (32pp Ch. 3)",
+    pagesInTextbook: "Ch. 3, pp. 1, 4, 13, 31",
+    readTime: "10 min read",
+    renderedPageImages: [
+      {
+        src: "/book-pages/b2-vol03/page_001.jpg",
+        pageNumber: 1,
+        label: "Book Two • Chapter 3, Page 1 — Cover: Empirical Valuation, Hedonic Surfaces, Repeat-Sale Econometrics & Sparse Matrix Pricing (32 Pages)",
+      },
+      {
+        src: "/book-pages/b2-vol03/page_004.jpg",
+        pageNumber: 4,
+        label: "Book Two • Chapter 3, Page 4 — Carl Friedrich Gauss & Figure 3.1: Nonlinear Sheldon Convexity Cliff on Batman #251",
+      },
+      {
+        src: "/book-pages/b2-vol03/page_013.jpg",
+        pageNumber: 13,
+        label: "Book Two • Chapter 3, Page 13 — Figure 3.7, Spawn #1 & Equation 3.4: Three-Tier AVE / WAV / TAW Stack & Bühlmann Staleness Decay",
+      },
+      {
+        src: "/book-pages/b2-vol03/page_031.jpg",
+        pageNumber: 31,
+        label: "Book Two • Chapter 3, Page 31 — Quantitative Summary: Fourteen Core Valuation, Repeat-Sale & Matrix-Pricing Rules",
+      },
+    ],
+  },
 ];
 
 // Curated architectural syllabus of Book Two (Prologue + Chapters 1–12) showcased on /book
@@ -383,11 +421,11 @@ export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
   },
   {
     code: "CHAPTER 3",
-    title: "Empirical Valuation, Hedonic Surfaces & Matrix Pricing",
-    subtitle: "Rosen Hedonic Regressions, Case–Shiller Repeat Sales & Thin-Cell Shrinkage",
-    metrics: "35 Equations • 191 Tables • Grades 0.5–9.8",
+    title: "Empirical Valuation, Hedonic Surfaces, Repeat-Sale Econometrics & Matrix Pricing",
+    subtitle: "4D Rosen Surfaces, Ramsay Monotone Cubic I-Splines, Empirical-Bayes AVE / WAV / TAW, Case–Shiller WRS & Split-Conformal Bounds",
+    metrics: "32 Pages • 16 SVGs • 21 Tables • 24 Plates",
     summary:
-      "Parallels municipal-bond matrix pricing across our 298.78M-cell comic grid—combining Sherwin Rosen attribute regressions, repeat-sale pairs, 9.6-to-9.8 convexity cliffs, and Empirical Bayes shrinkage without ever faking missing trades.",
+      "32-page econometric pricing engine: four-dimensional Rosen hedonic surfaces with monotone cubic I-splines (capturing 4.19× 9.6-to-9.8 cliffs with 0.0% grade inversions), municipal-bond matrix pricing across 298.78M cells (97.39% Level 1 NULL), Morris Empirical-Bayes shrinkage, the AVE / Bühlmann WAV / account TAW stack, Geltner de-smoothing, Case–Shiller 3-step WRS, and split-conformal 95% intervals.",
   },
   {
     code: "CHAPTER 4",
