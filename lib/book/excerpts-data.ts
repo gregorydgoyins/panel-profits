@@ -248,11 +248,11 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
     subtitle: "Three-World Separation, $15M Headline Bias, CE70 + PPiX 100 + Composite & 3.2M Equities → 65 Asset Surfaces",
     topic: "REAL-WORLD COROLLARIES, BENCHMARKS & SECOND-RAIL MESH",
     summary:
-      "A 4-page sample from the completed 127-page Monumental Prologue of Book Two: Gregory D. Goyins sets the plainspoken country-doctor foundation separating real saleroom facts ($15M Action Comics #1) from Wall Street corollaries (thin municipal bonds, Black–Scholes, Dollar-Cost Averaging, contrarian value) and from our 100% virtual-currency simulation across 3.2M atomic comic equities and 65 Second-Rail Asset surfaces.",
+      "A 4-page sample from the completed 128-page Monumental Prologue of Book Two: Gregory D. Goyins sets the plainspoken country-doctor foundation separating real saleroom facts ($15M Action Comics #1) from Wall Street corollaries (thin municipal bonds, Black–Scholes, Dollar-Cost Averaging, contrarian value) and from our 100% virtual-currency simulation across 3.2M atomic comic equities and 65 Second-Rail Asset surfaces.",
     quote:
       "A good country doctor holds the X-ray up to the window, tells you in plain English what a healthy bone looks like, and only then explains the lab numbers. Every formula in Book Two earns its seat the exact same way.",
     wordCount: "4-Page Free Sample",
-    pagesInTextbook: "Prologue, pp. 1, 4, 15, 117 (of 127 pp.)",
+    pagesInTextbook: "Prologue, pp. 1, 4, 15, 118 (of 128 pp.)",
     readTime: "10 min read",
     renderedPageImages: [
       {
@@ -263,7 +263,7 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
       {
         src: "/book-pages/b2-prologue/page_004.jpg",
         pageNumber: 4,
-        label: "Book Two • Prologue, Page 4 — Plain-Spoken Simulation Notice, 1938–2026 Timeline & §P.1 Kitchen-Table Opening",
+        label: "Book Two • Prologue, Page 4 — Kitchen-Table Opening, 1930s Newsstand Plate & Zero-Real-Money Simulation Scope",
       },
       {
         src: "/book-pages/b2-prologue/page_015.jpg",
@@ -271,9 +271,9 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
         label: "Book Two • Prologue, Page 15 — Figures P.6 & P.7: 3.2M Atomic Equities Rippling Across Six Second-Rail Instruments",
       },
       {
-        src: "/book-pages/b2-prologue/page_117.jpg",
-        pageNumber: 117,
-        label: "Book Two • Prologue, Page 117 — Cohort F Dossier P.65: Second-Rail Forward & Carry Curves (FUTURES)",
+        src: "/book-pages/b2-prologue/page_118.jpg",
+        pageNumber: 118,
+        label: "Book Two • Prologue, Page 118 — Cohort F Dossier P.65: Forward & Carry Curves Across Vaulted Grails (The Avengers #4)",
       },
     ],
   },
@@ -351,9 +351,9 @@ export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
     code: "PROLOGUE",
     title: "The Emergence of Cultural Equity & The Two-Rail Mesh",
     subtitle: "Three-World Rule, CE70 + PPiX 100 + Composite, 3.2M Equities → 65 Surfaces, Black–Scholes, DCA & Contrarians",
-    metrics: "127 Pages • 20 SVGs • 72 Dossiers • 92 Photos",
+    metrics: "128 Pages • 20 SVGs • 72 Dossiers • 92 Images",
     summary:
-      "Plainspoken country-doctor foundation for Book Two: why the $15M Action Comics #1 private sale hides weekly market breadth, how ~1M municipal bonds mirror thin comics, how 3.2M atomic comic equities power 65 Second-Rail Asset surfaces, and live Supabase benchmarks for Whales, pledges, and burnout.",
+      "Plainspoken country-doctor foundation for Book Two: why the $15M Action Comics #1 private sale hides weekly market breadth, how ~1M municipal bonds mirror thin comics, how 3.2M atomic comic equities power 65 Second-Rail Asset surfaces, and verified database benchmarks for Whales, pledges, and burnout.",
   },
   {
     code: "CHAPTER 1",
@@ -425,7 +425,7 @@ export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
     subtitle: "Collateralized Bonds, Futures Carry, ETFs, Cohort Vol ($VPP) & Skewed Black–Scholes",
     metrics: "98 Equations • 48 Tables • Zero Raw Comics on Rail Two",
     summary:
-      "Walks formula-by-formula through lib/assets/canon-formulas.ts and instruments.ts: pricing Municipal/Era Bonds, Cost-of-Carry Futures, Total-Return Swaps, Creation/Redemption ETFs, VIX-style Vol gauges, and gated 3rd-Friday Options.",
+      "Walks formula-by-formula through all 65 Second-Rail surfaces: pricing Municipal and Era Bonds, Cost-of-Carry Futures, Total-Return Swaps, Creation/Redemption ETFs, VIX-style Cohort Volatility gauges, and gated 3rd-Friday Options directly from underlying comic equities.",
   },
   {
     code: "CHAPTER 10",
