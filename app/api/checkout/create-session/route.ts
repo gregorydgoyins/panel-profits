@@ -49,6 +49,23 @@ export async function POST(req: Request) {
     const originUrl = host.replace(/\/$/, "");
 
     // 3. Create Stripe Checkout Session
+    const fmtLower = (format || "").toLowerCase();
+    const isBookTwo = fmtLower.includes("book two") || fmtLower.includes("persistent financial civilization");
+    const isBundle = fmtLower.includes("both books") || fmtLower.includes("two-volume") || fmtLower.includes("complete vault bundle");
+    const coverImages = isBundle
+      ? [
+          "https://comicbookstockexchange.com/brand/panel-profits-book-cover.jpg",
+          "https://comicbookstockexchange.com/brand/panel-profits-book-two-cover.jpg",
+        ]
+      : isBookTwo
+      ? ["https://comicbookstockexchange.com/brand/panel-profits-book-two-cover.jpg"]
+      : ["https://comicbookstockexchange.com/brand/panel-profits-book-cover.jpg"];
+    const productDesc = isBundle
+      ? "Official Two-Volume Complete Edition of Gregory D. Goyins's Panel Profits (Book One: Sequential Art Equities + Book Two: Persistent Financial Civilization) with full digital bonus suites."
+      : isBookTwo
+      ? "Official Book Two Quantitative Edition of Panel Profits: The Architecture of a Persistent Financial Civilization by Gregory D. Goyins, with 208-equation formulary & field tools."
+      : "Official Book One Illustrated Edition of Panel Profits: The Architecture of Sequential Art Equities by Gregory D. Goyins, with included digital tools & study add-ons.";
+
     const stripe = getStripeClient();
     const session = await stripe.checkout.sessions.create({
       customer_email: email.trim().toLowerCase(),
@@ -58,8 +75,8 @@ export async function POST(req: Request) {
             currency: "usd",
             product_data: {
               name: format ? `Panel Profits: ${format}` : "Panel Profits: The Architecture of Sequential Art Equities",
-              description: "Official Book One edition of Panel Profits: The Architecture of Sequential Art Equities with included digital tools & study add-ons.",
-              images: ["https://comicbookstockexchange.com/brand/panel-profits-book-cover.jpg"],
+              description: productDesc,
+              images: coverImages,
               tax_code: "txcd_10000000", // General electronically supplied digital services/eBooks
             },
             unit_amount: unitAmount,

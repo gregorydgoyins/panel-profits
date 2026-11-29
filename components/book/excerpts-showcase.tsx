@@ -1,19 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
-import { BOOK_EXCERPTS, BookExcerpt } from "@/lib/book/excerpts-data";
+import React, { useEffect, useState } from "react";
+import {
+  BOOK_EXCERPTS,
+  BOOK_TWO_EXCERPTS,
+  BookExcerpt,
+} from "@/lib/book/excerpts-data";
 
 export function BookExcerptsShowcase({
   onOpenCheckout,
+  requestedBookTab,
 }: {
   onOpenCheckout: (format: string, price: string) => void;
+  requestedBookTab?: { book: "book-one" | "book-two"; seq: number };
 }) {
+  const [activeBook, setActiveBook] = useState<"book-one" | "book-two">(
+    "book-one"
+  );
   const [selectedExcerpt, setSelectedExcerpt] = useState<BookExcerpt>(
     BOOK_EXCERPTS[0]
   );
   const [pageViewMode, setPageViewMode] = useState<"all" | number>("all");
   const [activeModalExcerpt, setActiveModalExcerpt] =
     useState<BookExcerpt | null>(null);
+
+  useEffect(() => {
+    if (!requestedBookTab) return;
+    const targetList =
+      requestedBookTab.book === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
+    setActiveBook(requestedBookTab.book);
+    setSelectedExcerpt(targetList[0]);
+    setPageViewMode("all");
+  }, [requestedBookTab]);
+
+  const currentList =
+    activeBook === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
+
+  const handleSwitchBook = (book: "book-one" | "book-two") => {
+    setActiveBook(book);
+    const nextList = book === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
+    setSelectedExcerpt(nextList[0]);
+    setPageViewMode("all");
+  };
 
   const handleSelectChapter = (excerpt: BookExcerpt) => {
     setSelectedExcerpt(excerpt);
@@ -25,43 +53,67 @@ export function BookExcerptsShowcase({
   };
 
   return (
-    <section id="excerpts-reader" className="pt-4 space-y-10">
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[#00ff66]/30">
+    <section id="excerpts-reader" className="pt-4 space-y-8 scroll-mt-20">
+      {/* Section Header + Book One / Book Two Volume Toggle */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#00ff66]/30">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950/60 border border-[#00ff66]/60 text-[#8affb8] text-[11px] font-mono tracking-widest uppercase">
-            <span>◆</span> 3 FREE SAMPLE CHAPTERS // BOOK ONE FINAL PUBLICATION EDITION
+            <span>◆</span> 8 FREE SAMPLE CHAPTERS // BOOK ONE &amp; BOOK TWO
+            TYPESET EDITIONS
           </div>
           <h2 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
-            Read Three Free Sample Chapters (Actual Typeset Pages)
+            Read Free Sample Chapters (Actual Typeset Pages)
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed font-light">
-            Explore three cornerstone chapters directly from Gregory D.
-            Goyins&apos;s final publication PDFs:{" "}
-            <strong className="text-white">Chapter 1 (The Room Test)</strong>,{" "}
-            <strong className="text-white">Chapter 5 (The Secular Temple)</strong>, and{" "}
-            <strong className="text-white">Chapter 10 (The Twenty-Five Firms)</strong>.
-            All three sample chapters are{" "}
-            <strong className="text-[#8affb8]">100% free to read</strong>—no
+            Switch between{" "}
+            <strong className="text-[#ffe066]">
+              Book One: The Architecture of Sequential Art Equities
+            </strong>{" "}
+            (5 free chapters, including Chapters 18 &amp; 23 from the Fine-Art
+            &times; Comics run) and{" "}
+            <strong className="text-cyan-300">
+              Book Two: The Architecture of a Persistent Financial Civilization
+            </strong>{" "}
+            (3 free quantitative &amp; econometric chapters)—{" "}
+            <strong className="text-[#8affb8]">100% free to read</strong>, no
             sign-up required.
           </p>
         </div>
 
-        <span
-          className="px-3 py-1.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider shrink-0"
-          style={{
-            backgroundColor: "rgba(0, 255, 102, 0.16)",
-            color: "#8affb8",
-            border: "1px solid rgba(0, 255, 102, 0.7)",
-          }}
-        >
-          3 / 3 FREE CHAPTERS UNLOCKED
-        </span>
+        {/* Crisp Two-Volume Reader Switcher */}
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => handleSwitchBook("book-one")}
+            className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-bold transition-all cursor-pointer border ${
+              activeBook === "book-one"
+                ? "bg-[#ffd147] text-slate-950 border-[#ffd147] shadow-[0_0_16px_rgba(255,209,71,0.5)]"
+                : "bg-[#060b14]/85 text-[#ffe066] border-[#ffd147]/45 hover:bg-amber-950/50"
+            }`}
+          >
+            Book One ({BOOK_EXCERPTS.length} Free Chapters)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchBook("book-two")}
+            className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-bold transition-all cursor-pointer border ${
+              activeBook === "book-two"
+                ? "bg-[#00e5ff] text-slate-950 border-[#00e5ff] shadow-[0_0_16px_rgba(0,229,255,0.55)]"
+                : "bg-[#060b14]/85 text-cyan-300 border-cyan-400/45 hover:bg-cyan-950/50"
+            }`}
+          >
+            Book Two ({BOOK_TWO_EXCERPTS.length} Free Chapters)
+          </button>
+        </div>
       </div>
 
-      {/* 3-Chapter Selector Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {BOOK_EXCERPTS.map((excerpt) => {
+      {/* Chapter Selector Cards */}
+      <div
+        className={`grid grid-cols-1 md:grid-cols-2 ${
+          currentList.length >= 5 ? "xl:grid-cols-5" : "lg:grid-cols-3"
+        } gap-4`}
+      >
+        {currentList.map((excerpt) => {
           const isActive = selectedExcerpt.id === excerpt.id;
 
           return (
@@ -99,7 +151,7 @@ export function BookExcerptsShowcase({
                   </span>
                 </div>
 
-                <h3 className="text-base font-normal text-white uppercase tracking-wide leading-snug group-hover:text-[#8affb8] transition-colors">
+                <h3 className="text-sm sm:text-base font-normal text-white uppercase tracking-wide leading-snug group-hover:text-[#8affb8] transition-colors">
                   {excerpt.title}
                 </h3>
 
@@ -202,7 +254,7 @@ export function BookExcerptsShowcase({
               </button>
               {selectedExcerpt.renderedPageImages.map((pg, idx) => (
                 <button
-                  key={pg.pageNumber}
+                  key={pg.src}
                   type="button"
                   onClick={() => setPageViewMode(idx)}
                   className={`px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
@@ -260,12 +312,12 @@ export function BookExcerptsShowcase({
         </div>
       </div>
 
-      {/* Full Book One Upgrade Banner */}
+      {/* Complete Two-Volume Upgrade Banner */}
       <div
         id="book-purchase-gate"
         className="p-8 sm:p-10 rounded-2xl bg-[#040d18]/90 backdrop-blur-2xl relative overflow-hidden unlock-rim-ice"
       >
-        <div className="relative z-10 max-w-2xl mx-auto text-center space-y-4">
+        <div className="relative z-10 max-w-3xl mx-auto text-center space-y-4">
           <div
             className="inline-flex items-center gap-2 px-3 py-1 rounded text-xs font-mono font-bold uppercase tracking-widest"
             style={{
@@ -275,25 +327,25 @@ export function BookExcerptsShowcase({
               boxShadow: "0 0 10px rgba(0, 174, 255, 0.45)",
             }}
           >
-            <span>📚</span> FULL 11-CHAPTER BOOK ONE EDITION AVAILABLE NOW
+            <span>📚</span> BOOK ONE (24 VOLUMES) &amp; BOOK TWO (12 QUANTITATIVE
+            VOLUMES) AVAILABLE NOW
           </div>
           <h3 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
-            Own Gregory D. Goyins&apos;s Complete Book One Edition
+            Own Gregory D. Goyins&apos;s Complete Two-Volume Treatise
           </h3>
           <p className="text-xs sm:text-sm text-cyan-100/85 font-light leading-relaxed">
-            Loved the three free chapters? Unlock all{" "}
+            Loved the free sample chapters? Acquire{" "}
             <strong className="text-white">
-              11 publication chapters &amp; 1,000+ illustrated pages
-            </strong>
-            —complete with BDAI worksheets, the full 70-seat CE70 reference
-            ledger, and study add-ons—in{" "}
-            <strong className="text-white">Digital ($9.99)</strong>,{" "}
+              Book One: The Architecture of Sequential Art Equities
+            </strong>{" "}
+            (Prologue + 23 illustrated chapters),{" "}
             <strong className="text-white">
-              Annotated Study Paperback ($19.99)
-            </strong>
-            , or{" "}
-            <strong className="text-white">
-              All-Access Hardcover Textbook ($49.99)
+              Book Two: The Architecture of a Persistent Financial Civilization
+            </strong>{" "}
+            (1,525-page quantitative treatise &amp; 208-equation formulary), or
+            unlock{" "}
+            <strong className="text-[#ffe066]">
+              Both Books Together in the Complete Vault Bundle
             </strong>
             .
           </p>
@@ -302,46 +354,61 @@ export function BookExcerptsShowcase({
             <button
               type="button"
               onClick={() =>
-                onOpenCheckout("Digital Edition + Full Bonus Suite", "$9.99")
-              }
-              className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-[#03101a] font-mono font-bold uppercase tracking-widest text-xs transition-all hover:brightness-110 cursor-pointer"
-              style={{
-                background:
-                  "linear-gradient(90deg, #00e5ff 0%, #00b8ff 52%, #0084ff 100%)",
-                boxShadow: "0 0 18px rgba(0, 174, 255, 0.65)",
-              }}
-            >
-              DIGITAL + BONUSES ($9.99)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
                 onOpenCheckout(
-                  "Annotated Study Paperback + Chapter Notes & Add-Ons",
-                  "$19.99"
-                )
-              }
-              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-emerald-950/60 text-[#8affb8] border border-[#00ff66]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
-            >
-              ANNOTATED PAPERBACK ($19.99)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenCheckout(
-                  "Hardcover Textbook Collector's Edition (All Add-Ons)",
-                  "$49.99"
+                  "Book One Digital Edition + Full Bonus Suite",
+                  "$9.99"
                 )
               }
               className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-amber-950/60 text-[#ffe066] border border-[#ffd147]/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
             >
-              HARDCOVER TEXTBOOK ($49.99)
+              BOOK ONE DIGITAL ($9.99)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  "Book Two Quantitative Digital Edition + 208-Equation Formulary",
+                  "$9.99"
+                )
+              }
+              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-cyan-950/60 text-cyan-300 border border-cyan-400/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+            >
+              BOOK TWO DIGITAL ($9.99)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
+                  "$16.99"
+                )
+              }
+              className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-[#03101a] font-mono font-bold uppercase tracking-widest text-xs transition-all hover:brightness-110 cursor-pointer"
+              style={{
+                background:
+                  "linear-gradient(90deg, #ffe066 0%, #fbbf24 52%, #d97706 100%)",
+                boxShadow: "0 0 18px rgba(251, 191, 36, 0.6)",
+              }}
+            >
+              BOTH BOOKS DIGITAL BUNDLE ($16.99 &bull; SAVE $3)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
+                  "$89.99"
+                )
+              }
+              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-emerald-950/60 text-[#8affb8] border border-[#00ff66]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+            >
+              BOTH HARDCOVERS ($89.99 &bull; SAVE $10)
             </button>
           </div>
 
           <div className="text-[10px] font-mono text-cyan-200/70 pt-1 uppercase tracking-wider">
-            Instant PDF + EPUB + Kindle + 6 Free Digital Add-Ons &bull; Every
-            Print Edition Includes Instant Digital Access
+            Instant PDF + EPUB + Kindle + Full Bonus Suites &bull; Every Print
+            Edition Includes Instant Digital Access
           </div>
         </div>
       </div>
@@ -394,31 +461,36 @@ export function BookExcerptsShowcase({
 
             <div className="p-4 sm:p-5 border-t border-white/10 bg-[#07111e] flex flex-col sm:flex-row items-center justify-between gap-3">
               <span className="text-xs font-mono text-slate-400">
-                Panel Profits by Gregory D. Goyins &bull; Official Book One
-                Publication Edition
+                Panel Profits by Gregory D. Goyins &bull;{" "}
+                {activeModalExcerpt.bookId === "book-two"
+                  ? "Official Book Two Quantitative Edition"
+                  : "Official Book One Illustrated Edition"}
               </span>
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
+                    const isB2 = activeModalExcerpt.bookId === "book-two";
                     setActiveModalExcerpt(null);
                     onOpenCheckout(
-                      "Digital Edition + Full Bonus Suite",
+                      isB2
+                        ? "Book Two Quantitative Digital Edition + 208-Equation Formulary"
+                        : "Book One Digital Edition + Full Bonus Suite",
                       "$9.99"
                     );
                   }}
-                  className="px-5 py-2 rounded text-[#03101a] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer"
+                  className="px-4 py-2 rounded text-slate-950 font-mono font-bold uppercase tracking-wider text-xs cursor-pointer hover:brightness-110"
                   style={{
                     background:
-                      "linear-gradient(90deg, #00e5ff 0%, #00b8ff 52%, #0084ff 100%)",
+                      "linear-gradient(90deg, #ffe066 0%, #fbbf24 55%, #d97706 100%)",
                   }}
                 >
-                  Buy Full Book ($9.99)
+                  Get Full Digital ($9.99)
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModalExcerpt(null)}
-                  className="px-4 py-2 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-xs uppercase tracking-wider cursor-pointer"
                 >
                   Close
                 </button>

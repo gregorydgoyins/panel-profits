@@ -5,18 +5,30 @@ import { BookOrderModal } from "@/components/book/book-order-modal";
 import { BookExcerptsShowcase } from "@/components/book/excerpts-showcase";
 import { ExpertPraiseRotator } from "@/components/book/expert-praise-rotator";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
+import { BOOK_TWO_CHAPTER_ARCHITECTURE } from "@/lib/book/excerpts-data";
 
 export default function BookPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState(
-    "Digital Edition + Full Bonus Suite"
+    "Book One Digital Edition + Full Bonus Suite"
   );
   const [selectedPrice, setSelectedPrice] = useState("$9.99");
+  const [requestedBookTab, setRequestedBookTab] = useState<
+    { book: "book-one" | "book-two"; seq: number } | undefined
+  >(undefined);
 
   const openCheckout = (format: string, price: string) => {
     setSelectedFormat(format);
     setSelectedPrice(price);
     setModalOpen(true);
+  };
+
+  const jumpToSampleReader = (book: "book-one" | "book-two") => {
+    setRequestedBookTab((prev) => ({ book, seq: (prev?.seq ?? 0) + 1 }));
+    const el = document.getElementById("excerpts-reader");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   return (
@@ -34,14 +46,43 @@ export default function BookPage() {
         {/* Shared Sticky Parallax Header — 3 glowing sibling pills (Podcasts · Private Beta · Donate) */}
         <EditorialStickyNav currentPage="book" />
 
-        {/* Sleek Hero Header — Mirrors /podcasts Layout Rhythm */}
-        <section className="relative overflow-hidden py-6 md:py-8 px-6">
+        {/* Quick Two-Volume Jump Bar */}
+        <div className="max-w-7xl mx-auto px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
+            <a
+              href="#book-one"
+              className="px-3 py-1.5 rounded-lg bg-amber-950/70 border border-[#ffd147]/65 text-[#ffe066] hover:bg-amber-900/70 transition-colors font-bold"
+            >
+              ◆ Book One: Sequential Art Equities (24 Volumes)
+            </a>
+            <a
+              href="#book-two"
+              className="px-3 py-1.5 rounded-lg bg-cyan-950/75 border border-cyan-400/65 text-cyan-300 hover:bg-cyan-900/70 transition-colors font-bold"
+            >
+              ◆ Book Two: Persistent Financial Civilization (Quantitative Edition)
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              openCheckout(
+                "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
+                "$16.99"
+              )
+            }
+            className="px-3.5 py-1.5 rounded-lg bg-emerald-950/75 border border-[#00ff66]/60 text-[#8affb8] hover:bg-emerald-900/70 text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-colors"
+          >
+            ★ Acquire Both Books Together ($16.99 Digital / $89.99 Hardcovers) &rarr;
+          </button>
+        </div>
+
+        {/* BOOK ONE HERO SHOWCASE */}
+        <section id="book-one" className="relative overflow-hidden py-6 md:py-8 px-6 scroll-mt-16">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
               <div className="p-6 md:p-8 rounded-2xl bg-[#060b14]/70 backdrop-blur-2xl book-rim-gold space-y-5">
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-amber-950/60 border border-[#ffd147]/60 text-[#ffe066] text-[11px] font-mono tracking-widest uppercase">
-                  <span>◆</span> BOOK ONE BY GREGORY D. GOYINS // DEFINITIVE
-                  ILLUSTRATED EDITION
+                  <span>◆</span> BOOK ONE BY GREGORY D. GOYINS // COMPLETE 24-VOLUME ILLUSTRATED EDITION
                 </div>
 
                 <h1 className="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
@@ -57,18 +98,21 @@ export default function BookPage() {
                     Gregory D. Goyins
                   </strong>
                   , founder and architect of the Comic Book Stock Exchange.
-                  Uniting gripping non-fiction history with institutional
-                  financial economics—wood-pulp decay kinetics, third-party
-                  certification epistemics, the 20-lens Barnes-Dewey Aesthetic
-                  Index, 25 institutional trading firms, and CE70 constitutional
-                  benchmark dossiers.
+                  Spanning <strong className="text-white">Prologue + 23 illustrated chapters (3,000+ pages)</strong>:
+                  from 1895 newsprint press economics, wood-pulp decay kinetics,
+                  forensic authentication, the 20-lens BDAI standard, all 70
+                  certified CE70 benchmark seats, and 25 simulated institutional
+                  firms to the six-chapter Fine-Art &times; Comics crossover
+                  (Picasso &rarr; Duchamp &rarr; Magritte &rarr; Dal&iacute; &rarr;
+                  Lichtenstein &rarr; Warhol &rarr; Peter Max &amp; Keith Haring
+                  &rarr; Banksy, Mr. Brainwash &amp; <em>Exit Through the Gift Shop</em>).
                 </p>
 
                 {/* Instant Digital Purchase Bar */}
                 <div className="p-4 rounded-xl bg-[#040914]/85 border border-[#ffd147]/55 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-widest text-[#ffd147] font-bold">
-                      Digital Edition &bull; PDF + EPUB + Kindle + 6 Free Bonus
+                      Book One Digital Edition &bull; PDF + EPUB + Kindle + 6 Free Bonus
                       Packs
                     </div>
                     <div className="text-2xl sm:text-3xl font-mono font-bold text-white flex items-baseline gap-2.5 mt-0.5">
@@ -84,7 +128,7 @@ export default function BookPage() {
                   <button
                     onClick={() =>
                       openCheckout(
-                        "Digital Edition + Full Bonus Suite",
+                        "Book One Digital Edition + Full Bonus Suite",
                         "$9.99"
                       )
                     }
@@ -95,7 +139,7 @@ export default function BookPage() {
                       boxShadow: "0 0 18px rgba(251, 191, 36, 0.55)",
                     }}
                   >
-                    Get Digital + Bonuses ($9.99)
+                    Get Book One Digital ($9.99)
                   </button>
                 </div>
 
@@ -103,7 +147,7 @@ export default function BookPage() {
                   <button
                     onClick={() =>
                       openCheckout(
-                        "Annotated Study Paperback + Chapter Notes & Add-Ons",
+                        "Book One Annotated Study Paperback + Chapter Notes & Add-Ons",
                         "$19.99"
                       )
                     }
@@ -114,7 +158,7 @@ export default function BookPage() {
                   <button
                     onClick={() =>
                       openCheckout(
-                        "Hardcover Textbook Collector's Edition (All Add-Ons)",
+                        "Book One Hardcover Textbook Collector's Edition (All Add-Ons)",
                         "$49.99"
                       )
                     }
@@ -122,32 +166,31 @@ export default function BookPage() {
                   >
                     Hardcover Textbook ($49.99 &bull; All Add-Ons)
                   </button>
-                  <a
-                    href="#excerpts-reader"
-                    className="text-cyan-300 hover:underline font-semibold ml-1"
+                  <button
+                    type="button"
+                    onClick={() => jumpToSampleReader("book-one")}
+                    className="text-cyan-300 hover:underline font-semibold ml-1 cursor-pointer"
                   >
-                    Read 3 Free Chapters &darr;
-                  </a>
+                    Read 5 Free Book One Chapters &darr;
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* Right 3D-Lit Luxury Hardcover Book Cover Showcase */}
+            {/* Right 3D-Lit Luxury Hardcover Book One Cover Showcase */}
             <div className="lg:col-span-4 flex flex-col items-center">
               <div
                 onClick={() =>
                   openCheckout(
-                    "Hardcover Textbook Collector's Edition (All Add-Ons)",
+                    "Book One Hardcover Textbook Collector's Edition (All Add-Ons)",
                     "$49.99"
                   )
                 }
-                title="Click to reserve Hardcover Textbook or choose edition below"
+                title="Click to reserve Book One Hardcover Textbook"
                 className="relative group cursor-pointer"
               >
-                {/* Ambient gold aura behind book */}
                 <div className="absolute -inset-3 rounded-2xl bg-gradient-to-tr from-[#d97706]/30 via-[#ffd147]/20 to-cyan-400/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-                {/* 3D Book Container with realistic page-block edge */}
                 <div className="relative flex items-stretch transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.015]">
                   <div className="relative w-72 sm:w-80 aspect-[2/3] rounded-l-md rounded-r-xl overflow-hidden book-rim-gold shadow-[0_28px_65px_rgba(0,0,0,0.92)] bg-[#060c1a]">
                     <img
@@ -156,11 +199,9 @@ export default function BookPage() {
                       className="w-full h-full object-cover block"
                       loading="eager"
                     />
-                    {/* Subtle hardcover gloss & left spine crease sheen */}
                     <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/55 via-white/10 to-transparent pointer-events-none" />
                     <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.12] opacity-60 group-hover:opacity-90 transition-opacity pointer-events-none" />
                   </div>
-                  {/* Realistic gilded cream page-block edge on right */}
                   <div
                     className="w-2.5 my-1.5 rounded-r-sm shrink-0 shadow-inner"
                     style={{
@@ -186,8 +227,247 @@ export default function BookPage() {
           </div>
         </section>
 
-        {/* Main Content Area — Mirrors /podcasts Clean Vertical Rhythm */}
-        <main className="max-w-7xl mx-auto px-6 py-6 space-y-12">
+        {/* Main Content Area */}
+        <main className="max-w-7xl mx-auto px-6 py-6 space-y-14">
+          {/* BOOK TWO FLAGSHIP QUANTITATIVE SHOWCASE + CHAPTER ARCHITECTURE */}
+          <section id="book-two" className="space-y-8 scroll-mt-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Left 3D-Lit Luxury Hardcover Book Two Cover Showcase */}
+              <div className="lg:col-span-4 flex flex-col items-center order-2 lg:order-1">
+                <div
+                  onClick={() =>
+                    openCheckout(
+                      "Book Two Hardcover Textbook Collector's Edition (All Add-Ons)",
+                      "$49.99"
+                    )
+                  }
+                  title="Click to reserve Book Two Hardcover Textbook"
+                  className="relative group cursor-pointer"
+                >
+                  <div className="absolute -inset-3 rounded-2xl bg-gradient-to-tr from-cyan-500/30 via-[#ffd147]/25 to-emerald-400/25 blur-xl opacity-80 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+                  <div className="relative flex items-stretch transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.015]">
+                    <div className="relative w-72 sm:w-80 aspect-[2/3] rounded-l-md rounded-r-xl overflow-hidden book-rim-gold shadow-[0_28px_65px_rgba(0,0,0,0.92)] bg-[#060c1a]">
+                      <img
+                        src="/brand/panel-profits-book-two-cover.jpg"
+                        alt="Panel Profits: The Architecture of a Persistent Financial Civilization by Gregory D. Goyins — Official Book Two Hardcover"
+                        className="w-full h-full object-cover block"
+                        loading="eager"
+                      />
+                      <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/55 via-white/10 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.12] opacity-60 group-hover:opacity-90 transition-opacity pointer-events-none" />
+                    </div>
+                    <div
+                      className="w-2.5 my-1.5 rounded-r-sm shrink-0 shadow-inner"
+                      style={{
+                        background:
+                          "repeating-linear-gradient(90deg, #e7d9b9 0px, #cbb992 1px, #f4ead2 2px)",
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-mono uppercase tracking-widest text-cyan-200">
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-cyan-400/50">
+                      Digital $9.99
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-[#00ff66]/50 text-[#8affb8]">
+                      Paperback $19.99
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-[#ffd147]/70 text-[#ffe066]">
+                      Hardcover $49.99
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Book Two Treatise Overview & Checkout */}
+              <div className="lg:col-span-8 order-1 lg:order-2">
+                <div className="p-6 md:p-8 rounded-2xl bg-[#050d1a]/80 backdrop-blur-2xl unlock-rim-ice space-y-5">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-cyan-950/70 border border-cyan-400/65 text-cyan-300 text-[11px] font-mono tracking-widest uppercase">
+                    <span>◆</span> BOOK TWO BY GREGORY D. GOYINS // DEFINITIVE
+                    QUANTITATIVE &amp; ECONOMETRIC EDITION
+                  </div>
+
+                  <h2 className="text-2xl md:text-4xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
+                    Panel Profits:{" "}
+                    <span className="text-cyan-300 font-normal">
+                      The Architecture of a Persistent Financial Civilization
+                    </span>
+                  </h2>
+
+                  <p className="text-slate-100 text-sm md:text-base leading-relaxed font-light">
+                    Where <strong className="text-[#ffe066]">Book One</strong>{" "}
+                    establishes cultural history, forensic conservation, and
+                    fine-art provenance,{" "}
+                    <strong className="text-cyan-300 font-medium">
+                      Book Two
+                    </strong>{" "}
+                    delivers the complete mathematical and institutional engine:
+                    <strong className="text-white">
+                      {" "}
+                      12 rigorous volumes, 665 equations, and 730 reference
+                      tables
+                    </strong>{" "}
+                    spanning GAAP/museum balance-sheet ontology, capture-recapture
+                    census estimation,{" "}
+                    <strong className="text-white">
+                      Financial Constellation Theory (FCT)
+                    </strong>
+                    , Rosen hedonic grade–price surfaces, Kyle &amp;
+                    Glosten–Milgrom thin-float microstructure, VPIN toxicity,
+                    multi-tier circuit breakers, the 15-layer financial
+                    instrument stack, and the end-to-end Galactus macro-shock
+                    double-entry stress test—framed strictly inside a{" "}
+                    <span className="text-[#8affb8]">
+                      100% virtual-currency educational simulation where zero
+                      real money changes hands
+                    </span>
+                    .
+                  </p>
+
+                  {/* Book Two Instant Digital + Two-Volume Bundle Bar */}
+                  <div className="p-4 rounded-xl bg-[#040914]/90 border border-cyan-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-300 font-bold">
+                        Book Two Digital Edition &bull; Full Treatise +
+                        208-Equation Master Formulary
+                      </div>
+                      <div className="text-2xl sm:text-3xl font-mono font-bold text-white flex items-baseline gap-2.5 mt-0.5">
+                        <span>$9.99</span>
+                        <span className="text-xs font-mono line-through text-slate-400 font-normal">
+                          $29.99
+                        </span>
+                        <span className="text-[10px] font-mono text-cyan-200 font-bold bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-400/55">
+                          OR BOTH BOOKS $16.99
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <button
+                        onClick={() =>
+                          openCheckout(
+                            "Book Two Quantitative Digital Edition + 208-Equation Formulary",
+                            "$9.99"
+                          )
+                        }
+                        className="px-5 py-3 rounded text-slate-950 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer hover:brightness-110"
+                        style={{
+                          background:
+                            "linear-gradient(90deg, #7df9ff 0%, #00e5ff 52%, #0099ff 100%)",
+                          boxShadow: "0 0 18px rgba(0, 229, 255, 0.5)",
+                        }}
+                      >
+                        Get Book Two Digital ($9.99)
+                      </button>
+                      <button
+                        onClick={() =>
+                          openCheckout(
+                            "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
+                            "$16.99"
+                          )
+                        }
+                        className="px-4 py-3 rounded bg-amber-950/70 hover:bg-amber-900/75 text-[#ffe066] border border-[#ffd147]/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+                      >
+                        Both Books ($16.99)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Two Annotated Quantitative Paperback + Formulary Workbook",
+                          "$19.99"
+                        )
+                      }
+                      className="px-3.5 py-2 rounded bg-emerald-950/55 hover:bg-emerald-900/60 text-[#8affb8] border border-[#00ff66]/50 transition-colors cursor-pointer font-semibold"
+                    >
+                      Book Two Paperback ($19.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Two Hardcover Textbook Collector's Edition (All Add-Ons)",
+                          "$49.99"
+                        )
+                      }
+                      className="px-3.5 py-2 rounded bg-amber-950/55 hover:bg-amber-900/60 text-[#ffe066] border border-[#ffd147]/55 transition-colors cursor-pointer font-semibold"
+                    >
+                      Book Two Hardcover ($49.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
+                          "$89.99"
+                        )
+                      }
+                      className="px-3.5 py-2 rounded bg-cyan-950/60 hover:bg-cyan-900/65 text-cyan-200 border border-cyan-400/55 transition-colors cursor-pointer font-semibold"
+                    >
+                      Both Hardcovers ($89.99 &bull; Save $10)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => jumpToSampleReader("book-two")}
+                      className="text-[#8affb8] hover:underline font-semibold ml-1 cursor-pointer"
+                    >
+                      Read 3 Free Book Two Chapters &darr;
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Book Two Complete 12-Volume Quantitative Syllabus Grid */}
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-cyan-400/30">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-300">
+                    Inside Book Two &bull;Companion to Season 2 of The Four-Color
+                    Vault
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide mt-0.5">
+                    Book Two Chapter &amp; Quantitative Volume Architecture
+                  </h3>
+                </div>
+                <span className="text-[11px] font-mono text-[#ffe066] uppercase tracking-wider">
+                  Prologue + Volumes I–X + Epilogue &amp; 208-Equation Formulary
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {BOOK_TWO_CHAPTER_ARCHITECTURE.map((vol) => (
+                  <div
+                    key={vol.code}
+                    onClick={() => jumpToSampleReader("book-two")}
+                    className="group p-5 rounded-xl bg-[#050c18]/80 backdrop-blur-xl border border-cyan-400/25 hover:border-cyan-300/65 cursor-pointer flex flex-col justify-between space-y-3 transition-all"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-cyan-300 font-mono text-xs font-bold uppercase tracking-widest">
+                          {vol.code}
+                        </span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-200 border border-cyan-400/35">
+                          {vol.metrics}
+                        </span>
+                      </div>
+                      <h4 className="text-sm sm:text-base font-normal text-white uppercase tracking-wide group-hover:text-cyan-200 transition-colors">
+                        {vol.title}
+                      </h4>
+                      <div className="text-[11px] text-[#ffe066]/90 font-light">
+                        {vol.subtitle}
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed font-light">
+                        {vol.summary}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* Loaded 6-Card Free Digital Bonus Suite */}
           <section id="whats-included" className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#ffd147]/25">
@@ -196,7 +476,7 @@ export default function BookPage() {
                   Included Free With Every Edition (Starting at $9.99)
                 </div>
                 <h2 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide mt-0.5">
-                  Full Book + 6 Loaded Digital Field Tools &amp; Bonus Packs
+                  Full Treatise + 6 Loaded Digital Field Tools &amp; Bonus Packs
                 </h2>
               </div>
               <span className="text-[11px] font-mono text-[#8affb8] uppercase tracking-wider">
@@ -209,8 +489,8 @@ export default function BookPage() {
                 {
                   num: "01",
                   badge: "INCLUDED FREE",
-                  title: "Complete 1,000+ Page Illustrated Textbook",
-                  desc: "Gregory D. Goyins's unabridged Book One in 300 DPI searchable PDF, EPUB & Kindle—from 1895 newsprint press economics to all 25 institutional firms.",
+                  title: "Complete Illustrated & Quantitative Editions",
+                  desc: "Gregory D. Goyins's unabridged Book One (24 illustrated volumes) or Book Two (12 quantitative volumes & 208-equation formulary) in 300 DPI searchable PDF, EPUB & Kindle.",
                 },
                 {
                   num: "02",
@@ -240,13 +520,16 @@ export default function BookPage() {
                   num: "06",
                   badge: "BONUS ACCESS",
                   title: "300 DPI Plate Gallery + Beta Priority Invite",
-                  desc: "140+ full-color archival plates, lifetime free updates to Book One digital releases, and a priority invite to the Q1 2027 Private Beta terminal.",
+                  desc: "Archival plate gallery, lifetime free digital updates, and a priority invite to the Q1 2027 Private Beta virtual-currency simulation terminal.",
                 },
               ].map((item) => (
                 <div
                   key={item.num}
                   onClick={() =>
-                    openCheckout("Digital Edition + Full Bonus Suite", "$9.99")
+                    openCheckout(
+                      "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
+                      "$16.99"
+                    )
                   }
                   className="group p-5 rounded-xl bg-[#060b14]/70 backdrop-blur-xl book-rim-gold cursor-pointer flex flex-col justify-between space-y-3"
                 >
@@ -274,25 +557,26 @@ export default function BookPage() {
           {/* Rotating 8-Expert In-Universe Commentary */}
           <ExpertPraiseRotator />
 
-          {/* Three-Tier Editions Comparison — $9.99 Digital · $19.99 Annotated Paperback · $49.99 Hardcover Textbook */}
+          {/* Three-Tier Editions Comparison */}
           <section id="editions" className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#ffd147]/25">
               <div>
                 <div className="text-[11px] font-mono uppercase tracking-widest text-[#ffd147]">
-                  Choose Your Edition &amp; Add-On Suite
+                  Choose Your Edition &amp; Add-On Suite (Book One, Book Two, or
+                  Both)
                 </div>
                 <h2 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide mt-0.5">
-                  Acquire Gregory D. Goyins&apos;s Panel Profits (Book One)
+                  Acquire Gregory D. Goyins&apos;s Panel Profits Library
                 </h2>
               </div>
               <span className="text-[11px] font-mono text-slate-300 uppercase tracking-wider">
-                Digital ($9.99) &bull; Annotated Paperback ($19.99) &bull;
-                Hardcover Textbook ($49.99)
+                Single Volume ($9.99 / $19.99 / $49.99) &bull; Two-Volume
+                Bundles ($16.99 / $89.99)
               </span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
-              {/* TIER 1: $9.99 Digital Edition + 6 Free Bonuses */}
+              {/* TIER 1: Digital Edition */}
               <div className="p-6 rounded-xl bg-[#060b14]/75 backdrop-blur-xl book-rim-gold flex flex-col justify-between space-y-6 relative">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -308,12 +592,12 @@ export default function BookPage() {
                   </h3>
                   <div className="text-3xl font-mono font-bold text-[#ffe066] flex items-baseline gap-2.5">
                     <span>$9.99</span>
-                    <span className="text-xs font-mono line-through text-slate-400 font-normal">
-                      $24.99
+                    <span className="text-xs font-mono text-cyan-300 font-normal">
+                      or $16.99 Both Books
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed font-light">
-                    The complete unabridged digital book packed with six
+                    Complete unabridged digital access packed with six
                     actionable collector &amp; trading desk field tools—delivered
                     instantly.
                   </p>
@@ -323,16 +607,16 @@ export default function BookPage() {
                       <span className="text-[#ffd147] font-mono shrink-0">✓</span>
                       <span>
                         <strong className="text-white font-medium">
-                          1,000+ Page Illustrated Book
+                          300 DPI Searchable PDF, EPUB &amp; Kindle
                         </strong>{" "}
-                        (300 DPI PDF, EPUB &amp; Kindle)
+                        (Book One 24 Volumes or Book Two 12 Quantitative Volumes)
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-[#ffd147] font-mono shrink-0">✓</span>
                       <span>
                         <strong className="text-white font-medium">
-                          20-Lens BDAI Valuation Worksheets
+                          20-Lens BDAI Worksheets &amp; 208-Equation Formulary
                         </strong>{" "}
                         (Printable &amp; Fillable PDF)
                       </span>
@@ -352,32 +636,56 @@ export default function BookPage() {
                         <strong className="text-white font-medium">
                           Desk Cheat Sheets &amp; Series 100–400 Flashcards
                         </strong>{" "}
-                        (Eras, Truth Classes &amp; Haircuts)
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#ffd147] font-mono shrink-0">✓</span>
-                      <span>
-                        <strong className="text-white font-medium">
-                          140+ Archival Plate Gallery
-                        </strong>{" "}
-                        + Private Beta Invite &amp; Lifetime Digital Updates
+                        + Private Beta Invite
                       </span>
                     </li>
                   </ul>
                 </div>
 
-                <button
-                  onClick={() =>
-                    openCheckout("Digital Edition + Full Bonus Suite", "$9.99")
-                  }
-                  className="w-full py-3 rounded bg-white/10 hover:bg-white/20 text-[#ffe066] border border-[#ffd147]/55 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer"
-                >
-                  Instant Download ($9.99)
-                </button>
+                <div className="space-y-2">
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
+                        "$16.99"
+                      )
+                    }
+                    className="w-full py-2.5 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #ffe066 0%, #fbbf24 55%, #d97706 100%)",
+                    }}
+                  >
+                    Both Books Digital Bundle ($16.99)
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book One Digital Edition + Full Bonus Suite",
+                          "$9.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-[#ffe066] border border-[#ffd147]/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book One ($9.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Two Quantitative Digital Edition + 208-Equation Formulary",
+                          "$9.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book Two ($9.99)
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              {/* TIER 2: $19.99 Annotated Study Paperback + Chapter Notes & Study Add-Ons */}
+              {/* TIER 2: Annotated Study Paperback */}
               <div className="p-6 rounded-xl bg-[#05140d]/85 backdrop-blur-xl podcast-rim-green flex flex-col justify-between space-y-6 relative">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -393,14 +701,13 @@ export default function BookPage() {
                   </h3>
                   <div className="text-3xl font-mono font-bold text-[#8affb8] flex items-baseline gap-2.5">
                     <span>$19.99</span>
-                    <span className="text-xs font-mono line-through text-slate-400 font-normal">
-                      $29.99
+                    <span className="text-xs font-mono text-emerald-200/80 font-normal">
+                      per volume
                     </span>
                   </div>
                   <p className="text-xs text-slate-200 leading-relaxed font-light">
-                    Built for serious readers, dealers, and students who mark up
-                    their books—featuring dedicated note-keeping margins and
-                    end-of-chapter workbooks in every chapter.
+                    Built for serious readers, dealers, and students—featuring
+                    dedicated note-keeping margins and end-of-chapter workbooks.
                   </p>
 
                   <ul className="space-y-2 pt-2 border-t border-[#00ff66]/25 text-xs text-slate-100 font-light">
@@ -408,8 +715,8 @@ export default function BookPage() {
                       <span className="text-[#00ff66] font-mono shrink-0">★</span>
                       <span>
                         <strong className="text-[#8affb8] font-medium">
-                          Includes the Full $9.99 Digital Edition + All 6 Free
-                          Digital Bonuses
+                          Includes Full Digital Edition + All 6 Free Digital
+                          Bonuses
                         </strong>{" "}
                         (Instant Download Today)
                       </span>
@@ -418,10 +725,9 @@ export default function BookPage() {
                       <span className="text-[#00ff66] font-mono shrink-0">✓</span>
                       <span>
                         <strong className="text-white font-medium">
-                          Annotated Chapter Note-Keeping Edition
+                          Wide Marginalia &amp; Quantitative Drill Pages
                         </strong>{" "}
-                        — Wide marginalia columns + structured End-of-Chapter
-                        Field Note &amp; Trade Thesis log pages in every chapter
+                        in every chapter
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
@@ -430,58 +736,51 @@ export default function BookPage() {
                         <strong className="text-white font-medium">
                           Heavyweight Full-Color Trade Paperback
                         </strong>{" "}
-                        with crisp figures, tables &amp; write-friendly matte
-                        paper
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#00ff66] font-mono shrink-0">✓</span>
-                      <span>
-                        <strong className="text-white font-medium">
-                          Printed CE70 &amp; Nine-Era Reference Bookmark Card
-                        </strong>{" "}
-                        shipped inside your copy
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#00ff66] font-mono shrink-0">✓</span>
-                      <span>
-                        <strong className="text-white font-medium">
-                          Series 100–400 Practice Exam &amp; Desk Drill Workbook
-                        </strong>{" "}
-                        + Personal Collection Audit Tracker
+                        + Printed CE70 Reference Bookmark Card
                       </span>
                     </li>
                   </ul>
                 </div>
 
-                <button
-                  onClick={() =>
-                    openCheckout(
-                      "Annotated Study Paperback + Chapter Notes & Add-Ons",
-                      "$19.99"
-                    )
-                  }
-                  className="w-full py-3 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, #8affb8 0%, #00ff66 55%, #10b981 100%)",
-                    boxShadow: "0 0 18px rgba(0, 255, 102, 0.45)",
-                  }}
-                >
-                  Order Annotated Paperback ($19.99)
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Book One Annotated Study Paperback + Chapter Notes & Add-Ons",
+                        "$19.99"
+                      )
+                    }
+                    className="py-3 rounded text-slate-950 font-mono text-[11px] uppercase tracking-wider font-bold transition-all cursor-pointer hover:brightness-110"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #8affb8 0%, #00ff66 55%, #10b981 100%)",
+                    }}
+                  >
+                    Book One ($19.99)
+                  </button>
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Book Two Annotated Quantitative Paperback + Formulary Workbook",
+                        "$19.99"
+                      )
+                    }
+                    className="py-3 rounded bg-emerald-950/80 hover:bg-emerald-900/80 text-[#8affb8] border border-[#00ff66]/65 font-mono text-[11px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                  >
+                    Book Two ($19.99)
+                  </button>
+                </div>
               </div>
 
-              {/* TIER 3: $49.99 Hardcover Textbook Collector's Edition — ALL ADD-ONS INCLUDED */}
+              {/* TIER 3: Smyth-Sewn Hardcover Textbook */}
               <div className="p-6 rounded-xl bg-[#0a0f1e]/90 backdrop-blur-xl book-rim-gold flex flex-col justify-between space-y-6 relative ring-1 ring-[#ffd147]/60 shadow-[0_0_40px_rgba(251,191,36,0.16)]">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-mono text-[#ffd147] uppercase tracking-widest font-bold">
-                      Tier 03 &bull; All Add-Ons Included
+                      Tier 03 &bull; Flagship Hardcover Vault
                     </span>
                     <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#ffd147] text-slate-950">
-                      Complete Vault (38% Off)
+                      Complete Set $89.99
                     </span>
                   </div>
                   <h3 className="text-lg font-normal text-white uppercase tracking-wide">
@@ -489,14 +788,14 @@ export default function BookPage() {
                   </h3>
                   <div className="text-3xl font-mono font-bold text-[#ffe066] flex items-baseline gap-2.5">
                     <span>$49.99</span>
-                    <span className="text-xs font-mono line-through text-slate-400 font-normal">
-                      $79.99
+                    <span className="text-xs font-mono text-amber-200/80 font-normal">
+                      or $89.99 Both Hardcovers
                     </span>
                   </div>
                   <p className="text-xs text-slate-200 leading-relaxed font-light">
-                    The flagship gold-foil archival textbook—combining museum
-                    print craft, annotated chapter study margins, and every
-                    single digital &amp; physical add-on unlocked.
+                    Gold-foil embossed midnight-navy Smyth-sewn cloth
+                    hardcover—combining museum print craft, lay-flat desk
+                    binding, and every digital &amp; physical add-on unlocked.
                   </p>
 
                   <ul className="space-y-2 pt-2 border-t border-[#ffd147]/30 text-xs text-slate-100 font-light">
@@ -504,91 +803,99 @@ export default function BookPage() {
                       <span className="text-[#ffd147] font-mono shrink-0">★</span>
                       <span>
                         <strong className="text-[#ffe066] font-medium">
-                          ALL Add-Ons From Digital ($9.99) + Annotated Paperback
-                          ($19.99) Included
-                        </strong>{" "}
-                        (Instant Digital Access + Full Study Workbook)
+                          ALL Digital + Paperback Workbook Add-Ons Included
+                        </strong>
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-[#ffd147] font-mono shrink-0">✓</span>
                       <span>
                         <strong className="text-white font-medium">
-                          8.5&times;11&Prime; Smyth-Sewn Cloth Hardcover
+                          8.5&times;11&Prime; Smyth-Sewn Gold-Foil Cloth
+                          Hardcover
                         </strong>{" "}
-                        with embossed gold-foil midnight-navy cover, ribbon
-                        marker, lay-flat desk binding &amp; annotated chapter
-                        note pages
+                        + Numbered First-Printing Bookplate certified by Gregory
+                        D. Goyins
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-[#ffd147] font-mono shrink-0">✓</span>
                       <span>
                         <strong className="text-white font-medium">
-                          Numbered First-Printing Archival Bookplate
+                          Fold-Out 25-Firm &amp; 70-Seat CE70 Reference Map
                         </strong>{" "}
-                        certified by Gregory D. Goyins
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#ffd147] font-mono shrink-0">✓</span>
-                      <span>
-                        <strong className="text-white font-medium">
-                          Fold-Out 25-Firm &amp; 50-Certification Reference Map
-                        </strong>{" "}
-                        (All Five Areas of Excellence &amp; Licensing Tracks)
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-[#ffd147] font-mono shrink-0">✓</span>
-                      <span>
-                        <strong className="text-white font-medium">
-                          Season 1 Companion Audio Research Notes Bundle
-                        </strong>{" "}
-                        (<em>The Four-Color Vault</em> transcripts + Founding
-                        Reader Tier-1 Beta Seat)
+                        + Founding Reader Tier-1 Beta Seat
                       </span>
                     </li>
                   </ul>
                 </div>
 
-                <button
-                  onClick={() =>
-                    openCheckout(
-                      "Hardcover Textbook Collector's Edition (All Add-Ons)",
-                      "$49.99"
-                    )
-                  }
-                  className="w-full py-3 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, #ffe066 0%, #fbbf24 55%, #d97706 100%)",
-                    boxShadow: "0 0 18px rgba(251, 191, 36, 0.55)",
-                  }}
-                >
-                  Reserve Hardcover + All Add-Ons ($49.99)
-                </button>
+                <div className="space-y-2">
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
+                        "$89.99"
+                      )
+                    }
+                    className="w-full py-2.5 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, #ffe066 0%, #fbbf24 55%, #d97706 100%)",
+                      boxShadow: "0 0 18px rgba(251, 191, 36, 0.55)",
+                    }}
+                  >
+                    Reserve Both Hardcovers ($89.99 &bull; Save $10)
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book One Hardcover Textbook Collector's Edition (All Add-Ons)",
+                          "$49.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-[#ffe066] border border-[#ffd147]/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book One ($49.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Two Hardcover Textbook Collector's Edition (All Add-Ons)",
+                          "$49.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book Two ($49.99)
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* Actual 3-Page Magazine-Textbook Facsimile Reader (Pick 1 of 4 Free, Then Buy Book) */}
-          <BookExcerptsShowcase onOpenCheckout={openCheckout} />
+          {/* Interactive Two-Volume Sample Reader (Book One 5 Free Chapters + Book Two 3 Free Chapters) */}
+          <BookExcerptsShowcase
+            onOpenCheckout={openCheckout}
+            requestedBookTab={requestedBookTab}
+          />
         </main>
 
         {/* Footer — Mirrors /podcasts */}
         <footer className="mt-16 mb-10 max-w-xl mx-auto px-6 py-4 rounded-xl border border-[#ffd147]/30 bg-[#060b14]/60 backdrop-blur-xl text-center text-xs uppercase tracking-widest text-slate-300 shadow-2xl">
           <p className="mb-1 text-slate-200">
-            Panel Profits by Gregory D. Goyins &bull; Sequential Art Equities
+            Panel Profits by Gregory D. Goyins &bull; Book One &amp; Book Two
           </p>
           <p className="text-slate-400 text-[10px]">
-            Actuarial Ledger &bull; Zero Corporate Kickbacks &bull; Canonical
-            Archive
+            100% Virtual-Currency Educational Simulation &bull; Zero Real Money
+            &bull; Canonical Archive
           </p>
         </footer>
       </div>
 
-      {/* Book Order Modal (Electric Icy Blue Rimlight) */}
+      {/* Book Order Modal */}
       <BookOrderModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
