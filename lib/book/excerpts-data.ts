@@ -248,12 +248,12 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
     subtitle: "Three-World Separation, $15M Headline Bias, CE70 + PPiX 100 + Composite & 3.2M Equities → 65 Asset Surfaces",
     topic: "REAL-WORLD COROLLARIES, BENCHMARKS & SECOND-RAIL MESH",
     summary:
-      "A 4-page sample from the concise 25-page Prologue of Book Two: Gregory D. Goyins sets the analytical foundation separating real saleroom facts ($15M Action Comics #1) from Wall Street corollaries (thin municipal bonds, Black–Scholes, Dollar-Cost Averaging, contrarian value) and from our 100% virtual-currency simulation across 3.2M atomic comic equities and 65 Second-Rail Asset surfaces.",
+      "A 4-page sample from the 40-page Prologue of Book Two: Gregory D. Goyins sets the complete analytical foundation separating observed saleroom facts ($15M Action Comics #1) from Wall Street corollaries (~1M municipal bonds, first-principles Black–Scholes, harmonic-mean Dollar-Cost Averaging, contrarian value) and from our 100% virtual-currency simulation across 3.2M atomic comic equities and 65 Second-Rail Asset surfaces.",
     quote:
-      "In quantitative finance, more is not less: watching one atomic comic shock reprice villain indices, collateralized bond spreads, forward curves, ETFs, volatility gauges, and option chains simultaneously reveals how markets move as one connected mesh.",
+      "In ordinary prose, repetition is bloat; in quantitative market design, multi-instrument triangulation is how deep financial intuition is forged—watching one atomic comic shock reprice villain indices, bond spreads, forward curves, ETFs, volatility gauges, and option chains simultaneously.",
     wordCount: "4-Page Free Sample",
-    pagesInTextbook: "Prologue, pp. 1, 3, 9, 24 (of 25 pp.)",
-    readTime: "8 min read",
+    pagesInTextbook: "Prologue, pp. 1, 3, 15, 39 (of 40 pp.)",
+    readTime: "9 min read",
     renderedPageImages: [
       {
         src: "/book-pages/b2-prologue/page_001.jpg",
@@ -263,17 +263,17 @@ export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
       {
         src: "/book-pages/b2-prologue/page_003.jpg",
         pageNumber: 3,
-        label: "Book Two • Prologue, Page 3 — §P.1 Opening: 1930s Newsstand Plate, Simulation Scope & Bridging From Book One",
+        label: "Book Two • Prologue, Page 3 — §P.1 Opening: Simulation Scope Boundary & Crossing From Book One Into Exchange Math",
       },
       {
-        src: "/book-pages/b2-prologue/page_009.jpg",
-        pageNumber: 9,
-        label: "Book Two • Prologue, Page 9 — Figures P.4 & P.5: 3.2M Atomic Equities Propagating Across Six Second-Rail Instruments",
+        src: "/book-pages/b2-prologue/page_015.jpg",
+        pageNumber: 15,
+        label: "Book Two • Prologue, Page 15 — Figure P.5 & Fantastic Four #5: 3.2M Atomic Equities Powering 65 Derived Asset Surfaces",
       },
       {
-        src: "/book-pages/b2-prologue/page_024.jpg",
-        pageNumber: 24,
-        label: "Book Two • Prologue, Page 24 — Quantitative Summary: Fourteen Core Rules & Equations Governing Chapters 1–12",
+        src: "/book-pages/b2-prologue/page_039.jpg",
+        pageNumber: 39,
+        label: "Book Two • Prologue, Page 39 — Quantitative Summary: Fourteen Core Rules & Equations Governing Chapters 1–12",
       },
     ],
   },
@@ -351,9 +351,9 @@ export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
     code: "PROLOGUE",
     title: "The Emergence of Cultural Equity & The Two-Rail Mesh",
     subtitle: "Three-World Rule, CE70 + PPiX 100 + Composite, 3.2M Equities → 65 Surfaces, Black–Scholes, DCA & Contrarians",
-    metrics: "25 Pages • 10 SVGs • 10 Tables • 20 Plates",
+    metrics: "40 Pages • 14 SVGs • 12 Tables • 24 Plates",
     summary:
-      "Concise 25-page analytical foundation for Book Two: why the $15M Action Comics #1 private sale hides weekly market breadth, how ~1M municipal bonds mirror thin comics, how 3.2M atomic comic equities power 65 Second-Rail Asset surfaces, and verified database benchmarks for Whales, pledges, and burnout.",
+      "40-page analytical foundation for Book Two: why the $15M Action Comics #1 private sale hides survivorship and weekly market breadth, how ~1M municipal bonds mirror thin comics, how 3.2M atomic comic equities power 65 Second-Rail Asset surfaces, and verified live telemetry for Whales, pledges, and burnout.",
   },
   {
     code: "CHAPTER 1",
