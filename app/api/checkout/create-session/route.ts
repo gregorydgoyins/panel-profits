@@ -49,10 +49,13 @@ export async function POST(req: Request) {
     const originUrl = host.replace(/\/$/, "");
 
     // 3. Create Stripe Checkout Session
+    const isDonation = type === "DONATION_SPONSOR";
     const fmtLower = (format || "").toLowerCase();
     const isBookTwo = fmtLower.includes("book two") || fmtLower.includes("persistent financial civilization");
     const isBundle = fmtLower.includes("both books") || fmtLower.includes("two-volume") || fmtLower.includes("complete vault bundle");
-    const coverImages = isBundle
+    const coverImages = isDonation
+      ? ["https://comicbookstockexchange.com/brand/cbse-donate-temple-bg.jpg"]
+      : isBundle
       ? [
           "https://comicbookstockexchange.com/brand/panel-profits-book-cover.jpg",
           "https://comicbookstockexchange.com/brand/panel-profits-book-two-cover.jpg",
@@ -60,11 +63,14 @@ export async function POST(req: Request) {
       : isBookTwo
       ? ["https://comicbookstockexchange.com/brand/panel-profits-book-two-cover.jpg"]
       : ["https://comicbookstockexchange.com/brand/panel-profits-book-cover.jpg"];
-    const productDesc = isBundle
+    const productDesc = isDonation
+      ? "Panel Profits Scholarship & Community Pledge: 50¢ of every dollar is allocated to The Hero Initiative (20¢), Binc Foundation (15¢), and Comic Book Legal Defense Fund (15¢); 50¢ funds independent research & open educational tools."
+      : isBundle
       ? "Official Two-Volume Complete Edition of Gregory D. Goyins's Panel Profits (Book One: Sequential Art Equities + Book Two: Persistent Financial Civilization) with full digital bonus suites."
       : isBookTwo
       ? "Official Book Two Quantitative Edition of Panel Profits: The Architecture of a Persistent Financial Civilization by Gregory D. Goyins, with 208-equation formulary & field tools."
       : "Official Book One Illustrated Edition of Panel Profits: The Architecture of Sequential Art Equities by Gregory D. Goyins, with included digital tools & study add-ons.";
+    const returnPath = isDonation ? "/donate" : "/book";
 
     const stripe = getStripeClient();
     const session = await stripe.checkout.sessions.create({
@@ -77,7 +83,7 @@ export async function POST(req: Request) {
               name: format ? `Panel Profits: ${format}` : "Panel Profits: The Architecture of Sequential Art Equities",
               description: productDesc,
               images: coverImages,
-              tax_code: "txcd_10000000", // General electronically supplied digital services/eBooks
+              ...(isDonation ? {} : { tax_code: "txcd_10000000" }), // Digital eBooks tax code only on book orders
             },
             unit_amount: unitAmount,
           },
@@ -85,8 +91,8 @@ export async function POST(req: Request) {
         },
       ],
       mode: "payment",
-      success_url: `${originUrl}/book?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${originUrl}/book?canceled=true`,
+      success_url: `${originUrl}${returnPath}?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${originUrl}${returnPath}?canceled=true`,
       metadata: {
         lead_name: name || "",
         lead_email: email || "",
