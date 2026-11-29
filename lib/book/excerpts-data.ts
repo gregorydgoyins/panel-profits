@@ -198,206 +198,211 @@ export const BOOK_EXCERPTS: BookExcerpt[] = [
   },
 ];
 
-// Three official free sample chapters from Book Two:
-// Panel Profits: The Architecture of a Persistent Financial Civilization (by Gregory D. Goyins).
+// Official free sample chapters from Book Two:
+// Panel Profits: Book Two — The Architecture of a Persistent Financial Civilization (by Gregory D. Goyins).
 export const BOOK_TWO_EXCERPTS: BookExcerpt[] = [
+  {
+    id: "book2-prologue-cultural-equity-mesh",
+    bookId: "book-two",
+    volume: "BOOK TWO • MONUMENTAL PROLOGUE",
+    chapter: "Prologue (§P.1–§P.15)",
+    title: "The Emergence of Cultural Equity & The Two-Rail Valuation Mesh",
+    subtitle: "Three-World Separation, $15M Headline Bias, CE70 + PPiX 100 + Composite & 3.2M Equities → 65 Asset Surfaces",
+    topic: "REAL-WORLD COROLLARIES, BENCHMARKS & SECOND-RAIL MESH",
+    summary:
+      "A 4-page sample from the completed 127-page Monumental Prologue of Book Two: Gregory D. Goyins sets the plainspoken country-doctor foundation separating real saleroom facts ($15M Action Comics #1) from Wall Street corollaries (thin municipal bonds, Black–Scholes, Dollar-Cost Averaging, contrarian value) and from our 100% virtual-currency simulation across 3.2M atomic comic equities and 65 Second-Rail Asset surfaces.",
+    quote:
+      "A good country doctor holds the X-ray up to the window, tells you in plain English what a healthy bone looks like, and only then explains the lab numbers. Every formula in Book Two earns its seat the exact same way.",
+    wordCount: "4-Page Free Sample",
+    pagesInTextbook: "Prologue, pp. 1, 4, 15, 117 (of 127 pp.)",
+    readTime: "10 min read",
+    renderedPageImages: [
+      {
+        src: "/book-pages/b2-prologue/page_001.jpg",
+        pageNumber: 1,
+        label: "Book Two • Prologue, Page 1 — Monumental Title Plate: The Emergence of Cultural Equity & Two-Rail Mesh",
+      },
+      {
+        src: "/book-pages/b2-prologue/page_004.jpg",
+        pageNumber: 4,
+        label: "Book Two • Prologue, Page 4 — Plain-Spoken Simulation Notice, 1938–2026 Timeline & §P.1 Kitchen-Table Opening",
+      },
+      {
+        src: "/book-pages/b2-prologue/page_015.jpg",
+        pageNumber: 15,
+        label: "Book Two • Prologue, Page 15 — Figures P.6 & P.7: 3.2M Atomic Equities Rippling Across Six Second-Rail Instruments",
+      },
+      {
+        src: "/book-pages/b2-prologue/page_117.jpg",
+        pageNumber: 117,
+        label: "Book Two • Prologue, Page 117 — Cohort F Dossier P.65: Second-Rail Forward & Carry Curves (FUTURES)",
+      },
+    ],
+  },
   {
     id: "book2-vol01-economic-ontology",
     bookId: "book-two",
-    volume: "BOOK TWO • VOLUME I",
-    chapter: "Volume I (§1.1)",
+    volume: "BOOK TWO • CHAPTER 1",
+    chapter: "Chapter 1 (§1.1)",
     title: "Economic Ontology, Asset Boundaries & Balance-Sheet Persistence",
-    subtitle: "Phase Transition From 10¢ Pulp Good to Bearer-Form Cultural Equity & dS(t)/dt ≤ 0",
+    subtitle: "GAAP ASC 958, IRS 28% Collectibles Tax, UCC Bailment & Physical Inelasticity dS(t)/dt ≤ 0",
     topic: "BALANCE-SHEET ACCOUNTING & PHYSICAL INELASTICITY",
     summary:
-      "A 3-page sample from Book Two, Volume I: Gregory D. Goyins formalizes how FASB accounting, museum non-capitalization rules, and federal tax law treat cultural objects—and defines the three conditions under which a serialized comic book crosses into an irreplaceable cultural equity instrument.",
+      "A 3-page sample from Book Two, Chapter 1: how FASB accounting, museum non-capitalization rules, and federal tax law treat cultural objects—and the exact legal and physical boundaries separating First Sale comic pamphlets from studio intellectual property.",
     quote:
       "While publishing conglomerates can print millions of modern reprints, digital facsimiles, or trade paperbacks, they cannot manufacture a single additional physical specimen printed in June 1938 on the original rotary presses.",
     wordCount: "3-Page Free Sample",
-    pagesInTextbook: "Vol. I, pp. 1–3 (of 148 pp.)",
+    pagesInTextbook: "Ch. 1, pp. 1–3",
     readTime: "8 min read",
     renderedPageImages: [
       {
         src: "/book-pages/b2-vol01/page_0029.jpg",
         pageNumber: 1,
-        label: "Book Two • Volume I, Page 1 — Opener: Economic Ontology, Asset Boundaries, and Persistence",
+        label: "Book Two • Chapter 1, Page 1 — Opener: Economic Ontology, Asset Boundaries, and Persistence",
       },
       {
         src: "/book-pages/b2-vol01/page_0030.jpg",
         pageNumber: 2,
-        label: "Book Two • Volume I, Page 2 — §1.1 Table 1.1: Ontological Classification Matrix of Sequential Art Assets",
+        label: "Book Two • Chapter 1, Page 2 — §1.1 Table 1.1: Ontological Classification Matrix of Sequential Art Assets",
       },
       {
         src: "/book-pages/b2-vol01/page_0031.jpg",
         pageNumber: 3,
-        label: "Book Two • Volume I, Page 3 — §1.1.2 Historical Cost vs. Mark-to-Market & Equation 1.1 (dS/dt ≤ 0)",
+        label: "Book Two • Chapter 1, Page 3 — §1.1.2 Historical Cost vs. Mark-to-Market & Equation 1.1 (dS/dt ≤ 0)",
       },
     ],
   },
   {
     id: "book2-vol02-financial-constellation-theory",
     bookId: "book-two",
-    volume: "BOOK TWO • VOLUME II",
-    chapter: "Volume II (§2.1 & §2.4)",
-    title: "The Nine Canonical Ages & Financial Constellation Theory (FCT)",
-    subtitle: "Cover-Year Risk Regimes, Capture-Recapture Census Math & Multiplicative Network Pricing",
-    topic: "GRAPH ECONOMETRICS & CENSUS SURVIVORSHIP",
+    volume: "BOOK TWO • CHAPTER 2",
+    chapter: "Chapter 2 (§2.1 & §2.4)",
+    title: "The Nine Canonical Ages, Benchmark Triad & Financial Constellation Theory",
+    subtitle: "Settled 70-Seat CE70, PPiX 100 Velocity, 170-Issue PPIX Composite & Network Graph Pricing",
+    topic: "BENCHMARK INDICES & CONSTELLATION CAUSATION",
     summary:
-      "A 3-page sample from Book Two, Volume II: segmenting sequential art into nine bounded historical risk-return regimes (1937–Present) and deriving the multiplicative Financial Constellation operator linking macro-anchor benchmarks, hedonic estimates, neighbor cross-elasticities, and tradable float.",
+      "A 3-page sample from Book Two, Chapter 2: segmenting sequential art into nine bounded historical risk-return regimes (1933–Present) and deriving the Financial Constellation operator linking macro-anchor benchmarks, hedonic estimates, neighbor cross-elasticities, and tradable float.",
     quote:
       "Taking logarithms turns the Financial Constellation operator into a linear sum: the log valuation is a weighted blend of the macro-anchor benchmark, the issue's own hedonic surface, neighbor log-returns, and tradable float.",
     wordCount: "3-Page Free Sample",
-    pagesInTextbook: "Vol. II, pp. 1–2, 77 (of 193 pp.)",
+    pagesInTextbook: "Ch. 2, pp. 1–2, 77",
     readTime: "9 min read",
     renderedPageImages: [
       {
         src: "/book-pages/b2-vol02/page_0177.jpg",
         pageNumber: 1,
-        label: "Book Two • Volume II, Page 1 — Opener: The Asset Universe, Nine Ages & Financial Constellation Theory",
+        label: "Book Two • Chapter 2, Page 1 — Opener: The Asset Universe, Nine Ages & Financial Constellation Theory",
       },
       {
         src: "/book-pages/b2-vol02/page_0178.jpg",
         pageNumber: 2,
-        label: "Book Two • Volume II, Page 2 — §2.1 Table 2.1: The Nine-Age Panel Profits Calendar (1937–Present)",
+        label: "Book Two • Chapter 2, Page 2 — §2.1 Table 2.1: The Nine-Age Panel Profits Calendar",
       },
       {
         src: "/book-pages/b2-vol02/page_0253.jpg",
         pageNumber: 77,
-        label: "Book Two • Volume II, Page 77 — Equations 2.16–2.17: Dimensional Integrity & Worked Constellation Valuation",
-      },
-    ],
-  },
-  {
-    id: "book2-vol04-scarcity-microstructure",
-    bookId: "book-two",
-    volume: "BOOK TWO • VOLUME IV",
-    chapter: "Volume IV (§4.1)",
-    title: "Scarcity Hazard Rates, Supply Elasticity & Thin-Float Microstructure",
-    subtitle: "Three-Phase Attrition Curves (Readership, Neglect, Collecting) & Lignin Hydrolysis",
-    topic: "SURVIVAL KINETICS & ORDER-BOOK MICROSTRUCTURE",
-    summary:
-      "A 3-page sample from Book Two, Volume IV: why constant-hazard attrition fails on vintage comics, how piecewise hazard rates model Golden Age survivorship from 1,000,000 newsstand copies down to ~1,230 survivors, and why zero supply elasticity amplifies demand shocks across thin order books.",
-    quote:
-      "Of every million copies sold in 1940, roughly 970,000 vanish within the first seven years; yet even a 2% annual hazard across sixty years of collecting removes another 70% of the copies that survived.",
-    wordCount: "3-Page Free Sample",
-    pagesInTextbook: "Vol. IV, pp. 3–4, 7 (of 151 pp.)",
-    readTime: "9 min read",
-    renderedPageImages: [
-      {
-        src: "/book-pages/b2-vol04/page_0554.jpg",
-        pageNumber: 3,
-        label: "Book Two • Volume IV, Page 3 — §4.1.1 Piecewise Three-Phase Golden Age Hazard Model (Table 4.1)",
-      },
-      {
-        src: "/book-pages/b2-vol04/page_0555.jpg",
-        pageNumber: 4,
-        label: "Book Two • Volume IV, Page 4 — §4.1.3 Hazard Regimes Across All Nine Canonical Ages",
-      },
-      {
-        src: "/book-pages/b2-vol04/page_0558.jpg",
-        pageNumber: 7,
-        label: "Book Two • Volume IV, Page 7 — Equation 4.2 (Demand Shock Amplification) & Lignin Acid Hydrolysis",
+        label: "Book Two • Chapter 2, Page 77 — Equations 2.16–2.17: Dimensional Integrity & Worked Constellation Valuation",
       },
     ],
   },
 ];
 
-// Curated architectural syllabus of Book Two's strongest quantitative chapters showcased on /book
+// Curated architectural syllabus of Book Two (Prologue + Chapters 1–12) showcased on /book
 export const BOOK_TWO_CHAPTER_ARCHITECTURE: BookTwoChapterSpec[] = [
   {
     code: "PROLOGUE",
-    title: "The Emergence of Cultural Equity",
-    subtitle: "Four Hobby-Market Pathologies, Mei–Moses Repeat Sales & Continuous Double Auctions",
-    metrics: "14 Sections • Survival Law S(t) = N₀sᵗ",
+    title: "The Emergence of Cultural Equity & The Two-Rail Mesh",
+    subtitle: "Three-World Rule, CE70 + PPiX 100 + Composite, 3.2M Equities → 65 Surfaces, Black–Scholes, DCA & Contrarians",
+    metrics: "127 Pages • 20 SVGs • 72 Dossiers • 92 Photos",
     summary:
-      "Why ten-cent industrial newsprint evolved into eight-figure cultural capital—from 1938 newsstands to the $15,000,000 Action Comics #1 benchmark—and the simulation architecture built to study it with zero real money at risk.",
+      "Plainspoken country-doctor foundation for Book Two: why the $15M Action Comics #1 private sale hides weekly market breadth, how ~1M municipal bonds mirror thin comics, how 3.2M atomic comic equities power 65 Second-Rail Asset surfaces, and live Supabase benchmarks for Whales, pledges, and burnout.",
   },
   {
-    code: "VOLUME I",
-    title: "Economic Ontology, Asset Boundaries & Persistence",
-    subtitle: "GAAP/Museum Balance-Sheet Treatment, Artifact–IP Separation & Zero Fake Data Covenant",
-    metrics: "148 Pages • 14 Equations • 70 Tables",
+    code: "CHAPTER 1",
+    title: "Economic Ontology, Asset Boundaries & Balance-Sheet Persistence",
+    subtitle: "GAAP ASC 958, IRS 28% Collectibles Tax, UCC Bailment & Zero Fake Data Rule",
+    metrics: "14 Equations • 70 Tables • Inelastic Supply dS/dt ≤ 0",
     summary:
-      "Formalizes the phase transition from consumable periodical to bearer-form cultural equity, strict monotonic supply decay (dS/dt ≤ 0), newsstand vs. direct-edition fungibility boundaries, UCC bailment, and append-only double-entry conservation.",
+      "Explains how museums ($0), corporations (cost), tax authorities (28% ceiling), and simulated mark-to-market portfolios carry physical comics—alongside First Sale chattel boundaries, Newsstand vs. Direct barcode spreads, and segregated vault bailment.",
   },
   {
-    code: "VOLUME II",
-    title: "The Nine Canonical Ages & Financial Constellation Theory",
-    subtitle: "Lincoln–Petersen Capture-Recapture Census Math, 70-Seat CE70 & Network Co-Movement",
-    metrics: "193 Pages • 30 Equations • 125 Tables",
+    code: "CHAPTER 2",
+    title: "Nine Canonical Ages, The Benchmark Triad & Constellation Theory",
+    subtitle: "Settled 70/70 CE70, PPiX 100 Velocity, 170-Issue PPIX Composite, CE100 Shelf & Graph Causation",
+    metrics: "30 Equations • 125 Tables • All 70 Live CE70 Links",
     summary:
-      "Corrects graded population counts for crack-and-resubmit inflation, separates vaulted museum lockup from tradable float, and derives Financial Constellation Theory (FCT) to price character, creator, and storyline clusters as weighted graphs.",
+      "Models ecological capture-recapture survivor counts, crack-out census deflation, the complete three-index barometer family (CE70 prestige, PPiX 100 turnover, 170-book PPIX Composite, plus the uncapped CE100 superhero shelf), and Financial Constellation shock propagation.",
   },
   {
-    code: "VOLUME III",
-    title: "Empirical Valuation, Hedonic Surfaces & Reference Pricing",
-    subtitle: "Four-Dimensional Grade–Price Surface, Rosen Hedonics & Case–Shiller Repeat Sales",
-    metrics: "182 Pages • 35 Equations • 191 Tables",
+    code: "CHAPTER 3",
+    title: "Empirical Valuation, Hedonic Surfaces & Matrix Pricing",
+    subtitle: "Rosen Hedonic Regressions, Case–Shiller Repeat Sales & Thin-Cell Shrinkage",
+    metrics: "35 Equations • 191 Tables • Grades 0.5–9.8",
     summary:
-      "Constructs continuous, monotone condition-price surfaces across grades 0.5–9.8 using Sherwin Rosen hedonic regressions, Bailey–Muth–Nourse repeat-sales pairs, Empirical Bayes thin-cell shrinkage, and Diebold–Mariano forecast tests.",
+      "Parallels municipal-bond matrix pricing across our 298.78M-cell comic grid—combining Sherwin Rosen attribute regressions, repeat-sale pairs, 9.6-to-9.8 convexity cliffs, and Empirical Bayes shrinkage without ever faking missing trades.",
   },
   {
-    code: "VOLUME IV",
-    title: "Scarcity Kinetics, Tradable Float & Market Microstructure",
-    subtitle: "Piecewise Hazard Curves, Kyle's Lambda (λ), Glosten–Milgrom Spreads & VPIN Toxicity",
-    metrics: "151 Pages • 38 Equations • 65 Tables",
+    code: "CHAPTER 4",
+    title: "Tradable Float Lockup, Spreads & Simulated Order Books",
+    subtitle: "2008 Porsche–VW Squeeze, Kyle's Lambda (λ), Glosten–Milgrom Spreads & Whale Slicing",
+    metrics: "38 Equations • 65 Tables • Microstructure Twins",
     summary:
-      "Models multi-decade paper attrition alongside continuous double-auction limit order books, adverse-selection bid-ask widening, midpoint block crossing, informed-flow toxicity (VPIN), and designated market-maker obligations.",
+      "Contrasts asynchronous real-world auctions and convention booths against Panel Profits' virtual continuous double-auction order books—showing why 85% vault lockup widens spreads and how simulated Whales slice block orders.",
   },
   {
-    code: "VOLUME V",
-    title: "Behavioral Collectibles Finance & Estate Dispersion",
-    subtitle: "Kahneman–Tversky Prospect Theory, Disposition Lock-In, Pedigrees & Fiduciary Custody",
-    metrics: "Behavioral Econometrics • 29 Equations",
+    code: "CHAPTER 5",
+    title: "Behavioral Collectibles Finance, DCA, Contrarians & Estates",
+    subtitle: "Kahneman–Tversky Loss Aversion, Harmonic-Mean DCA, Grade Compression & Pedigrees",
+    metrics: "29 Equations • Graham/Dreman Value & Burnout",
     summary:
-      "Quantifies loss aversion, peak-comp anchoring, the endowment effect, falling-market volume droughts, and single-owner pedigree estate dispersions from the Mile High hoard to modern institutional auctions.",
+      "Unites real collector psychology (disposition lock-in, Sunk-Cost traps, contrarian trough buying, Mile High estate dispersions) with live Supabase three-level burnout telemetry across brokers, firm cultures, and rival poaching.",
   },
   {
-    code: "VOLUME VI",
-    title: "Catalyst Transmission & Thin-Market Event Studies",
-    subtitle: "Attention-Decay Kernels, SIR Mania Curves, Overshoot Oscillations & Rumor Ledgers",
-    metrics: "108 Pages • 15 Equations • Event Econometrics",
+    code: "CHAPTER 6",
+    title: "Studio Catalysts, Information Entropy & Event Studies",
+    subtitle: "48-Hour Shock Multiplier Λ_eff, Epidemic Mania Curves & Post-Premiere Decay",
+    metrics: "15 Equations • Cross-Rail Shock Transmission",
     summary:
-      "Adapts MacKinlay thin-trade event-study econometrics to film announcements, creator milestones, and archival discoveries—separating temporary speculative overshoot from permanent repricing.",
+      "Applies MacKinlay event studies and Shannon logarithmic surprise to movie announcements—tracing how a single atomic catalyst spikes, overshoots, ripples across Second-Rail Villain/Creator/Option surfaces, and mean-reverts.",
   },
   {
-    code: "VOLUME VII",
-    title: "Tail Risk, Multi-Tier Circuit Breakers & Stress Testing",
-    subtitle: "Balkema–de Haan Extreme Value Theory, LULD Halts, Omega Ratio & 1993 Crash Replay",
-    metrics: "119 Pages • 16 Equations • 32 Tables",
+    code: "CHAPTER 7",
+    title: "Fat-Tail Risk, Circuit Breakers & Replay of the 1993 Crash",
+    subtitle: "2010 SEC LULD Halts, LTCM Collateral Haircuts, Pareto EVT & Deleveraging",
+    metrics: "16 Equations • 32 Tables • Crash Crucible",
     summary:
-      "Replaces Gaussian assumptions with Generalized Pareto fat tails, dynamic margin haircuts, Limit-Up/Limit-Down call-auction halts, and a full quantitative replay of the mid-1990s comic speculator deleveraging collapse.",
+      "Shows why thin collectibles violate bell-curve risk assumptions—engineering Generalized Pareto tail risk, 40% LTV collateral caps, LULD call-auction halts, and a quantitative replay of the 1993 speculator bust.",
   },
   {
-    code: "VOLUME VIII",
-    title: "The Twenty-Five Institutional Firms & Interfirm Networks",
-    subtitle: "Five Areas of Financial Excellence, 190 Directed Rivalry Pairs & Capital Adequacy",
-    metrics: "120 Pages • 103 Equations • 46 Tables",
+    code: "CHAPTER 8",
+    title: "The Twenty-Five Simulated Firms, Pledge Cohorts & Whales",
+    subtitle: "Five Areas of Excellence, 50 FINRA/CFA Exams, Double-Blind Parity & 190 Rivalries",
+    metrics: "103 Equations • 652,185 Supabase Client Rows",
     summary:
-      "Formalizes balance sheets, risk appetites, syndicate formation, and 190 directed trust/competition edges across the simulation's twenty-five institutional firms—benchmarking index giants, custodians, macro desks, and advisory boutiques.",
+      "Details how the 25 fictional firms recruit pledge cohorts across 50 real credentials, manage Level 1–6 client loads (16 down to 10), interact with Whales ($220K–$23.02M) behind a double-blind curtain, and compete across 190 directed pairs.",
   },
   {
-    code: "VOLUME IX",
-    title: "The Fifteen-Layer Instrument Stack & Clearing Infrastructure",
-    subtitle: "Standardized Equity Units, Repo Credit, Closed/Open-End NAV, Options & Waterfalls",
-    metrics: "132 Pages • 98 Equations • 48 Tables",
+    code: "CHAPTER 9",
+    title: "The Second-Rail Instrument Stack: 16 Families & 65 Surfaces",
+    subtitle: "Collateralized Bonds, Futures Carry, ETFs, Cohort Vol ($VPP) & Skewed Black–Scholes",
+    metrics: "98 Equations • 48 Tables • Zero Raw Comics on Rail Two",
     summary:
-      "Specifies all fifteen simulated instrument layers—from physical vault receipts and fractional shares to fixed-income spreads, ETF creation/redemption baskets, options on thin floats, tranche waterfalls, and central clearing.",
+      "Walks formula-by-formula through lib/assets/canon-formulas.ts and instruments.ts: pricing Municipal/Era Bonds, Cost-of-Carry Futures, Total-Return Swaps, Creation/Redemption ETFs, VIX-style Vol gauges, and gated 3rd-Friday Options.",
   },
   {
-    code: "VOLUME X",
-    title: "Integrated Macro Case Study: The Galactus Lifecycle Shock",
-    subtitle: "End-to-End Shock Propagation, Circuit-Breaker Call Auction, Rebalancing & Audit",
-    metrics: "89 Pages • 76 Equations • Full Double-Entry Ledger",
+    code: "CHAPTER 10",
+    title: "Integrated Macro Stress Test: The Galactus Shock Ledger",
+    subtitle: "Full-Lifecycle Shock Propagation Across Both Rails & Double-Entry Conservation",
+    metrics: "76 Equations • 45 Tables • Zero-Leakage Audit",
     summary:
-      "Walks step-by-step through a systemic narrative shock across every subsystem: order-book imbalance, circuit-breaker halt, call-auction discovery, CE70 index rebalancing, collateral margin calls, and final double-entry audit.",
+      "Runs a complete end-to-end stress test inside the virtual exchange—proving that atomic comic equities, Second-Rail derivatives, circuit breakers, margin haircuts, and clearing ledgers balance to $0.00 under extreme stress.",
   },
   {
-    code: "EPILOGUE & FORMULARY",
-    title: "The Century Horizon & 208-Equation Master Formulary",
-    subtitle: "100-Year Depository Survival, Post-Quantum Ledger Permanence & Worked Proofs",
-    metrics: "153 Pages • 208 Equations • Appendices A–J",
+    code: "CHAPTERS 11 & 12",
+    title: "The Century Custody Horizon & 208-Equation Master Formulary",
+    subtitle: "Svalbard Physical Preservation, Cryptographic Hash Migration & Plain-English Proofs",
+    metrics: "208 Equations • Master Symbol & Formula Reference",
     summary:
-      "Models physical census survival vs. cryptographic hash migration over a 100-year horizon, paired with the complete master symbol directory, 208-equation formulary, worked numerical proofs, and academic bibliography.",
+      "Closes Book Two with 100-year paper conservation vs. post-quantum ledger durability (Chapter 11) and a self-contained 208-equation country-doctor + mathematical reference handbook (Chapter 12).",
   },
 ];
