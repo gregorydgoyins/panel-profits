@@ -1,11 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/proxy", () => ({ refreshSupabaseSession: refresh }));
 import { proxy } from "@/proxy";
 
 describe("Sniper page availability during an account-service outage", () => {
-  beforeEach(() => { refresh.mockReset(); });
+  beforeEach(() => { refresh.mockReset(); vi.stubEnv("SNIPER_ENABLED", "true"); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+  it("is hard-disabled (410) for pages, API and cron unless SNIPER_ENABLED=true", async () => {
+    vi.stubEnv("SNIPER_ENABLED", "");
+    for (const path of ["/sniper", "/sniper/x", "/api/sniper/status", "/api/sniper/game", "/api/cron/sniper-snapshot"]) {
+      const response = await proxy(new NextRequest(`https://comicbookstockexchange.com${path}`));
+      expect(response.status, path).toBe(410);
+    }
+    expect(refresh).not.toHaveBeenCalled();
+  });
   it("renders the Sniper entry page without waiting for Supabase", async () => {
     refresh.mockImplementation(() => new Promise(() => {}));
     const response = await proxy(new NextRequest("https://comicbookstockexchange.com/sniper"));
