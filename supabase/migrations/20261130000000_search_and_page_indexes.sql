@@ -13,6 +13,32 @@ create index if not exists fandom_issue_pages_page_title_trgm_idx
 
 analyze public.fandom_issue_pages;
 
+-- ============================================================================================================
+-- Next biggest readers (pg_stat_statements, same evidence). Guarded so an equivalent index under another name is not duplicated.
+-- ============================================================================================================
+
+-- cgc_population: lib/comics/census.ts runs  WHERE title IN (...) AND issue_number = ? AND variant ...  ORDER BY total DESC LIMIT 25
+-- (176,132 calls, 431M blocks). The only title index is on lower(title), which `title IN (...)` cannot use.
+do $$ begin
+  if not exists (select 1 from pg_indexes where schemaname='public' and tablename='cgc_population'
+                 and indexdef ~* '\(title, issue_number') then
+    create index cgc_population_title_issue_plain_idx on public.cgc_population (title, issue_number);
+  end if;
+end $$;
+
+-- pp_comics: search falls back to ILIKE on series/title after the exact match (lib/comics/queries.ts); ~96,500 blocks per call.
+create index if not exists pp_comics_series_trgm_idx on public.pp_comics using gin (series gin_trgm_ops);
+create index if not exists pp_comics_title_trgm_idx  on public.pp_comics using gin (title gin_trgm_ops);
+do $$ begin
+  if not exists (select 1 from pg_indexes where schemaname='public' and tablename='pp_comics'
+                 and indexdef ~* '\(series, issue_number') then
+    create index pp_comics_series_issue_plain_idx on public.pp_comics (series, issue_number);
+  end if;
+end $$;
+
+analyze public.cgc_population;
+analyze public.pp_comics;
+
 -- Search and wiki-page performance (Nov 2026).
 -- Symptom: Data API returned errors on >99% of requests, "canceling statement due to statement timeout", Disk IO budget exhausted.
 -- Cause: ILIKE '%…%' search over ppcf_canonical_comics (~3.3M rows) without trigram indexes being usable,
