@@ -43,15 +43,8 @@ export async function GET() {
   r.NEWS_API_KEY = has("NEWS_API_KEY") ? await probe(`https://newsapi.org/v2/top-headlines?country=us&pageSize=1&apiKey=${env("NEWS_API_KEY")}`) : skip("");
   r.NEWSDATA_API_KEY = has("NEWSDATA_API_KEY") ? await probe(`https://newsdata.io/api/1/latest?apikey=${env("NEWSDATA_API_KEY")}&size=1`) : skip("");
   r.PERIGON_API_KEY = has("PERIGON_API_KEY") ? await probe(`https://api.goperigon.com/v1/all?apiKey=${env("PERIGON_API_KEY")}&size=1`) : skip("");
-  r.EBAY_CLIENT_ID_SECRET = has("EBAY_CLIENT_ID") && has("EBAY_CLIENT_SECRET")
-    ? await probe(`https://api${env("EBAY_ENV") === "sandbox" ? ".sandbox" : ""}.ebay.com/identity/v1/oauth2/token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: `Basic ${Buffer.from(`${env("EBAY_CLIENT_ID")}:${env("EBAY_CLIENT_SECRET")}`).toString("base64")}` },
-        body: "grant_type=client_credentials&scope=https%3A%2F%2Fapi.ebay.com%2Foauth%2Fapi_scope",
-      })
-    : skip("");
   // Paid-per-call or no free auth endpoint: report presence only.
-  for (const k of ["COMPSNIPER_API_KEY", "ASKNEWS_API_KEY", "CRON_SECRET", "SNIPER_AUTH_SECRET", "SNIPER_PASSCODES", "GPA_INGESTION_SECRET", "EBAY_VERIFICATION_TOKEN"]) {
+  for (const k of ["COMPSNIPER_API_KEY", "ASKNEWS_API_KEY", "CRON_SECRET", "SNIPER_AUTH_SECRET", "SNIPER_PASSCODES", "GPA_INGESTION_SECRET"]) {
     r[k] = { configured: has(k), note: "presence only (no free check)" };
   }
   return NextResponse.json(r);
