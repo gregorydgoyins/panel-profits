@@ -326,6 +326,7 @@ const EPISODES: Episode[] = [
     duration: "47m 20s",
     slug: "s1-ep12-the-anatomy-of-sequential-assets",
     driveFileId: "1ZRDyGUwlaTFHgl_MWQiiz833LzqvBEmU",
+    videoFile: podcastVideoUrl("s1-ep12.mp4"),
     status: "live",
     description:
       "Episode 12 of The Four-Color Vault, covering Chapter 12: The Anatomy of Sequential Assets.",

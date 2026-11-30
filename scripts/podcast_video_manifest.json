@@ -152,5 +152,12 @@
   "seconds": 3237,
   "duration": "53m 57s",
   "http": 200
+ },
+ "12": {
+  "object": "video/s1-ep12.mp4",
+  "bytes": 90664137,
+  "seconds": 2728,
+  "duration": "45m 28s",
+  "http": 200
  }
 }
