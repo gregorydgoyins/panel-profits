@@ -14,7 +14,7 @@ import { findCe70Dossier } from "@/lib/wiki/ce70-dossier-lookup";
 
 export const DEFAULT_PAGE_SIZE = 24;
 
-export async function getComics(params: ComicSearchParams): Promise<ComicQueryResult> {
+async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryResult> {
   const supabase = createAdminServerClient();
   const limit = Math.min(Math.max(Number(params.limit) || DEFAULT_PAGE_SIZE, 1), 50);
 
@@ -148,6 +148,9 @@ export async function getComics(params: ComicSearchParams): Promise<ComicQueryRe
     hasMore,
   };
 }
+
+// Search/browse results are identical for every visitor. Without this each crawler hit ran a table scan on pp_series_rows_full.
+export const getComics = createCachedQuery(getComicsUncached, "comics:search", { ttlSeconds: 300, staleWhileRevalidateSeconds: 3600 });
 
 export interface LegacyParsedComicSlug {
   rawSeriesSlug: string;
