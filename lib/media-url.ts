@@ -9,3 +9,5 @@ export const SITE_VIDEO_BASE = `${SUPABASE_URL}/storage/v1/object/public/video-r
 
 export const podcastAudioUrl = (file: string) => `${PODCAST_AUDIO_BASE}/${file}`;
 export const siteVideoUrl = (file: string) => `${SITE_VIDEO_BASE}/${file}`;
+
+export const podcastVideoUrl = (file: string) => `${PODCAST_AUDIO_BASE}/video/${file}`;

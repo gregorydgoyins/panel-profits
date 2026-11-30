@@ -1,0 +1,156 @@
+{
+ "01": {
+  "object": "video/s1-ep01.mp4",
+  "bytes": 84805895,
+  "seconds": 2569,
+  "duration": "42m 49s",
+  "http": 200
+ },
+ "02": {
+  "object": "video/s1-ep02.mp4",
+  "bytes": 93960722,
+  "seconds": 2840,
+  "duration": "47m 20s",
+  "http": 200
+ },
+ "03": {
+  "object": "video/s1-ep03.mp4",
+  "bytes": 87190704,
+  "seconds": 2663,
+  "duration": "44m 23s",
+  "http": 200
+ },
+ "04": {
+  "object": "video/s1-ep04.mp4",
+  "bytes": 81369494,
+  "seconds": 2552,
+  "duration": "42m 32s",
+  "http": 200
+ },
+ "05": {
+  "object": "video/s1-ep05.mp4",
+  "bytes": 45149286,
+  "seconds": 1190,
+  "duration": "19m 50s",
+  "http": 200
+ },
+ "06": {
+  "object": "video/s1-ep06.mp4",
+  "bytes": 73913087,
+  "seconds": 2241,
+  "duration": "37m 21s",
+  "http": 200
+ },
+ "07": {
+  "object": "video/s1-ep07.mp4",
+  "bytes": 85642225,
+  "seconds": 2462,
+  "duration": "41m 02s",
+  "http": 200
+ },
+ "10": {
+  "object": "video/s1-ep10.mp4",
+  "bytes": 93059205,
+  "seconds": 2586,
+  "duration": "43m 06s",
+  "http": 200
+ },
+ "11": {
+  "object": "video/s1-ep11.mp4",
+  "bytes": 99137462,
+  "seconds": 2775,
+  "duration": "46m 15s",
+  "http": 200
+ },
+ "13": {
+  "object": "video/s1-ep13.mp4",
+  "bytes": 95424917,
+  "seconds": 2510,
+  "duration": "41m 50s",
+  "http": 200
+ },
+ "14": {
+  "object": "video/s1-ep14.mp4",
+  "bytes": 125028650,
+  "seconds": 3391,
+  "duration": "56m 31s",
+  "http": 200
+ },
+ "15": {
+  "object": "video/s1-ep15.mp4",
+  "bytes": 133792406,
+  "seconds": 4132,
+  "duration": "1h 08m 52s",
+  "http": 200
+ },
+ "16": {
+  "object": "video/s1-ep16.mp4",
+  "bytes": 113405947,
+  "seconds": 3528,
+  "duration": "58m 48s",
+  "http": 200
+ },
+ "17": {
+  "object": "video/s1-ep17.mp4",
+  "bytes": 126638473,
+  "seconds": 3729,
+  "duration": "1h 02m 09s",
+  "http": 200
+ },
+ "18": {
+  "object": "video/s1-ep18.mp4",
+  "bytes": 76726896,
+  "seconds": 2367,
+  "duration": "39m 27s",
+  "http": 200
+ },
+ "20": {
+  "object": "video/s1-ep20.mp4",
+  "bytes": 43063924,
+  "seconds": 1198,
+  "duration": "19m 58s",
+  "http": 200
+ },
+ "21": {
+  "object": "video/s1-ep21.mp4",
+  "bytes": 96226930,
+  "seconds": 2990,
+  "duration": "49m 50s",
+  "http": 200
+ },
+ "22": {
+  "object": "video/s1-ep22.mp4",
+  "bytes": 98889488,
+  "seconds": 3014,
+  "duration": "50m 14s",
+  "http": 200
+ },
+ "23": {
+  "object": "video/s1-ep23.mp4",
+  "bytes": 101275753,
+  "seconds": 3098,
+  "duration": "51m 38s",
+  "http": 200
+ },
+ "08": {
+  "object": "video/s1-ep08.mp4",
+  "bytes": 107876669,
+  "seconds": 3368,
+  "duration": "56m 08s",
+  "http": 200
+ },
+ "09": {
+  "object": "video/s1-ep09.mp4",
+  "bytes": 100559019,
+  "seconds": 2729,
+  "duration": "45m 29s",
+  "http": 200
+ },
+ "19": {
+  "object": "video/s1-ep19.mp4",
+  "bytes": 97174827,
+  "seconds": 3237,
+  "duration": "53m 57s",
+  "http": 200
+ }
+}

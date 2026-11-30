@@ -1,6 +1,6 @@
 "use client";
 
-import { podcastAudioUrl } from "@/lib/media-url";
+import { podcastAudioUrl, podcastVideoUrl } from "@/lib/media-url";
 import React, { useState, useEffect, useRef } from "react";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
 
@@ -107,6 +107,7 @@ interface Episode {
   duration: string;
   slug: string;
   driveFileId: string;
+  videoFile?: string;
   audioFile?: string;
   status?: "live" | "refreshing";
   description: string;
@@ -137,6 +138,7 @@ const EPISODES: Episode[] = [
     duration: "42m 49s",
     slug: "s1-ep01-from-newsprint-relics-to-the-room-test",
     driveFileId: "1vn3oPIvINuNI9JFwvbhH0qe2IH_nbMXj",
+    videoFile: podcastVideoUrl("s1-ep01.mp4"),
     audioFile: podcastAudioUrl("s1-ep01-from-newsprint-relics-to-the-room-test.m4a"),
     status: "live",
     description:
@@ -153,6 +155,7 @@ const EPISODES: Episode[] = [
     duration: "47m 14s",
     slug: "s1-ep02-genesis-1895-1955-platinum-golden-atomic",
     driveFileId: "1ZEWj5FflpgDbwdjHJLfWghNK3Hkmqz0k",
+    videoFile: podcastVideoUrl("s1-ep02.mp4"),
     audioFile: podcastAudioUrl("s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a"),
     status: "live",
     description:
@@ -169,6 +172,7 @@ const EPISODES: Episode[] = [
     duration: "44m 24s",
     slug: "s1-ep03-the-other-precious-metals",
     driveFileId: "1z-Wvs-1ZwMJb4XJNMCv2iOSPkndutwhJ",
+    videoFile: podcastVideoUrl("s1-ep03.mp4"),
     audioFile: podcastAudioUrl("s1-ep03-the-other-precious-metals.m4a"),
     status: "live",
     description:
@@ -185,6 +189,7 @@ const EPISODES: Episode[] = [
     duration: "42m 32s",
     slug: "s1-ep04-the-modern-and-postmodern-ledger",
     driveFileId: "12elXWBXJpdi1QyDiXawrs9AZ5fsAxQdo",
+    videoFile: podcastVideoUrl("s1-ep04.mp4"),
     audioFile: podcastAudioUrl("s1-ep04-the-modern-and-postmodern-ledger.m4a"),
     status: "live",
     description:
@@ -201,6 +206,7 @@ const EPISODES: Episode[] = [
     duration: "19m 51s",
     slug: "s1-ep05-the-secular-temple",
     driveFileId: "1ZUh7-O6ofdiajSdokmsbf8h4j_JwYXdW",
+    videoFile: podcastVideoUrl("s1-ep05.mp4"),
     audioFile: podcastAudioUrl("s1-ep05-the-secular-temple.m4a"),
     status: "live",
     description:
@@ -217,6 +223,7 @@ const EPISODES: Episode[] = [
     duration: "37m 22s",
     slug: "s1-ep06-the-ce70-index-and-derivatives",
     driveFileId: "16DXGIo_dTDmv4HGAl0VfR8rzvs5QHpKg",
+    videoFile: podcastVideoUrl("s1-ep06.mp4"),
     audioFile: podcastAudioUrl("s1-ep06-the-ce70-index-and-derivatives.m4a"),
     status: "live",
     description:
@@ -233,6 +240,7 @@ const EPISODES: Episode[] = [
     duration: "41m 03s",
     slug: "s1-ep07-non-linear-progression",
     driveFileId: "1XRLKmbQ_dCZXkenz519ieYccFOud8PrU",
+    videoFile: podcastVideoUrl("s1-ep07.mp4"),
     audioFile: podcastAudioUrl("s1-ep07-non-linear-progression.m4a"),
     status: "live",
     description:
@@ -249,6 +257,7 @@ const EPISODES: Episode[] = [
     duration: "56m 08s",
     slug: "s1-ep08-the-university-and-the-trading-desk",
     driveFileId: "1FBqcCobmyluU4U3IDHjkrVOF3uF7xQ81",
+    videoFile: podcastVideoUrl("s1-ep08.mp4"),
     audioFile: podcastAudioUrl("s1-ep08-the-university-and-the-trading-desk.m4a"),
     status: "live",
     description:
@@ -265,6 +274,7 @@ const EPISODES: Episode[] = [
     duration: "45m 30s",
     slug: "s1-ep09-career-authority-and-segregated-sheets",
     driveFileId: "1eomxrNcpdD1Fgfb5945G2VvvU_p-PelJ",
+    videoFile: podcastVideoUrl("s1-ep09.mp4"),
     audioFile: podcastAudioUrl("s1-ep09-career-authority-and-segregated-sheets.m4a"),
     status: "live",
     description:
@@ -281,6 +291,7 @@ const EPISODES: Episode[] = [
     duration: "43m 06s",
     slug: "s1-ep10-the-twenty-five-firms",
     driveFileId: "1X0FOH8WGOVCsc14f-hin0pz37HdDCn9x",
+    videoFile: podcastVideoUrl("s1-ep10.mp4"),
     audioFile: podcastAudioUrl("s1-ep10-the-twenty-five-firms.m4a"),
     status: "live",
     description:
@@ -296,9 +307,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "Financial Formulas & Comic Market Mathematics",
     subtitle: "Chapter 11 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "42m 49s",
     slug: "s1-ep11-financial-formulas-and-comic-market-mathematics",
     driveFileId: "1x9JemHMomspdpQCfAekqi4ATQNcuOftJ",
+    videoFile: podcastVideoUrl("s1-ep11.mp4"),
     status: "live",
     description:
       "Episode 11 of The Four-Color Vault, covering Chapter 11: Financial Formulas & Comic Market Mathematics.",
@@ -311,7 +323,7 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Anatomy of Sequential Assets",
     subtitle: "Chapter 12 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "47m 20s",
     slug: "s1-ep12-the-anatomy-of-sequential-assets",
     driveFileId: "1ZRDyGUwlaTFHgl_MWQiiz833LzqvBEmU",
     status: "live",
@@ -326,9 +338,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Censorship Bonfires & the 1954 Crucible",
     subtitle: "Chapter 13 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "44m 23s",
     slug: "s1-ep13-the-censorship-bonfires-and-the-1954-crucible",
     driveFileId: "1PgP8BGaNHcyko_b3TppYvVfcT-Zuxb84",
+    videoFile: podcastVideoUrl("s1-ep13.mp4"),
     status: "live",
     description:
       "Episode 13 of The Four-Color Vault, covering Chapter 13: The Censorship Bonfires & the 1954 Crucible.",
@@ -341,9 +354,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "Work-for-Hire: Creator Labor & Ownership",
     subtitle: "Chapter 14 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "42m 32s",
     slug: "s1-ep14-work-for-hire-creator-labor-and-ownership",
     driveFileId: "1pei4K0cTWP9eHhBj9TxUfQnu4n-Z8AZl",
+    videoFile: podcastVideoUrl("s1-ep14.mp4"),
     status: "live",
     description:
       "Episode 14 of The Four-Color Vault, covering Chapter 14: Work-for-Hire: Creator Labor & Ownership.",
@@ -356,9 +370,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Chemistry of Decay: Paper, Lignin & Preservation",
     subtitle: "Chapter 15 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "19m 50s",
     slug: "s1-ep15-the-chemistry-of-decay",
     driveFileId: "1SV_rINhWguN-TAIafM6Lt_O6Of672czq",
+    videoFile: podcastVideoUrl("s1-ep15.mp4"),
     status: "live",
     description:
       "Episode 15 of The Four-Color Vault, covering Chapter 15: The Chemistry of Decay: Paper, Lignin & Preservation.",
@@ -371,9 +386,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Counterfeit Underworld & Forensic Authentication",
     subtitle: "Chapter 16 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "37m 21s",
     slug: "s1-ep16-the-counterfeit-underworld",
     driveFileId: "1459ETMzvsriS4JJK-SQJqXC013WW6Tpv",
+    videoFile: podcastVideoUrl("s1-ep16.mp4"),
     status: "live",
     description:
       "Episode 16 of The Four-Color Vault, covering Chapter 16: The Counterfeit Underworld & Forensic Authentication.",
@@ -386,9 +402,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "From Newsstand to Direct Market",
     subtitle: "Chapter 17 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "41m 02s",
     slug: "s1-ep17-from-newsstand-to-direct-market",
     driveFileId: "1nsvBxrP7ZGrknHLM3MGCGSgmYnHAP5Q9",
+    videoFile: podcastVideoUrl("s1-ep17.mp4"),
     status: "live",
     description:
       "Episode 17 of The Four-Color Vault, covering Chapter 17: From Newsstand to Direct Market.",
@@ -401,9 +418,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Name as Currency: Picasso, Duchamp & Magritte",
     subtitle: "Chapter 18 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "56m 08s",
     slug: "s1-ep18-the-name-as-currency",
     driveFileId: "1w4XXUpLPgThvwoXdjtmn540X5zyiob5W",
+    videoFile: podcastVideoUrl("s1-ep18.mp4"),
     status: "live",
     description:
       "Episode 18 of The Four-Color Vault, covering Chapter 18: The Name as Currency: Picasso, Duchamp & Magritte.",
@@ -416,9 +434,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Surrealist Convergence: Dalí & Destino",
     subtitle: "Chapter 19 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "45m 29s",
     slug: "s1-ep19-the-surrealist-convergence",
     driveFileId: "1vGfQYIJeWxVkyx0qdLYldIl7eaXaXLdw",
+    videoFile: podcastVideoUrl("s1-ep19.mp4"),
     status: "live",
     description:
       "Episode 19 of The Four-Color Vault, covering Chapter 19: The Surrealist Convergence: Dalí & Destino.",
@@ -431,9 +450,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Ben-Day Mirage: Lichtenstein & Chuck Close",
     subtitle: "Chapter 20 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "43m 06s",
     slug: "s1-ep20-the-ben-day-mirage",
     driveFileId: "1PpHmtgWwIn1v9xfM4CSSFn7wA6AJlqh2",
+    videoFile: podcastVideoUrl("s1-ep20.mp4"),
     status: "live",
     description:
       "Episode 20 of The Four-Color Vault, covering Chapter 20: The Ben-Day Mirage: Lichtenstein & Chuck Close.",
@@ -446,9 +466,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "The Pop Vitrine & the Warhol Comic Machine",
     subtitle: "Chapter 21 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "46m 15s",
     slug: "s1-ep21-the-pop-vitrine-and-the-warhol-comic-machine",
     driveFileId: "1TkKOhiMn_cJtiN0H2OpEscLsVLjPr1yD",
+    videoFile: podcastVideoUrl("s1-ep21.mp4"),
     status: "live",
     description:
       "Episode 21 of The Four-Color Vault, covering Chapter 21: The Pop Vitrine & the Warhol Comic Machine.",
@@ -461,9 +482,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "Cosmic Pop to Subway Chalk: Peter Max & Keith Haring",
     subtitle: "Chapter 22 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "41m 50s",
     slug: "s1-ep22-cosmic-pop-to-subway-chalk",
     driveFileId: "1Wep-Sd0InE_OKmiaxdgeNXBRQWwdKdYa",
+    videoFile: podcastVideoUrl("s1-ep22.mp4"),
     status: "live",
     description:
       "Episode 22 of The Four-Color Vault, covering Chapter 22: Cosmic Pop to Subway Chalk: Peter Max & Keith Haring.",
@@ -476,9 +498,10 @@ const EPISODES: Episode[] = [
     collection: "season-1",
     title: "This Is Not the Pipe: Banksy, Action Comics #1 & the Gift Shop",
     subtitle: "Chapter 23 · 1080p HD Broadcast Master",
-    duration: "",
+    duration: "56m 31s",
     slug: "s1-ep23-this-is-not-the-pipe",
     driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
+    videoFile: podcastVideoUrl("s1-ep23.mp4"),
     status: "live",
     description:
       "Episode 23 of The Four-Color Vault, covering Chapter 23: This Is Not the Pipe: Banksy, Action Comics #1 & the Gift Shop.",
@@ -1309,14 +1332,26 @@ export default function PodcastsPage() {
 
                 {isUnlocked && playerMode === "video" ? (
                   <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-emerald-500/30 bg-black shadow-2xl">
-                    <iframe
-                      key={activeEpisode.driveFileId}
-                      src={drivePreviewUrl(activeEpisode.driveFileId)}
-                      title={activeEpisode.title}
-                      allow="autoplay; fullscreen"
-                      allowFullScreen
-                      className="w-full h-full border-0"
-                    />
+                    {activeEpisode.videoFile ? (
+                      <video
+                        key={activeEpisode.videoFile}
+                        src={activeEpisode.videoFile}
+                        title={activeEpisode.title}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full bg-black"
+                      />
+                    ) : (
+                      <iframe
+                        key={activeEpisode.driveFileId}
+                        src={drivePreviewUrl(activeEpisode.driveFileId)}
+                        title={activeEpisode.title}
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    )}
                   </div>
                 ) : activeEpisode.audioFile ? (
                   <div
