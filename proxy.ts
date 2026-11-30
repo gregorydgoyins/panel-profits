@@ -1,12 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { refreshSupabaseSession } from "@/lib/supabase/proxy";
+import { getSessionUser, refreshSupabaseSession } from "@/lib/supabase/proxy";
+
+/**
+ * The product is members-only. Everything requires a verified account EXCEPT the marketing/public surface below.
+ * Unauthenticated requests are turned away here, before any page renders or any database query runs.
+ */
+const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images"];
+const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
+const PUBLIC_EXACT = ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/manifest.webmanifest"];
+// Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
+const PUBLIC_API = ["/api/leads/submit", "/api/checkout/create-session", "/api/ebay/deletion"];
+
+const under = (path: string, bases: string[]) => bases.some((b) => path === b || path.startsWith(b + "/"));
 
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-panel-profits-path", request.nextUrl.pathname);
+  const path = request.nextUrl.pathname;
+  requestHeaders.set("x-panel-profits-path", path);
 
   // Sniper is an unfinished test: hard-disabled everywhere (pages, API, cron) unless explicitly re-enabled.
-  const path = request.nextUrl.pathname;
   if (
     process.env.SNIPER_ENABLED !== "true" &&
     (path === "/sniper" || path.startsWith("/sniper/") || path.startsWith("/api/sniper") || path.startsWith("/api/cron/sniper"))
@@ -14,55 +26,44 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Sniper is disabled" }, { status: 410 });
   }
 
-  // Standalone public routes (/beta, /donate, /book, /podcasts) require zero auth or session processing
-  if (
-    request.nextUrl.pathname === "/beta" ||
-    request.nextUrl.pathname.startsWith("/beta/") ||
-    request.nextUrl.pathname === "/donate" ||
-    request.nextUrl.pathname.startsWith("/donate/") ||
-    request.nextUrl.pathname === "/book" ||
-    request.nextUrl.pathname.startsWith("/book/") ||
-    request.nextUrl.pathname === "/podcasts" ||
-    request.nextUrl.pathname.startsWith("/podcasts/")
-  ) {
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+  // Public marketing surface: no session work at all.
+  if (under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || PUBLIC_API.includes(path)) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  if (request.nextUrl.pathname.startsWith("/api/sniper/game")) {
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  // Sign-in / sign-up / OAuth callback: public, but keep an existing session fresh.
+  if (under(path, PUBLIC_AUTH_FLOW)) {
+    if (!hasAuthCookie) return NextResponse.next({ request: { headers: requestHeaders } });
     return refreshSupabaseSession(request);
   }
 
-  // Public routes without an active user auth cookie do not need network auth refresh overhead.
-  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") || c.name.includes("auth-token"));
-  if (
-    !hasAuthCookie ||
-    request.nextUrl.pathname === "/" ||
-    request.nextUrl.pathname === "/equities" ||
-    request.nextUrl.pathname === "/assets" ||
-    request.nextUrl.pathname === "/market" ||
-    request.nextUrl.pathname.startsWith("/comics") ||
-    request.nextUrl.pathname === "/wiki" ||
-    request.nextUrl.pathname.startsWith("/wiki/") ||
-    request.nextUrl.pathname === "/api/mcp" ||
-    request.nextUrl.pathname.startsWith("/api/mcp/") ||
-    request.nextUrl.pathname === "/sniper" ||
-    (request.nextUrl.pathname.startsWith("/api/sniper/") && !request.nextUrl.pathname.startsWith("/api/sniper/game"))
-  ) {
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+  const isApi = path === "/api" || path.startsWith("/api/");
+
+  // Machine callers (cron, ingestion, MCP, webhooks) carry their own Authorization header, which each route verifies itself.
+  if (isApi && request.headers.get("authorization")) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  return refreshSupabaseSession(request);
+
+  const turnAway = () => {
+    if (isApi) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    const url = request.nextUrl.clone();
+    url.pathname = "/sign-in";
+    url.search = "";
+    url.searchParams.set("next", path + request.nextUrl.search);
+    return NextResponse.redirect(url);
+  };
+
+  if (!hasAuthCookie) return turnAway();
+
+  const { response, user } = await getSessionUser(request, requestHeaders);
+  if (!user) return turnAway();
+  return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2|ttf|otf|ico|mp4|m4a|mp3|webm)$).*)",
   ],
 };

@@ -1,7 +1,6 @@
 User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /admin/
-Disallow: /account/
-
-Sitemap: https://comicbookstockexchange.com/sitemap.xml
+Allow: /beta
+Allow: /book
+Allow: /podcasts
+Allow: /donate
+Disallow: /
