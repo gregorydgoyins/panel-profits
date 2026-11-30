@@ -14,30 +14,35 @@ create index if not exists fandom_issue_pages_page_title_trgm_idx
 analyze public.fandom_issue_pages;
 
 -- ============================================================================================================
--- Next biggest readers (pg_stat_statements, same evidence). Guarded so an equivalent index under another name is not duplicated.
+-- Next biggest readers. Each index matches an exact PostgREST query seen in pg_stat_statements (Nov 30 2026).
+-- (cgc_population already had a plain (title, issue_number) index, and pp_comics is a VIEW over pp_series_rows_full,
+--  which already has trigram + (pp_series, pp_issue) indexes, so neither needs anything here.)
 -- ============================================================================================================
 
--- cgc_population: lib/comics/census.ts runs  WHERE title IN (...) AND issue_number = ? AND variant ...  ORDER BY total DESC LIMIT 25
--- (176,132 calls, 431M blocks). The only title index is on lower(title), which `title IN (...)` cannot use.
-do $$ begin
-  if not exists (select 1 from pg_indexes where schemaname='public' and tablename='cgc_population'
-                 and indexdef ~* '\(title, issue_number') then
-    create index cgc_population_title_issue_plain_idx on public.cgc_population (title, issue_number);
-  end if;
-end $$;
+-- ppcf_gcd_creators: WHERE official_name ILIKE $1   (176k + 43k calls). Existing GIN is a tsvector index, unusable for ILIKE.
+create index if not exists ppcf_gcd_creators_official_name_trgm_idx
+  on public.ppcf_gcd_creators using gin (official_name gin_trgm_ops);
 
--- pp_comics: search falls back to ILIKE on series/title after the exact match (lib/comics/queries.ts); ~96,500 blocks per call.
-create index if not exists pp_comics_series_trgm_idx on public.pp_comics using gin (series gin_trgm_ops);
-create index if not exists pp_comics_title_trgm_idx  on public.pp_comics using gin (title gin_trgm_ops);
-do $$ begin
-  if not exists (select 1 from pg_indexes where schemaname='public' and tablename='pp_comics'
-                 and indexdef ~* '\(series, issue_number') then
-    create index pp_comics_series_issue_plain_idx on public.pp_comics (series, issue_number);
-  end if;
-end $$;
+-- ppcf_wiki_pages: WHERE display_title ILIKE $1   (145,719 calls).
+create index if not exists ppcf_wiki_pages_display_title_trgm_idx
+  on public.ppcf_wiki_pages using gin (display_title gin_trgm_ops);
 
-analyze public.cgc_population;
-analyze public.pp_comics;
+-- gcd_candidate_snapshots: WHERE series_name ILIKE $1 AND issue_number = $2 ORDER BY gcd_issue_id   (757k calls).
+create index if not exists gcd_candidate_snapshots_series_name_trgm_idx
+  on public.gcd_candidate_snapshots using gin (series_name gin_trgm_ops);
+create index if not exists gcd_candidate_snapshots_issue_idx
+  on public.gcd_candidate_snapshots (issue_number, gcd_issue_id);
+
+-- ppcf_price_observations: WHERE amount > $1 AND source_record_id = $2 ORDER BY observed_at DESC LIMIT   (378k calls, 1,039 blocks each).
+-- The existing index leads with source_system, which this query does not filter on, so it was unusable.
+-- Large build (3.4 GB table): run with a long statement_timeout.
+create index if not exists ppcf_price_observations_record_observed_idx
+  on public.ppcf_price_observations (source_record_id, observed_at desc nulls last);
+
+analyze public.ppcf_gcd_creators;
+analyze public.ppcf_wiki_pages;
+analyze public.gcd_candidate_snapshots;
+analyze public.ppcf_price_observations;
 
 -- Search and wiki-page performance (Nov 2026).
 -- Symptom: Data API returned errors on >99% of requests, "canceling statement due to statement timeout", Disk IO budget exhausted.
