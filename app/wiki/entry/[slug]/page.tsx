@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { createPublicServerClient } from '@/lib/supabase/server';
+import { createAdminServerClient } from '@/lib/supabase/admin';
 import { getLoreEntityBySlug, getLoreEntityBySlugAsync, type LoreEntitySummary } from '@/lib/wiki/lore-search';
 import creatorSeed from '@/lib/creators/creators-seed.json';
 import { wikiPlainText } from '@/lib/wiki/article-text';
@@ -20,7 +20,7 @@ export default async function LoreEntityPage({
   const { slug } = await params;
   const universe = (await searchParams).universe?.trim().toUpperCase();
 
-  let query = createPublicServerClient()
+  let query = createAdminServerClient()
     .from('ppcf_wiki_pages')
     .select('slug,display_title,universe,page_type,reality,creators,first_appearance,summary')
     .eq('slug', slug.toLowerCase().trim());
@@ -53,7 +53,7 @@ export default async function LoreEntityPage({
     } else if (normalized === 'murray-hill') {
       aliasSlug = 'murray-hill-marvel';
     }
-    const { data: aliasPage } = await createPublicServerClient()
+    const { data: aliasPage } = await createAdminServerClient()
       .from('ppcf_wiki_pages')
       .select('slug,display_title,universe,page_type,reality,creators,first_appearance,summary')
       .eq('slug', aliasSlug)

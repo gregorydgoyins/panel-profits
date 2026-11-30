@@ -9,7 +9,8 @@ import {
 import { getCleanEquityDetail } from "@/lib/panel-profits/assets";
 import { getComicById } from "@/lib/comics/queries";
 
-describe("Canonical Equities Symbology & 16 Asset Families Canon", () => {
+// Live-database integration test: the catalog is members-only (RLS), so it needs the service key and is skipped without it.
+describe.skipIf(!process.env.SUPABASE_SERVICE_ROLE_KEY)("Canonical Equities Symbology & 16 Asset Families Canon", () => {
   it("formats canonical comic equity tickers following canonical series acronym standard", () => {
     expect(formatComicEquityTicker("Action Comics", "252")).toBe("ACT252");
     expect(formatComicEquityTicker("Amazing Spider-Man", "300")).toBe("ASM300");

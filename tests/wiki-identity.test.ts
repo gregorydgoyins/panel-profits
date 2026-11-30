@@ -1,6 +1,6 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 const f=vi.hoisted(()=>({row:null as any,error:null as any,eq:vi.fn(),bio:vi.fn()}));
-vi.mock('@/lib/supabase/server',()=>({createPublicServerClient:()=>({from:()=>({select:()=>{const query={eq:f.eq,maybeSingle:async()=>({data:f.row,error:f.error})};f.eq.mockReturnValue(query);return query;}})})}));
+vi.mock('@/lib/supabase/admin',()=>({createAdminServerClient:()=>({from:()=>({select:()=>{const query={eq:f.eq,maybeSingle:async()=>({data:f.row,error:f.error})};f.eq.mockReturnValue(query);return query;}})})}));
 vi.mock('@/lib/wiki/lore-search',()=>({getLoreEntityBySlug:()=>({slug:'aero',title:'Marvel Aero',universe:'MARVEL',type:'character',summary:'Wrong universe',reality:'Earth-616'})}));
 vi.mock('@/lib/creators/creator-bio-service',()=>({getCreatorBio:f.bio}));
 vi.mock('next/navigation',()=>({

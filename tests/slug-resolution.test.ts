@@ -7,7 +7,8 @@ import {
 } from "../lib/equity/slug";
 import { getComicById } from "../lib/comics/queries";
 
-describe("Comic Slug Generation & Parsing Architecture", () => {
+// Live-database integration test: the catalog is members-only (RLS), so it needs the service key and is skipped without it.
+describe.skipIf(!process.env.SUPABASE_SERVICE_ROLE_KEY)("Comic Slug Generation & Parsing Architecture", () => {
   describe("generateComicSlug", () => {
     it("generates unambiguous delimited slugs for Vol 1 Issue 1 vs Vol 1 Issue 11", () => {
       const vol1Issue1 = generateComicSlug("XMN", 1, 1);

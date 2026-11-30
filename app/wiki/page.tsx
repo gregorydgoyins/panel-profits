@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {createAdminServerClient} from '@/lib/supabase/admin';
-import {createPublicServerClient} from '@/lib/supabase/server';
 import {searchPpcfComics} from '@/lib/ppcf/queries';
 import {searchCbrTerms} from '@/lib/lexicon/cbr-lexicon';
 import {wikiCategories} from '@/lib/wiki/structure';
@@ -8,7 +7,7 @@ import {VersusMatchupWidget} from '@/components/versus/VersusMatchupWidget';
 export const dynamic='force-dynamic';
 export const fetchCache='force-no-store';
 export default async function WikiHome({searchParams}:{searchParams:Promise<{q?:string}>}) {
- const q=((await searchParams).q || '').trim().slice(0,180);const db=createPublicServerClient();
+ const q=((await searchParams).q || '').trim().slice(0,180);const db=createAdminServerClient();
  let query=db.from('ppcf_wiki_pages').select('slug,display_title,universe,page_type,summary').limit(9);
  if(q)query=query.ilike('display_title',`%${q.replace(/[%_]/g,'')}%`);else query=query.in('slug',['peter-parker-earth-616','bruce-wayne-new-earth','luke-skywalker','darth-vader','spawn','optimus-prime','wonder-woman']);
  const [articles,issues,creators]=await Promise.all([query,q?searchPpcfComics(q,8):Promise.resolve([]),q?createAdminServerClient().from("ppcf_gcd_creators").select("gcd_creator_id,official_name").ilike("official_name",`%${q.replace(/[%_]/g,"")}%`).limit(6):Promise.resolve({data:[],error:null})]);

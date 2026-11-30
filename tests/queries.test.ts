@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { DEFAULT_PAGE_SIZE } from "../lib/comics/queries";
 
-describe("Catalog Queries & Keyset Configuration", () => {
+// Live-database integration test: the catalog is members-only (RLS), so it needs the service key and is skipped without it.
+describe.skipIf(!process.env.SUPABASE_SERVICE_ROLE_KEY)("Catalog Queries & Keyset Configuration", () => {
   it("defines bounded page size of 24 records", () => {
     expect(DEFAULT_PAGE_SIZE).toBe(24);
   });

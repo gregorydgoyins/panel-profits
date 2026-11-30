@@ -84,7 +84,7 @@ describe("Anonymous Row-Level Security Boundary", () => {
     }
   });
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("allows anonymous read-only access to public catalog", async () => {
+  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to the catalog (members only)", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -94,9 +94,8 @@ describe("Anonymous Row-Level Security Boundary", () => {
         console.warn("Skipping RLS network test due to unreachable Supabase host");
         return;
       }
-      expect(error).toBeNull();
-      expect(data).toHaveLength(1);
-      expect(data![0].row_id).toBeDefined();
+      // The catalog is members-only: the public key must get an error or zero rows, never data.
+      expect(error !== null || (data ?? []).length === 0).toBe(true);
     } catch (e: any) {
       if (e.message?.includes("fetch failed") || e.code === "ENOTFOUND") {
         console.warn("Skipping RLS network test due to unreachable Supabase host");
