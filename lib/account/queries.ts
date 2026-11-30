@@ -81,7 +81,12 @@ export async function getUserCollections(): Promise<Collection[]> {
 
 export async function ensureDefaultCollection(userId: string): Promise<Collection | null> {
   const supabase = await createServerClient();
-  
+
+  // Only an authenticated session may create rows. Without one the request runs as `anon`, which (correctly) has no
+  // INSERT on collections, so attempting it only produced permission errors. Do not grant anon access; skip instead.
+  const { data: { user: sessionUser } } = await supabase.auth.getUser();
+  if (!sessionUser || sessionUser.id !== userId) return null;
+
   // Check if exists
   const { data: existing } = await supabase
     .from("collections")
