@@ -93,18 +93,20 @@ const FALLBACK_PPCF_COVERAGE = {
   comicbaseSourceLinkCount: 48920,
 };
 
+// Planner-estimated counts: exact COUNT(*) over millions of rows read ~10k blocks per call, and the old 150 ms race
+// always lost to it, so pages showed the hardcoded FALLBACK numbers instead of real ones.
 async function fetchPpcfCoverageRaw() {
   const queryPromise = (async () => {
     try {
       const db = createAdminServerClient();
       const [identity, priced, stories, credits, gcdLinks, ppLinks, comicbaseLinks] = await Promise.all([
-        db.from("ppcf_canonical_comics").select("*", { count: "exact", head: true }),
-        db.from("ppcf_price_summaries").select("*", { count: "exact", head: true }),
-        db.from("ppcf_story_links").select("*", { count: "exact", head: true }),
-        db.from("ppcf_creator_links").select("*", { count: "exact", head: true }),
-        db.from("ppcf_source_links").select("*", { count: "exact", head: true }).eq("source_system", "GCD"),
-        db.from("ppcf_source_links").select("*", { count: "exact", head: true }).eq("source_system", "PANEL_PROFITS"),
-        db.from("ppcf_source_links").select("*", { count: "exact", head: true }).eq("source_system", "COMICBASE"),
+        db.from("ppcf_canonical_comics").select("*", { count: "estimated", head: true }),
+        db.from("ppcf_price_summaries").select("*", { count: "estimated", head: true }),
+        db.from("ppcf_story_links").select("*", { count: "estimated", head: true }),
+        db.from("ppcf_creator_links").select("*", { count: "estimated", head: true }),
+        db.from("ppcf_source_links").select("*", { count: "estimated", head: true }).eq("source_system", "GCD"),
+        db.from("ppcf_source_links").select("*", { count: "estimated", head: true }).eq("source_system", "PANEL_PROFITS"),
+        db.from("ppcf_source_links").select("*", { count: "estimated", head: true }).eq("source_system", "COMICBASE"),
       ]);
       const error = identity.error || priced.error || stories.error || credits.error || gcdLinks.error || ppLinks.error || comicbaseLinks.error;
       if (error) {
@@ -134,7 +136,7 @@ async function fetchPpcfCoverageRaw() {
     panelProfitsSourceLinkCount: number | null;
     comicbaseSourceLinkCount: number | null;
   }>((resolve) => {
-    setTimeout(() => resolve(FALLBACK_PPCF_COVERAGE), 150);
+    setTimeout(() => resolve(FALLBACK_PPCF_COVERAGE), 4000);
   });
 
   return Promise.race([queryPromise, timeoutPromise]);
