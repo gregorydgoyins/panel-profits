@@ -7,7 +7,7 @@ import { getSessionUser, refreshSupabaseSession } from "@/lib/supabase/proxy";
  */
 const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images"];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
-const PUBLIC_EXACT = ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/manifest.webmanifest"];
+const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest"]; // sitemap.xml is members-only too (it lists private pages)
 // Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
 const PUBLIC_API = ["/api/leads/submit", "/api/checkout/create-session", "/api/ebay/deletion"];
 
