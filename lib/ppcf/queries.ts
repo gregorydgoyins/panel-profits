@@ -20,7 +20,7 @@ export interface PpcfComicRecord {
   identity_status: "GCD_CONFIRMED" | "SOURCE_ONLY_PROVISIONAL" | "NEEDS_REVIEW";
 }
 
-export async function searchPpcfComics(queryText = "", limit = 24): Promise<PpcfComicRecord[]> {
+async function searchPpcfComicsUncached(queryText = "", limit = 24): Promise<PpcfComicRecord[]> {
   try {
     const db = createAdminServerClient();
     let query = db
@@ -58,6 +58,9 @@ export async function searchPpcfComics(queryText = "", limit = 24): Promise<Ppcf
     return [];
   }
 }
+
+// Public pages (wiki, comics) call this on every view; crawlers made it a database hammer. Cache by (query, limit).
+export const searchPpcfComics = createCachedQuery(searchPpcfComicsUncached, "ppcf:search", { ttlSeconds: 300 });
 
 export async function getPpcfComic(ppcfId: string): Promise<PpcfComicRecord | null> {
   try {
