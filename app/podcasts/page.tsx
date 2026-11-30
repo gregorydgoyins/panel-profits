@@ -290,8 +290,203 @@ const EPISODES: Episode[] = [
 
   // ── SEASON 2 ──────────────────────────────────────────────────────────────
   {
-    id: "s2-ep-01",
+    id: "ep-11",
     number: 11,
+    code: "S1 · EP 11",
+    collection: "season-1",
+    title: "Financial Formulas & Comic Market Mathematics",
+    subtitle: "Chapter 11 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep11-financial-formulas-and-comic-market-mathematics",
+    driveFileId: "1x9JemHMomspdpQCfAekqi4ATQNcuOftJ",
+    status: "live",
+    description:
+      "Episode 11 of The Four-Color Vault, covering Chapter 11: Financial Formulas & Comic Market Mathematics.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-12",
+    number: 12,
+    code: "S1 · EP 12",
+    collection: "season-1",
+    title: "The Anatomy of Sequential Assets",
+    subtitle: "Chapter 12 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep12-the-anatomy-of-sequential-assets",
+    driveFileId: "1ZRDyGUwlaTFHgl_MWQiiz833LzqvBEmU",
+    status: "live",
+    description:
+      "Episode 12 of The Four-Color Vault, covering Chapter 12: The Anatomy of Sequential Assets.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-13",
+    number: 13,
+    code: "S1 · EP 13",
+    collection: "season-1",
+    title: "The Censorship Bonfires & the 1954 Crucible",
+    subtitle: "Chapter 13 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep13-the-censorship-bonfires-and-the-1954-crucible",
+    driveFileId: "1PgP8BGaNHcyko_b3TppYvVfcT-Zuxb84",
+    status: "live",
+    description:
+      "Episode 13 of The Four-Color Vault, covering Chapter 13: The Censorship Bonfires & the 1954 Crucible.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-14",
+    number: 14,
+    code: "S1 · EP 14",
+    collection: "season-1",
+    title: "Work-for-Hire: Creator Labor & Ownership",
+    subtitle: "Chapter 14 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep14-work-for-hire-creator-labor-and-ownership",
+    driveFileId: "1pei4K0cTWP9eHhBj9TxUfQnu4n-Z8AZl",
+    status: "live",
+    description:
+      "Episode 14 of The Four-Color Vault, covering Chapter 14: Work-for-Hire: Creator Labor & Ownership.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-15",
+    number: 15,
+    code: "S1 · EP 15",
+    collection: "season-1",
+    title: "The Chemistry of Decay: Paper, Lignin & Preservation",
+    subtitle: "Chapter 15 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep15-the-chemistry-of-decay",
+    driveFileId: "1SV_rINhWguN-TAIafM6Lt_O6Of672czq",
+    status: "live",
+    description:
+      "Episode 15 of The Four-Color Vault, covering Chapter 15: The Chemistry of Decay: Paper, Lignin & Preservation.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-16",
+    number: 16,
+    code: "S1 · EP 16",
+    collection: "season-1",
+    title: "The Counterfeit Underworld & Forensic Authentication",
+    subtitle: "Chapter 16 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep16-the-counterfeit-underworld",
+    driveFileId: "1459ETMzvsriS4JJK-SQJqXC013WW6Tpv",
+    status: "live",
+    description:
+      "Episode 16 of The Four-Color Vault, covering Chapter 16: The Counterfeit Underworld & Forensic Authentication.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-17",
+    number: 17,
+    code: "S1 · EP 17",
+    collection: "season-1",
+    title: "From Newsstand to Direct Market",
+    subtitle: "Chapter 17 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep17-from-newsstand-to-direct-market",
+    driveFileId: "1nsvBxrP7ZGrknHLM3MGCGSgmYnHAP5Q9",
+    status: "live",
+    description:
+      "Episode 17 of The Four-Color Vault, covering Chapter 17: From Newsstand to Direct Market.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-18",
+    number: 18,
+    code: "S1 · EP 18",
+    collection: "season-1",
+    title: "The Name as Currency: Picasso, Duchamp & Magritte",
+    subtitle: "Chapter 18 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep18-the-name-as-currency",
+    driveFileId: "1w4XXUpLPgThvwoXdjtmn540X5zyiob5W",
+    status: "live",
+    description:
+      "Episode 18 of The Four-Color Vault, covering Chapter 18: The Name as Currency: Picasso, Duchamp & Magritte.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-19",
+    number: 19,
+    code: "S1 · EP 19",
+    collection: "season-1",
+    title: "The Surrealist Convergence: Dalí & Destino",
+    subtitle: "Chapter 19 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep19-the-surrealist-convergence",
+    driveFileId: "1vGfQYIJeWxVkyx0qdLYldIl7eaXaXLdw",
+    status: "live",
+    description:
+      "Episode 19 of The Four-Color Vault, covering Chapter 19: The Surrealist Convergence: Dalí & Destino.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-20",
+    number: 20,
+    code: "S1 · EP 20",
+    collection: "season-1",
+    title: "The Ben-Day Mirage: Lichtenstein & Chuck Close",
+    subtitle: "Chapter 20 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep20-the-ben-day-mirage",
+    driveFileId: "1PpHmtgWwIn1v9xfM4CSSFn7wA6AJlqh2",
+    status: "live",
+    description:
+      "Episode 20 of The Four-Color Vault, covering Chapter 20: The Ben-Day Mirage: Lichtenstein & Chuck Close.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-21",
+    number: 21,
+    code: "S1 · EP 21",
+    collection: "season-1",
+    title: "The Pop Vitrine & the Warhol Comic Machine",
+    subtitle: "Chapter 21 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep21-the-pop-vitrine-and-the-warhol-comic-machine",
+    driveFileId: "1TkKOhiMn_cJtiN0H2OpEscLsVLjPr1yD",
+    status: "live",
+    description:
+      "Episode 21 of The Four-Color Vault, covering Chapter 21: The Pop Vitrine & the Warhol Comic Machine.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-22",
+    number: 22,
+    code: "S1 · EP 22",
+    collection: "season-1",
+    title: "Cosmic Pop to Subway Chalk: Peter Max & Keith Haring",
+    subtitle: "Chapter 22 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep22-cosmic-pop-to-subway-chalk",
+    driveFileId: "1Wep-Sd0InE_OKmiaxdgeNXBRQWwdKdYa",
+    status: "live",
+    description:
+      "Episode 22 of The Four-Color Vault, covering Chapter 22: Cosmic Pop to Subway Chalk: Peter Max & Keith Haring.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "ep-23",
+    number: 23,
+    code: "S1 · EP 23",
+    collection: "season-1",
+    title: "This Is Not the Pipe: Banksy, Action Comics #1 & the Gift Shop",
+    subtitle: "Chapter 23 · 1080p HD Broadcast Master",
+    duration: "",
+    slug: "s1-ep23-this-is-not-the-pipe",
+    driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
+    status: "live",
+    description:
+      "Episode 23 of The Four-Color Vault, covering Chapter 23: This Is Not the Pipe: Banksy, Action Comics #1 & the Gift Shop.",
+    tag: "1080P HD · LIVE",
+  },
+  {
+    id: "s2-ep-01",
+    number: 24,
     code: "S2 · EP 01",
     collection: "season-2",
     title: "How Rare Comics Model Institutional Benchmarks",
@@ -308,7 +503,7 @@ const EPISODES: Episode[] = [
   // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
   {
     id: "special-01",
-    number: 12,
+    number: 25,
     code: "SPECIAL 01",
     collection: "specials",
     title: "How Duchamp Paid His Dentist With Art",
@@ -323,7 +518,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-02",
-    number: 13,
+    number: 26,
     code: "SPECIAL 02",
     collection: "specials",
     title: "The Stolen Artists Behind Roy Lichtenstein",
@@ -338,7 +533,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-03",
-    number: 14,
+    number: 27,
     code: "SPECIAL 03",
     collection: "specials",
     title: "How Destroying Comics Created $680,000 Assets",
@@ -353,7 +548,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-04",
-    number: 15,
+    number: 28,
     code: "SPECIAL 04",
     collection: "specials",
     title: "Pricing a $3.6 Million Comic Book",
@@ -368,7 +563,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-05",
-    number: 16,
+    number: 29,
     code: "SPECIAL 05",
     collection: "specials",
     title: "Wall Street Math for Vintage Comics",
@@ -1003,7 +1198,7 @@ export default function PodcastsPage() {
 
                 <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
                   <span className="text-xs text-slate-300 font-mono">
-                    RUNTIME: {featuredEpisode.duration}
+                    {featuredEpisode.duration ? `RUNTIME: ${featuredEpisode.duration}` : "1080p HD"}
                   </span>
                   <button
                     onMouseEnter={() =>
@@ -1048,7 +1243,7 @@ export default function PodcastsPage() {
                         • {activeEpisode.code}
                       </span>
                       <span className="text-cyan-300 text-xs font-mono">
-                        • {activeEpisode.duration}
+                        {activeEpisode.duration ? `• ${activeEpisode.duration}` : "• 1080p HD"}
                       </span>
                     </div>
                     <h3 className="text-xl font-normal text-white uppercase tracking-wide mt-1">
@@ -1602,7 +1797,7 @@ export default function PodcastsPage() {
                       <span className="text-xs text-slate-400 font-mono">
                         {isRefreshing
                           ? "Master Audio Updating · 1080p Pending"
-                          : `${ep.duration} · 1080p HD`}
+                          : ep.duration ? `${ep.duration} · 1080p HD` : "1080p HD"}
                       </span>
 
                       <div className="flex items-center gap-2">
