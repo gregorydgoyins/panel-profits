@@ -1,5 +1,5 @@
 import { createAdminServerClient } from "@/lib/supabase/admin";
-import { exactStoredEdition } from "@/lib/sniper/stored-market-evidence";
+import { exactStoredEdition } from "@/lib/market-evidence/stored-market-evidence";
 import { comicKey, type StorySummary, type StorySummaryInput } from "./story-summary";
 
 /** GCD story crosswalk is publisher-independent, including books outside the Marvel/DC imports. */

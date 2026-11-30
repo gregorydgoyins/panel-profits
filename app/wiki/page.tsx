@@ -37,5 +37,5 @@ export default async function WikiHome({searchParams}:{searchParams:Promise<{q?:
     </div>
     <VersusMatchupWidget />
   </section>
- {!q && <section className="wiki-evidence"><strong className="text-slate-100">From research to practice.</strong> Start with the edition, compare the same grade and separate guide estimates from recorded sales. <Link href="/sniper" className="text-amber-200">Put your research to work in Sniper ↗</Link></section>}</main>;
+ {!q && <section className="wiki-evidence"><strong className="text-slate-100">From research to practice.</strong> Start with the edition, compare the same grade and separate guide estimates from recorded sales.</section>}</main>;
 }

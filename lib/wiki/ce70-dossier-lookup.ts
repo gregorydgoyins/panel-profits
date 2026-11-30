@@ -8,8 +8,8 @@
  *   instruments (3rd-Friday OCC Options with Intrinsic/Time Value, Futures, Institutional Note, Vault NFT)
  */
 import ce70DossiersRaw from "./ce70-constitutional-dossiers.json";
-import type { PriceObservation } from "@/lib/sniper/stored-market-evidence";
-import { normalizeObservationGrade } from "@/lib/sniper/stored-market-evidence";
+import type { PriceObservation } from "@/lib/market-evidence/stored-market-evidence";
+import { normalizeObservationGrade } from "@/lib/market-evidence/stored-market-evidence";
 import {
   bondLiquiditySpreadFor,
   bondPrice,

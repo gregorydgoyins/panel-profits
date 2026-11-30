@@ -5,9 +5,9 @@ import { getPpcfComic } from "@/lib/ppcf/queries";
 import type { StorySummary } from "@/lib/comics/story-summary";
 import { FANDOM_HOSTS } from "@/lib/comics/stored-fandom";
 import { readSavedStorySummary } from "@/lib/comics/story-summary";
-import { storedPrices, type PriceObservation } from "@/lib/sniper/stored-market-evidence";
-import { guideHistory, type GuideSnapshot } from "@/lib/sniper/guide-history";
-import { LotGuideChart } from "@/components/sniper/LotGuideChart";
+import { storedPrices, type PriceObservation } from "@/lib/market-evidence/stored-market-evidence";
+import { guideHistory, type GuideSnapshot } from "@/lib/market-evidence/guide-history";
+import { LotGuideChart } from "@/components/market/LotGuideChart";
 import { wikiPlainText } from "@/lib/wiki/article-text";
 import { resolveComicCover } from "@/lib/comics/cover-resolver";
 import { findCe70Dossier, buildWikiFinancialAnalytics } from "@/lib/wiki/ce70-dossier-lookup";
@@ -677,7 +677,6 @@ export default async function WikiRecordPage({ params }: { params: Promise<{ ppc
                 <Link href={detailHref}>Trade &amp; Inspect Full Detail Terminal ↗</Link>
                 <Link href="/assets">Explore All 16 Asset Families</Link>
                 <Link href="/wiki/terms">Financial Terminology Dictionary</Link>
-                <Link href="/sniper">Run Comp Analysis in Sniper ↗</Link>
               </div>
             </section>
           )}

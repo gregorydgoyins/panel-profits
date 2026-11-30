@@ -372,7 +372,6 @@ export default async function LoreEntityPage({
             <div className="wiki-pills">
               <Link href={`/wiki?q=${encodeURIComponent(title)}`}>Search related records</Link>
               <Link href="/wiki/terms">Financial dictionary</Link>
-              <Link href="/sniper">Practice in Sniper ↗</Link>
             </div>
           </section>
 

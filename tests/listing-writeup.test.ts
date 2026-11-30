@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachRefs, writeupKey, writeupPrompt, writeupSchema } from "@/lib/sniper/listing-writeup";
+import { attachRefs, writeupKey, writeupPrompt, writeupSchema } from "@/lib/market-evidence/listing-writeup";
 describe("listing write-up", () => {
   it("gives the same book the same key whatever the grade or cert", () => {
     const a = writeupKey({ title: "Spider-Gwen Ghost-Spider # 1 CGC 9.8 J Scott Campbell SDCC 2024 EXL" });

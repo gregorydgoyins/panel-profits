@@ -1,5 +1,5 @@
 import benchmarksData from "../pricing/pricecharting-cgc-benchmarks.json";
-import { seriesKey } from "../sniper/candles";
+import { seriesKey } from "../market-evidence/candles";
 
 let benchmarkIndex: Map<string, any> | null = null;
 function getBenchmarkEntry(series: string, issue: string): any | null {

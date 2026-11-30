@@ -64,7 +64,6 @@ export default function SubscriberTierController({
         { label: 'Collection & portfolio tracker with unrealized P&L', href: '/collection' },
         { label: 'Markets floor', href: '/market' },
         { label: 'Equities board', href: '/equities' },
-        { label: 'Sniper: live eBay deal radar', href: '/sniper' },
         { label: 'Analytics dashboard', href: '/analytics' },
         { label: 'Intelligence feed', href: '/intelligence' },
         { label: 'Multi-Grade Order Book & Spread Ladder (coming soon)', href: null },

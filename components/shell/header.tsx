@@ -34,14 +34,6 @@ export async function Header({ indices }: HeaderProps = {}) {
             <SystemClock />
             <RailsDropdown />
             <PlayerSettings />
-            <Link
-              href="/sniper"
-              className="flex items-center gap-1.5 rounded px-2 py-0.5 text-[10px] font-mono font-semibold tracking-wider text-amber-400 bg-amber-950/40 border border-amber-500/30 hover:border-amber-400 hover:bg-amber-900/60 transition-colors"
-              title="Private Owner Desk: Collector Deal Radar & Microwave Sniper"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>DEAL RADAR</span>
-            </Link>
             <HeaderOperatorBadge />
           </div>
         </div>

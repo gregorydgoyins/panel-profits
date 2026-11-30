@@ -10,7 +10,7 @@ import {
   comicKey,
   sourceStoryLinks,
 } from "@/lib/comics/story-summary";
-import { researchTitle } from "@/lib/sniper/research-title";
+import { researchTitle } from "@/lib/market-evidence/research-title";
 import { coverSourceContradictsPublisher } from "@/lib/comics/cover-trust";
 
 // Layout copied from the live Marvel Database page for Avengers Vol 5 #2 (heading/paragraph structure only).

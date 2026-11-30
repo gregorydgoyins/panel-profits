@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { importedStory, FANDOM_HOSTS } from '@/lib/comics/stored-fandom';
-import { exactStoredEdition } from '@/lib/sniper/stored-market-evidence';
-import { storedWriteupPrompt } from '@/lib/sniper/listing-writeup';
+import { exactStoredEdition } from '@/lib/market-evidence/stored-market-evidence';
+import { storedWriteupPrompt } from '@/lib/market-evidence/listing-writeup';
 describe('stored source research', () => {
  it('supports the publisher source hosts without pretending a cast list is a synopsis', () => {
   for(const wiki of ['marvel','dc','starwars','darkhorse','image','tmnt']) expect(FANDOM_HOSTS[wiki]).toBeTruthy();

@@ -72,8 +72,6 @@ export default async function LearnPage() {
           <li><strong className="text-white">Set the paper entry.</strong> Choose your maximum simulated price, account for the lot’s stated costs, and write the condition that would make you pass. Do not substitute another grade’s guide value for this copy’s value.</li>
           <li><strong className="text-white">Review the outcome.</strong> Compare your thesis and limit with the recorded close when available. Explain whether identity, evidence quality or bidding changed your decision. Connect the result to <Link href="/lexicon/price-discovery" className="text-cyan-300 underline">price discovery</Link>.</li>
         </ol>
-        <Link href="/sniper" className="mt-6 inline-block rounded border border-cyan-500/50 bg-cyan-950/40 px-4 py-2 text-sm font-semibold text-cyan-200 hover:bg-cyan-900/40">Open Sniper paper trading →</Link>
-        <p className="mt-3 text-xs text-slate-500">Practice uses simulated funds. No order is sent to a venue.</p>
       </section>
 
       <section className="mt-8 space-y-4">

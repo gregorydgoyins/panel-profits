@@ -1,4 +1,4 @@
-import { researchTitle, publisherFromTitle } from "@/lib/sniper/research-title";
+import { researchTitle, publisherFromTitle } from "@/lib/market-evidence/research-title";
 /**
  * Verifiable per-issue story descriptions and encyclopedic due diligence dossiers.
  *

@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {TradingViewChart} from '@/components/charts/tradingview-chart';
-import type {GuidePoint} from '@/lib/sniper/guide-history';
+import type {GuidePoint} from '@/lib/market-evidence/guide-history';
 export function LotGuideChart({points,grade,series,issue,ticker}:{points:GuidePoint[];grade?:number|null;series:string;issue:string;ticker:string}) {
  const grades=[...new Set(points.map(p=>p.grade))].sort((a,b)=>Number(b)-Number(a));
  const [chosen,setChosen]=useState<string|null>(null);
