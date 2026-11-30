@@ -70,3 +70,13 @@ create index if not exists ppcf_canonical_identity_status_idx
 analyze public.ppcf_canonical_comics;
 analyze public.ppcf_price_observations;
 analyze public.ppcf_price_summaries;
+
+-- Added after the first pass (live pg_stat_statements, same day):
+-- ppcf_wiki_pages: WHERE slug = $1 OR slug = $2 OR slug ILIKE $3 OR display_title ILIKE $4   (200k calls, 1.6 s each; slug ILIKE had no index)
+create index if not exists ppcf_wiki_pages_slug_trgm_idx on public.ppcf_wiki_pages using gin (slug gin_trgm_ops);
+-- ppcf_wiki_pages: WHERE universe <> $1 AND display_title = ANY($2)
+create index if not exists ppcf_wiki_pages_display_title_idx on public.ppcf_wiki_pages (display_title);
+-- pp_news_stories: WHERE archived_at IS NULL ORDER BY published_at DESC NULLS LAST, ingested_at DESC LIMIT n  (150k calls)
+create index if not exists pp_news_stories_live_idx on public.pp_news_stories (published_at desc nulls last, ingested_at desc) where archived_at is null;
+-- rail_books: WHERE comics_id = ANY($1)   (13k calls, 0.9 s each)
+create index if not exists rail_books_comics_id_idx on public.rail_books (comics_id);
