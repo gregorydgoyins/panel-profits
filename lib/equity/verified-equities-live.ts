@@ -1,4 +1,3 @@
-import { createPublicServerClient } from "@/lib/supabase/server";
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import type { VerifiedEquityRecord } from "./verified-equities-service";
 import { TICKER_TO_SERIES_MAP } from "./slug";
@@ -153,8 +152,9 @@ export async function searchVerifiedEquitiesLive(
   limit = 48,
   eraOrFilters?: string | LiveSearchFilters,
 ): Promise<VerifiedEquityRecord[]> {
-  const supabase = createPublicServerClient();
-  const adminDb = createAdminServerClient();
+  // Server-side catalog read: use the service client (the catalog tables are RLS-protected from the anon key).
+  const supabase = createAdminServerClient();
+  const adminDb = supabase;
 
   const filters: LiveSearchFilters =
     typeof eraOrFilters === "string" ? { era: eraOrFilters } : (eraOrFilters || {});

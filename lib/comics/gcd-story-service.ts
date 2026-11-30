@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createPublicReadOnlyClient, createAdminServerClient } from "@/lib/supabase/admin";
+import { createAdminServerClient } from "@/lib/supabase/admin";
 
 export interface GcdStoryRip {
   storyId: number;
@@ -97,7 +97,7 @@ export async function resolveGcdStoryDossier(
   // If issueId is missing, resolve via Supabase gcd_candidate_snapshots
   if (!issueId && cleanSeries && cleanIssue) {
     try {
-      const supabase = createPublicReadOnlyClient();
+      const supabase = createAdminServerClient();
       const { data: snaps } = await supabase
         .from("gcd_candidate_snapshots")
         .select("gcd_issue_id")
@@ -150,7 +150,7 @@ export async function resolveGcdStoryDossier(
   // If still 0 stories, check snapshots for alternate issue ids of this issue
   if ((!rawStories || rawStories.length === 0) && cleanSeries && cleanIssue) {
     try {
-      const supabase = createPublicReadOnlyClient();
+      const supabase = createAdminServerClient();
       const { data: allSnaps } = await supabase
         .from("gcd_candidate_snapshots")
         .select("gcd_issue_id")
