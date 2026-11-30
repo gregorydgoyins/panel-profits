@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import type { StorySummary } from "@/lib/comics/story-summary";
-import { generateText } from "ai";
 import { findCbrTermsInText, getCbrTermBySlug } from "@/lib/lexicon/cbr-lexicon";
 
 /** What identifies the exact book on the lot: the seller's own title plus whatever the slab label and parser resolved. */
@@ -119,7 +118,6 @@ export function existingEditorialWriteup(l:WriteupListing,story:StorySummary):Li
 
 export async function makeListingWriteup(l: WriteupListing, story?: StorySummary | null): Promise<ListingWriteup | null> {
   const apiKey = process.env.GEMINI_API_KEY;
-  const gatewayAvailable = Boolean(process.env.AI_GATEWAY_API_KEY);
   if (!l.title.trim()) return null;
   const key = writeupKey(l);
   const db: any = createAdminServerClient();
@@ -135,8 +133,8 @@ export async function makeListingWriteup(l: WriteupListing, story?: StorySummary
     if(error)throw new Error('Could not save existing editorial research');
     return existingEditorial;
   }
-  if ((!apiKey && !gatewayAvailable) || Date.now() < providerBlockedUntil) return null;
-  if (!gatewayAvailable) {
+  if (!apiKey || Date.now() < providerBlockedUntil) return null;
+  {
     const { data: provider } = await db.from("sniper_vendor_fetch").select("fetched_at,status").eq("key", "writeup-provider:gemini").maybeSingle();
     if (provider?.status === "blocked" && Date.now() - Date.parse(provider.fetched_at) < FAIL_TTL_MS) {
       providerBlockedUntil = Date.parse(provider.fetched_at) + FAIL_TTL_MS;
@@ -148,10 +146,8 @@ export async function makeListingWriteup(l: WriteupListing, story?: StorySummary
   const work = (async () => {
     try {
       if (!story?.text) return null; // Workers must supply stored source evidence; never research the web on a cache miss.
-      const model = gatewayAvailable ? "nvidia/nemotron-3.5-lightning-free" : MODEL;
-      const { text } = gatewayAvailable
-        ? await generateText({ model, prompt: storedWriteupPrompt(l, story), reasoning: "none", maxOutputTokens: 3500, maxRetries: 0, abortSignal: AbortSignal.timeout(45000) })
-        : await askGemini(storedWriteupPrompt(l, story), apiKey!, false);
+      const model = MODEL;
+      const { text } = await askGemini(storedWriteupPrompt(l, story), apiKey!, false);
       const parsed = writeupSchema.parse(parseJson(text));
       if (/[$€£]|\b\d+(?:\.\d+)?\s*%/.test(JSON.stringify(parsed))) throw new Error("Unsupported financial figures in generated research");
       for (const point of [...parsed.synopsis.points, ...parsed.investment.points]) point.refs = [0];
@@ -185,7 +181,7 @@ export async function makeListingWriteup(l: WriteupListing, story?: StorySummary
 export async function prepareWriteups(opts: { budgetMs?: number; maxNew?: number; concurrency?: number } = {}): Promise<{ checked: number; written: number; failed: number }> {
   const { budgetMs = 150_000, maxNew = 25, concurrency = 1 } = opts;
   const out = { checked: 0, written: 0, failed: 0 };
-  if (!process.env.GEMINI_API_KEY && !process.env.AI_GATEWAY_API_KEY) return out;
+  if (!process.env.GEMINI_API_KEY) return out;
   const started = Date.now();
   const db: any = createAdminServerClient();
   const { data: rows } = await db.from("sniper_listings")

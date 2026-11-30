@@ -2,7 +2,7 @@
 /**
  * Daily PriceCharting price load, run from THIS Mac.
  *
- * PriceCharting answers 503 to the same download when it comes from cloud servers (Supabase, Vercel, GitHub),
+ * PriceCharting answers 503 to the same download when it comes from cloud servers (Supabase, GitHub, hosting providers),
  * so the file is downloaded here and pushed into the loader the app already has: /api/ingestion/pricecharting
  * (begin -> chunk -> check -> commit -> finish). Every step on the server is idempotent, and a day that is
  * already loaded is skipped, so running this more than once a day is safe.
@@ -23,7 +23,7 @@ const DIR = process.env.PP_NIGHTLY_DIR || path.join(os.homedir(), ".panel-profit
 const LOG = path.join(DIR, "pricecharting-nightly.log");
 const OK_FILE = path.join(DIR, "last-success.txt");
 const TMP = path.join(DIR, "pc-download.csv");
-const STEP = 2_000_000; // characters per chunk (the loader accepts well under Vercel's 4.5 MB body limit)
+const STEP = 2_000_000; // characters per chunk (small enough for one request body)
 const PARTS = 8;
 const CONC = 2;
 const MIN_BYTES = 5_000_000;

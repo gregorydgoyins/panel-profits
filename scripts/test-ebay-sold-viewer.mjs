@@ -1,4 +1,4 @@
-/** Run against the deployed runtime so Vercel keeps the developer credentials server-side. */
+/** Run against the deployed runtime so the server keeps the developer credentials. */
 const query = process.argv.slice(2).join(" ") || "Amazing Spider-Man 300 CGC 9.8";
 const url = new URL("https://comicbookstockexchange.com/api/sniper/ebay-sales");
 url.searchParams.set("q", query);

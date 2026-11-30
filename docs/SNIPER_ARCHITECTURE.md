@@ -50,7 +50,7 @@ To add a venue: (1) read robots.txt and terms, (2) get written permission or an 
 
 **Harvester.** Keep the idea, change the cadence per venue. eBay runs every 5 minutes. A once-a-day capture is too stale: the stored "current bid" would be hours old when shown. Whatever the cadence, the UI shows "bid as of {time}", the countdown uses the real `end_time`, and listings older than 45 minutes are not shown as live (`LISTING_STALE_MS`).
 
-**Local storage.** Supabase, not local SQLite. The app runs on Vercel and has no persistent disk.
+**Local storage.** Supabase, not local SQLite. The app runs on Render and has no persistent disk.
 
 **Countdown terminal.** Already reads `end_time` from the database. Do not add client-side calls to any venue.
 

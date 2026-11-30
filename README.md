@@ -10,7 +10,7 @@ Production-grade comic book market intelligence platform and financial catalog.
 - **Database**: Supabase PostgreSQL (`public.comics` containing 3,481,445 records)
 - **Testing**: Vitest
 - **Runtime**: Node.js 24 + npm
-- **Deployment**: Vercel-ready
+- **Deployment**: Render
 
 ## Features
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { generateText } from "ai";
+import { geminiText } from "@/lib/ai/gemini-text";
 import { z } from "zod";
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import { comicKey, type StorySummary, type StorySummaryInput } from "@/lib/comics/story-summary";
@@ -67,11 +67,10 @@ export async function makeResearchBrief(input: StorySummaryInput, summary: Story
   if (existing) return existing;
   const work = (async () => {
     const ask = async (feedback = "") => {
-      const { text } = await generateText({
-        model: process.env.SNIPER_BRIEF_MODEL || "nvidia/nemotron-3.5-lightning-free", // Verified free model with structured-output support.
+      const { text } = await geminiText({
         prompt: briefPrompt(input, summary, listing) + feedback + '\nReturn ONLY a JSON object with intro:string, sections:[{heading:string,points:[{label:string,text:string}]}], lessons:[{heading:string,text:string}]. No markdown fences.',
-        reasoning: "none", maxOutputTokens: 3500, maxRetries: 0,
-        abortSignal: AbortSignal.timeout(20000),
+        maxOutputTokens: 3500,
+        signal: AbortSignal.timeout(20000),
       });
       const raw = JSON.parse(text.trim().replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, ""));
       // Enforce the compact display limits without discarding valid extra learning points.

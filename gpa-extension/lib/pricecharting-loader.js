@@ -13,7 +13,7 @@
  */
 
 const STATE_KEY = 'pcLoadState';
-const CHUNK_CHARS = 1_200_000; // ~1.2MB of CSV text per request (Vercel body limit is 4.5MB)
+const CHUNK_CHARS = 1_200_000; // ~1.2MB of CSV text per request (keeps each request body small)
 const PARTS = 16; // commit parts (hash-partitioned by pp_id)
 const RETRY_AFTER_FAIL_MS = 30 * 60 * 1000; // PriceCharting allows one download per 10 minutes
 
