@@ -38,7 +38,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    console.log("[eBay Marketplace Deletion Notification]", body);
+    // Log only non-identifying fields: the payload carries eBay usernames and user tokens.
+    console.log("[eBay Marketplace Deletion Notification]", { notificationId: body?.notification?.notificationId, topic: body?.metadata?.topic });
   } catch {
     // Ignore parse error
   }

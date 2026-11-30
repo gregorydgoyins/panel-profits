@@ -40,7 +40,8 @@ async function searchPpcfComicsUncached(queryText = "", limit = 24): Promise<Ppc
       if (parsed.issueNumber && words.length > 0) {
         query = query.ilike("series_name", pattern).eq("issue_number", parsed.issueNumber);
       } else {
-        query = query.or(`ppcf_id.ilike.%${cleanQuery}%,series_name.ilike.${pattern},issue_title.ilike.%${cleanQuery}%`);
+        // ppcf_id is matched only by the PPCF- branch above: an unindexed ILIKE on it here forces a scan of every row.
+        query = query.or(`series_name.ilike.${pattern},issue_title.ilike.%${cleanQuery}%`);
       }
       if (parsed.year) {
         query = query.ilike("publication_date", `%${parsed.year}%`);
