@@ -1,5 +1,6 @@
 "use client";
 
+import { podcastAudioUrl } from "@/lib/media-url";
 import React, { useState, useEffect, useRef } from "react";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
 
@@ -136,7 +137,7 @@ const EPISODES: Episode[] = [
     duration: "42m 49s",
     slug: "s1-ep01-from-newsprint-relics-to-the-room-test",
     driveFileId: "1vn3oPIvINuNI9JFwvbhH0qe2IH_nbMXj",
-    audioFile: "/audio/podcasts/s1-ep01-from-newsprint-relics-to-the-room-test.m4a",
+    audioFile: podcastAudioUrl("s1-ep01-from-newsprint-relics-to-the-room-test.m4a"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo open The Four-Color Vault with the Prologue and Chapter 1: why ten-cent disposable newsprint entered fine-art rooms, and how Panel Profits trains collectors in a 100% virtual-currency simulation with zero real money at risk.",
@@ -152,7 +153,7 @@ const EPISODES: Episode[] = [
     duration: "47m 14s",
     slug: "s1-ep02-genesis-1895-1955-platinum-golden-atomic",
     driveFileId: "1ZEWj5FflpgDbwdjHJLfWghNK3Hkmqz0k",
-    audioFile: "/audio/podcasts/s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a",
+    audioFile: podcastAudioUrl("s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo trace six foundational decades from Victorian newspaper strips and Platinum Age prototypes through Action Comics #1, wartime scrap drives, and the 1954 censorship crucible.",
@@ -168,7 +169,7 @@ const EPISODES: Episode[] = [
     duration: "44m 24s",
     slug: "s1-ep03-the-other-precious-metals",
     driveFileId: "1z-Wvs-1ZwMJb4XJNMCv2iOSPkndutwhJ",
-    audioFile: "/audio/podcasts/s1-ep03-the-other-precious-metals.m4a",
+    audioFile: podcastAudioUrl("s1-ep03-the-other-precious-metals.m4a"),
     status: "live",
     description:
       "From Showcase #4 and the Marvel creative explosion to the 1970s Bronze Age, direct-market comic shops, and the emergence of the first institutional collector census and price-guide discipline.",
@@ -184,7 +185,7 @@ const EPISODES: Episode[] = [
     duration: "42m 32s",
     slug: "s1-ep04-the-modern-and-postmodern-ledger",
     driveFileId: "12elXWBXJpdi1QyDiXawrs9AZ5fsAxQdo",
-    audioFile: "/audio/podcasts/s1-ep04-the-modern-and-postmodern-ledger.m4a",
+    audioFile: podcastAudioUrl("s1-ep04-the-modern-and-postmodern-ledger.m4a"),
     status: "live",
     description:
       "Dissecting the 1990s polybagged speculator bubble, the 1996 retail bust, third-party ultrasonic encapsulation in 2000, and how digital census ledgers reshaped modern sequential-art collecting.",
@@ -200,7 +201,7 @@ const EPISODES: Episode[] = [
     duration: "19m 51s",
     slug: "s1-ep05-the-secular-temple",
     driveFileId: "1ZUh7-O6ofdiajSdokmsbf8h4j_JwYXdW",
-    audioFile: "/audio/podcasts/s1-ep05-the-secular-temple.m4a",
+    audioFile: podcastAudioUrl("s1-ep05-the-secular-temple.m4a"),
     status: "live",
     description:
       "How Panel Profits models a real financial exchange using 100% virtual game currency, simulated brokers, and simulated clients—so you practice reading market mechanics risk-free before ever buying real comics at auction.",
@@ -216,7 +217,7 @@ const EPISODES: Episode[] = [
     duration: "37m 22s",
     slug: "s1-ep06-the-ce70-index-and-derivatives",
     driveFileId: "16DXGIo_dTDmv4HGAl0VfR8rzvs5QHpKg",
-    audioFile: "/audio/podcasts/s1-ep06-the-ce70-index-and-derivatives.m4a",
+    audioFile: podcastAudioUrl("s1-ep06-the-ce70-index-and-derivatives.m4a"),
     status: "live",
     description:
       "Inside the 70-comic CE70 benchmark and virtual-currency derivative contracts: how simulated options, futures, and index weighting mirror real institutional markets without a single real dollar changing hands.",
@@ -232,7 +233,7 @@ const EPISODES: Episode[] = [
     duration: "41m 03s",
     slug: "s1-ep07-non-linear-progression",
     driveFileId: "1XRLKmbQ_dCZXkenz519ieYccFOud8PrU",
-    audioFile: "/audio/podcasts/s1-ep07-non-linear-progression.m4a",
+    audioFile: podcastAudioUrl("s1-ep07-non-linear-progression.m4a"),
     status: "live",
     description:
       "Why real collectible markets move in sudden non-linear regime shifts rather than smooth straight lines—and how practicing inside a zero-real-money simulation builds composure for real auction rooms.",
@@ -248,7 +249,7 @@ const EPISODES: Episode[] = [
     duration: "56m 08s",
     slug: "s1-ep08-the-university-and-the-trading-desk",
     driveFileId: "1FBqcCobmyluU4U3IDHjkrVOF3uF7xQ81",
-    audioFile: "/audio/podcasts/s1-ep08-the-university-and-the-trading-desk.m4a",
+    audioFile: podcastAudioUrl("s1-ep08-the-university-and-the-trading-desk.m4a"),
     status: "live",
     description:
       "Just as commercial pilots master emergencies inside a Boeing 777 flight simulator before touching real passengers, Panel Profits pairs structured curriculum with simulated order-book execution using strictly virtual game funds.",
@@ -264,7 +265,7 @@ const EPISODES: Episode[] = [
     duration: "45m 30s",
     slug: "s1-ep09-career-authority-and-segregated-sheets",
     driveFileId: "1eomxrNcpdD1Fgfb5945G2VvvU_p-PelJ",
-    audioFile: "/audio/podcasts/s1-ep09-career-authority-and-segregated-sheets.m4a",
+    audioFile: podcastAudioUrl("s1-ep09-career-authority-and-segregated-sheets.m4a"),
     status: "live",
     description:
       "How simulated institutional desks, fiduciary mandates, and segregated virtual balance sheets teach real-world position sizing and conflict-of-interest guardrails with zero real money changing hands.",
@@ -280,7 +281,7 @@ const EPISODES: Episode[] = [
     duration: "43m 06s",
     slug: "s1-ep10-the-twenty-five-firms",
     driveFileId: "1X0FOH8WGOVCsc14f-hin0pz37HdDCn9x",
-    audioFile: "/audio/podcasts/s1-ep10-the-twenty-five-firms.m4a",
+    audioFile: podcastAudioUrl("s1-ep10-the-twenty-five-firms.m4a"),
     status: "live",
     description:
       "Meet the twenty-five simulated market institutions—market makers, custodians, research desks, and clearing entities modeled as realistic simulants so traders learn how real financial ecosystems interact.",
@@ -1180,7 +1181,7 @@ export default function PodcastsPage() {
                           key={`${activeEpisode.audioFile}-${audioSnippetOffset}-banner`}
                           controls
                           autoPlay
-                          preload="auto"
+                          preload="metadata"
                           src={activeEpisode.audioFile}
                           onLoadedMetadata={handleAudioLoadedMetadata}
                           onCanPlay={(e) =>
@@ -1556,7 +1557,7 @@ export default function PodcastsPage() {
                                 key={`${ep.audioFile}-${audioSnippetOffset}-card`}
                                 controls
                                 autoPlay
-                                preload="auto"
+                                preload="metadata"
                                 src={ep.audioFile}
                                 onLoadedMetadata={handleAudioLoadedMetadata}
                                 onCanPlay={(e) =>

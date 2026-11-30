@@ -52,3 +52,9 @@ data/comicbase.sqlite
 data/*.sqlite
 public/*.sqlite
 data/subscribers.json
+
+# Large audio/video lives in Supabase Storage (buckets: podcasts, video-reels/site)
+public/audio/podcasts/*.m4a
+public/audio/podcasts/*.mp4
+public/media/*.mp4
+public/media/reels/*.mp4

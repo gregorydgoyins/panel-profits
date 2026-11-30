@@ -5,6 +5,15 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-panel-profits-path", request.nextUrl.pathname);
 
+  // Sniper is an unfinished test: hard-disabled everywhere (pages, API, cron) unless explicitly re-enabled.
+  const path = request.nextUrl.pathname;
+  if (
+    process.env.SNIPER_ENABLED !== "true" &&
+    (path === "/sniper" || path.startsWith("/sniper/") || path.startsWith("/api/sniper") || path.startsWith("/api/cron/sniper"))
+  ) {
+    return NextResponse.json({ error: "Sniper is disabled" }, { status: 410 });
+  }
+
   // Standalone public routes (/beta, /donate, /book, /podcasts) require zero auth or session processing
   if (
     request.nextUrl.pathname === "/beta" ||

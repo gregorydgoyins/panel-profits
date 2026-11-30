@@ -1,5 +1,6 @@
 "use client";
 
+import { siteVideoUrl } from "@/lib/media-url";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Clock3, LogIn, X } from "lucide-react";
@@ -25,8 +26,8 @@ function getMarketState(date: Date) {
 
 function FloorMotion() {
   return <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#030508]" aria-hidden="true">
-    <video className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[.75] contrast-[1.08]" autoPlay loop muted playsInline preload="auto" poster="/brand/panel-profits-mark.svg">
-      <source src="/media/CBSE_30s_Cinematic_Loop.mp4" type="video/mp4" />
+    <video className="absolute inset-0 h-full w-full object-cover opacity-80 saturate-[.75] contrast-[1.08]" autoPlay loop muted playsInline preload="metadata" poster="/brand/panel-profits-mark.svg">
+      <source src={siteVideoUrl("CBSE_30s_Cinematic_Loop.mp4")} type="video/mp4" />
     </video>
     <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,7,12,.72),rgba(2,4,8,.16)_48%,rgba(2,3,8,.72)),linear-gradient(0deg,rgba(2,3,6,.82),transparent_42%,rgba(2,3,6,.3))]" />
     <div className="floor-scan absolute inset-y-0 left-[-12%] w-[12%] bg-cyan-200/[0.07] blur-2xl" />

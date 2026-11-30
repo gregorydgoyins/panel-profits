@@ -1,5 +1,6 @@
 'use client';
 
+import { siteVideoUrl } from "@/lib/media-url";
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Panel from './Panel';
@@ -179,7 +180,7 @@ export default function VideoPanel({
                 src={cbVideo.videoUrl}
                 controls
                 className="w-full h-full object-cover"
-                poster="/media/newsdesk-loop.mp4"
+                poster={siteVideoUrl("newsdesk-loop.mp4")}
               />
             </div>
           </div>

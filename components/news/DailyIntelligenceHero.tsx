@@ -1,5 +1,6 @@
 "use client";
 
+import { siteVideoUrl } from "@/lib/media-url";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -29,7 +30,7 @@ interface DailyIntelligenceHeroProps {
 
 export function DailyIntelligenceHero({
   story,
-  videoUrl = "/media/newsdesk-loop.mp4",
+  videoUrl = siteVideoUrl("newsdesk-loop.mp4"),
   posterUrl = "/media/anchor-face.jpg",
 }: DailyIntelligenceHeroProps) {
   const [selectedPresenterKey, setSelectedPresenterKey] = React.useState<"corinne" | "marcus" | "elena">("corinne");
