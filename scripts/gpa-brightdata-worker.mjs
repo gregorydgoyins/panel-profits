@@ -472,8 +472,9 @@ async function main() {
         ? [{ series: 'Amazing Spider-Man', publication_year: 1974, issue_number: '#129', directUrl: 'https://comics.gpanalysis.com/analyse-prices/sales-data/13/129' }]
         : [];
 
-      // Fetch distinct (series, publication_year, issue_number) from The_Final_Solution via psql
-      const dbUrl = 'postgresql://postgres.tbyuiegalahwbgdayosu:vizjazz7gdg@aws-0-us-east-2.pooler.supabase.com:5432/postgres';
+      // Fetch distinct (series, publication_year, issue_number) from the main database via psql
+      const dbUrl = process.env.MARKET_DATABASE_URL;
+      if (!dbUrl) throw new Error('MARKET_DATABASE_URL is not set');
       const rawRows = execSync(
         `psql "${dbUrl}" -t -A -F "|" -c "SELECT series, publication_year, issue_number FROM public.comics_market WHERE issue_number IS NOT NULL AND publication_year IS NOT NULL AND (verified_sales_ledger IS NULL OR jsonb_array_length(verified_sales_ledger) = 0) GROUP BY series, publication_year, issue_number LIMIT ${targetCount};"`,
         { encoding: 'utf8' }

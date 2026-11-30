@@ -4,9 +4,9 @@ import { upsertComicMarketData } from '../lib/supabase/market-db';
 
 const SOURCE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SOURCE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const MARKET_URL =
-  process.env.MARKET_SUPABASE_URL || 'https://tbyuiegalahwbgdayosu.supabase.co';
-const MARKET_KEY = process.env.MARKET_SUPABASE_SERVICE_ROLE_KEY || '';
+// Market data now lives in the main project, so source and market are the same database.
+const MARKET_URL = SOURCE_URL;
+const MARKET_KEY = SOURCE_KEY;
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -25,7 +25,7 @@ function parseArgs() {
 
 async function main() {
   if (!SOURCE_URL || !SOURCE_KEY || !MARKET_KEY) {
-    console.error('Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or MARKET_SUPABASE_SERVICE_ROLE_KEY');
+    console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
     process.exit(1);
   }
 

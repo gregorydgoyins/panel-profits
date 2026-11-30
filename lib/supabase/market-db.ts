@@ -1,12 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
+import { createAdminServerClient } from '@/lib/supabase/admin';
 import type { PriceChartingFullPageData } from '@/lib/pricecharting/page-extractor';
 
-const MARKET_SUPABASE_URL =
-  process.env.MARKET_SUPABASE_URL || 'https://tbyuiegalahwbgdayosu.supabase.co';
-const MARKET_SUPABASE_KEY =
-  process.env.MARKET_SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.MARKET_SUPABASE_ANON_KEY ||
-  'sb_publishable_8PqVGZnUmageIRLUI_N8eQ_Vuq3ZMuk';
+// Market data now lives in the main Clean project (comics_market, book_float, grade_*, slab_cert_registry); server-side service role only.
 
 export interface ComicMarketRow {
   asset_id: string;
@@ -27,9 +22,7 @@ export interface ComicMarketRow {
 }
 
 function getMarketClient() {
-  return createClient(MARKET_SUPABASE_URL, MARKET_SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  return createAdminServerClient();
 }
 
 export async function getComicMarketData(assetId: string): Promise<ComicMarketRow | null> {
@@ -87,12 +80,9 @@ export async function upsertComicMarketData(params: {
   cgcCensus?: Record<string, unknown>;
   fullPage: PriceChartingFullPageData;
 }): Promise<void> {
-  const serviceKey = process.env.MARKET_SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
 
-  const supabase = createClient(MARKET_SUPABASE_URL, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = getMarketClient();
 
   const { pricechartingId: _omit, ...cleanSpecs } = params.fullPage.itemDetails;
 
@@ -124,12 +114,9 @@ export async function upsertGpaToComicsMarket(params: {
   publicationYear: number | null;
   cgcCensus: Record<string, unknown>;
 }): Promise<void> {
-  const serviceKey = process.env.MARKET_SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
 
-  const supabase = createClient(MARKET_SUPABASE_URL, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = getMarketClient();
 
   let query = supabase
     .from('comics_market')
@@ -175,12 +162,9 @@ export async function upsertSlabCert(params: {
   frontScanUrl?: string | null;
   backScanUrl?: string | null;
 }): Promise<SlabCertRecord | null> {
-  const serviceKey = process.env.MARKET_SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return null;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
 
-  const supabase = createClient(MARKET_SUPABASE_URL, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = getMarketClient();
 
   const { data: existing } = await supabase
     .from('slab_cert_registry')
