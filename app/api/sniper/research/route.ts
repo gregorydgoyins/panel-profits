@@ -6,7 +6,7 @@ export const maxDuration=15;
 export async function GET(request:Request) {
   const started=performance.now();
   const itemId=new URL(request.url).searchParams.get("itemId")?.trim();
-  const headers={"cache-control":"no-store, max-age=0","cdn-cache-control":"no-store","vercel-cdn-cache-control":"no-store"};
+  const headers={"cache-control":"no-store, max-age=0","cdn-cache-control":"no-store"};
   if(!itemId || itemId.length>240) return Response.json({error:"Choose a saved listing"},{status:400,headers});
   try {
     const result=await readLotResearch(itemId,AbortSignal.any([request.signal,AbortSignal.timeout(10000)]));

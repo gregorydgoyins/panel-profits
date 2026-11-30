@@ -1,3 +1,4 @@
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { syncGoCollectCpi } from "@/lib/gocollect/cpi-sync";
 import { getStorySummary } from "@/lib/comics/story-summary";
@@ -48,17 +49,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(latestReportCache);
   }
 
-  // Authorization check for cron trigger
-  const bearer = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
-  const queryToken = req.nextUrl.searchParams.get("secret") || req.nextUrl.searchParams.get("token");
-  const secrets = [process.env.CRON_SECRET, process.env.GPA_INGESTION_SECRET].filter(Boolean);
-  const fromVercelCron = (req.headers.get("user-agent") || "").startsWith("vercel-cron/");
-
-  const isAuthorized =
-    fromVercelCron ||
-    (bearer && secrets.includes(bearer)) ||
-    (queryToken && secrets.includes(queryToken)) ||
-    secrets.length === 0; // fallback in local development if no secret set
+  // Authorization: Bearer CRON_SECRET / GPA_INGESTION_SECRET only (see lib/cron-auth.ts).
+  const isAuthorized = isCronAuthorized(req.headers);
 
   if (!isAuthorized) {
     return NextResponse.json({ error: "Unauthorized: Invalid CRON_SECRET" }, { status: 401 });

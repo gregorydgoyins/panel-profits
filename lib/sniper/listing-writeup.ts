@@ -119,7 +119,7 @@ export function existingEditorialWriteup(l:WriteupListing,story:StorySummary):Li
 
 export async function makeListingWriteup(l: WriteupListing, story?: StorySummary | null): Promise<ListingWriteup | null> {
   const apiKey = process.env.GEMINI_API_KEY;
-  const gatewayAvailable = Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
+  const gatewayAvailable = Boolean(process.env.AI_GATEWAY_API_KEY);
   if (!l.title.trim()) return null;
   const key = writeupKey(l);
   const db: any = createAdminServerClient();
@@ -185,7 +185,7 @@ export async function makeListingWriteup(l: WriteupListing, story?: StorySummary
 export async function prepareWriteups(opts: { budgetMs?: number; maxNew?: number; concurrency?: number } = {}): Promise<{ checked: number; written: number; failed: number }> {
   const { budgetMs = 150_000, maxNew = 25, concurrency = 1 } = opts;
   const out = { checked: 0, written: 0, failed: 0 };
-  if (!process.env.GEMINI_API_KEY && !process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) return out;
+  if (!process.env.GEMINI_API_KEY && !process.env.AI_GATEWAY_API_KEY) return out;
   const started = Date.now();
   const db: any = createAdminServerClient();
   const { data: rows } = await db.from("sniper_listings")

@@ -44,13 +44,14 @@ export default function NightlyReportPage() {
     setLoading(true);
     setError(null);
     try {
-      const url = runNew
-        ? `/api/cron/nightly-sync${secretInput ? `?secret=${encodeURIComponent(secretInput)}` : ""}`
-        : `/api/cron/nightly-sync?view=latest`;
-      const res = await fetch(url, { method: runNew ? "POST" : "GET" });
+      const url = runNew ? `/api/cron/nightly-sync` : `/api/cron/nightly-sync?view=latest`;
+      const res = await fetch(url, {
+        method: runNew ? "POST" : "GET",
+        headers: runNew && secretInput ? { Authorization: `Bearer ${secretInput}` } : undefined,
+      });
       if (!res.ok) {
         if (res.status === 401) {
-          throw new Error("Unauthorized: If CRON_SECRET is configured on Vercel, please enter it below.");
+          throw new Error("Unauthorized: Enter the CRON_SECRET configured on the server below.");
         }
         throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       }
@@ -75,7 +76,7 @@ export default function NightlyReportPage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-cyan-400">
               <ShieldCheck className="h-4 w-4" />
-              <span>Automated Operations & Vercel Cron</span>
+              <span>Automated Operations</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">
               Nightly Audit & Synchronization Digest

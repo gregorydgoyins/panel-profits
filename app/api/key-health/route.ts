@@ -51,7 +51,7 @@ export async function GET() {
       })
     : skip("");
   // Paid-per-call or no free auth endpoint: report presence only.
-  for (const k of ["COMPSNIPER_API_KEY", "ASKNEWS_API_KEY", "AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN", "CRON_SECRET", "SNIPER_AUTH_SECRET", "SNIPER_PASSCODES", "GPA_INGESTION_SECRET", "EBAY_VERIFICATION_TOKEN"]) {
+  for (const k of ["COMPSNIPER_API_KEY", "ASKNEWS_API_KEY", "AI_GATEWAY_API_KEY", "CRON_SECRET", "SNIPER_AUTH_SECRET", "SNIPER_PASSCODES", "GPA_INGESTION_SECRET", "EBAY_VERIFICATION_TOKEN"]) {
     r[k] = { configured: has(k), note: "presence only (no free check)" };
   }
   return NextResponse.json(r);
