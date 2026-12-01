@@ -43,7 +43,8 @@ APP_ROOT = ROOT / "panel-profits"
 BOOK_BUILDER = ROOT / "book_builder"
 CANON = Path("/Users/macuser/Desktop/PANEL_PROFITS_CANONICAL_LIBRARY")
 PUB_ED = Path("/Users/macuser/Desktop/PANEL_PROFITS_PUBLICATION_EDITION")
-THEME_WAV = CANON / "THEME_MUSIC" / "PANEL_PROFITS_PRESTIGE_THEME_26SEC.wav"
+THEME_S1_WAV = CANON / "THEME_MUSIC" / "SEASON_1_THEME_MUSIC.wav"
+THEME_S2_WAV = CANON / "THEME_MUSIC" / "SEASON_2_THEME_MUSIC.wav"
 ADS_DIR = CANON / "COMMERCIAL_BREAKS_AND_CUES" / "BROADCAST_MASTERS"
 COVERS_DIR = APP_ROOT / "public" / "covers"
 BRAND_DIR = APP_ROOT / "public" / "brand"
@@ -863,29 +864,35 @@ def produce_episode(show: dict, skip_upload: bool = False):
     s1, s2 = int(t1 * sr), int(t2 * sr)
     print(f"Speech: {ep_sec:.1f}s | Breaks @ {t1:.1f}s & {t2:.1f}s & pre-outro", flush=True)
 
-    theme = read_wav_f32(THEME_WAV)
-    b2_key = "break_02_book_s1" if show["season"] == 1 else "break_02_book_s2"
-    b1_wav = read_wav_f32(ADS_DIR / "break_01_beta_master.wav")
+    s_tag = "s1" if show["season"] == 1 else "s2"
+    theme = read_wav_f32(THEME_S1_WAV if show["season"] == 1 else THEME_S2_WAV)
+    b1_key = f"break_01_beta_{s_tag}"
+    b2_key = f"break_02_book_{s_tag}"
+    b3_key = f"break_03_donate_{s_tag}"
+    b1_wav = read_wav_f32(ADS_DIR / f"{b1_key}_master.wav")
     b2_wav = read_wav_f32(ADS_DIR / f"{b2_key}_master.wav")
-    b3_wav = read_wav_f32(ADS_DIR / "break_03_donate_master.wav")
+    b3_wav = read_wav_f32(ADS_DIR / f"{b3_key}_master.wav")
 
-    lead_sec = 2.0
+    lead_sec = 3.0
 
     def mix_part1(seg):
         lead = int(lead_sec * sr)
         out = np.zeros((lead + len(seg), 2), dtype=np.float32)
         out[lead:] = seg
-        n_in = min(len(theme), len(out))
+        # Use first 22 seconds of the season theme: 3s clean solo hook -> smooth duck under hosts -> silky fade out
+        n_in = min(int(22.0 * sr), len(theme), len(out))
         t_arr = np.arange(n_in, dtype=np.float32) / sr
         env = np.zeros(n_in, dtype=np.float32)
-        # Tasteful, restrained intro volume (never loud or overpowering!)
-        env[t_arr < 2.0] = 0.52
-        m1 = (t_arr >= 2.0) & (t_arr < 4.5)
-        env[m1] = 0.52 - 0.40 * ((t_arr[m1] - 2.0) / 2.5)
-        m2 = (t_arr >= 4.5) & (t_arr < 13.0)
+        env[t_arr < 3.0] = 0.58
+        m1 = (t_arr >= 3.0) & (t_arr < 6.0)
+        env[m1] = 0.58 - 0.46 * ((t_arr[m1] - 3.0) / 3.0)
+        m2 = (t_arr >= 6.0) & (t_arr < 15.5)
         env[m2] = 0.12
-        m3 = (t_arr >= 13.0) & (t_arr < 19.0)
-        env[m3] = 0.12 * (1.0 - (t_arr[m3] - 13.0) / 6.0)
+        m3 = (t_arr >= 15.5) & (t_arr < 22.0)
+        env[m3] = 0.12 * (1.0 - (t_arr[m3] - 15.5) / 6.5)
+        # Gentle 0.2s attack at very start
+        fi = t_arr < 0.2
+        env[fi] *= (t_arr[fi] / 0.2)
         out[:n_in] += theme[:n_in] * env[:, None]
         fo = int(0.25 * sr)
         out[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
@@ -899,14 +906,16 @@ def produce_episode(show: dict, skip_upload: bool = False):
         return out
 
     def make_outro_tail():
-        olen = min(int(10.0 * sr), len(theme))
+        """Use the final 12 seconds of the season theme so the episode resolves on the real final chord!"""
+        olen = min(int(12.0 * sr), len(theme))
+        tail = theme[-olen:].copy()
         ot = np.arange(olen, dtype=np.float32) / sr
-        env = np.full(olen, 0.48, dtype=np.float32)
-        fi = ot < 1.2
-        env[fi] = 0.48 * (ot[fi] / 1.2)
-        fo = ot > 6.8
-        env[fo] = 0.48 * np.maximum(0.0, (10.0 - ot[fo]) / 3.2)
-        return theme[:olen] * env[:, None]
+        env = np.full(olen, 0.56, dtype=np.float32)
+        fi = ot < 1.4
+        env[fi] = 0.56 * (ot[fi] / 1.4)
+        fo = ot > (olen / sr - 1.2)
+        env[fo] = 0.56 * np.maximum(0.0, ((olen / sr) - ot[fo]) / 1.2)
+        return tail * env[:, None]
 
     # Global 13-MFCC vocal-tract diarization across the ENTIRE episode (immune to octave jumps / vocal fry!)
     labeled_all_segs = build_mfcc_voiceprint_speakers(ep, sr, tx.get("segments") or [])
@@ -1081,11 +1090,11 @@ def produce_episode(show: dict, skip_upload: bool = False):
     # 5. Seamless concat of full 1080p HD Broadcast Master (seg1 + B1 + seg2 + B2 + seg3 + B3 + outro)
     parts_list = [
         seg_mp4s[0],
-        ADS_DIR / "break_01_beta_1080p.mp4",
+        ADS_DIR / f"{b1_key}_1080p.mp4",
         seg_mp4s[1],
         ADS_DIR / f"{b2_key}_1080p.mp4",
         seg_mp4s[2],
-        ADS_DIR / "break_03_donate_1080p.mp4",
+        ADS_DIR / f"{b3_key}_1080p.mp4",
         outro_mp4,
     ]
     final_concat = work / "final_concat.txt"
