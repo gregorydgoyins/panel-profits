@@ -527,8 +527,24 @@ const EPISODES: Episode[] = [
 
   // ── SEASON 2: THE PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ────────────
   {
-    id: "s2-ep-01",
+    id: "s2-prologue",
     number: 25,
+    code: "S2 · PROLOGUE",
+    collection: "season-2",
+    title: "The Emergence of Cultural Equity",
+    subtitle: "Book Two Prologue · From Ten-Cent Newsprint to $6 Million & The Four Market Diseases",
+    duration: "37m 55s",
+    slug: "s2-ep00-the-emergence-of-cultural-equity",
+    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
+    audioFile: podcastAudioUrl("s2-ep00-the-emergence-of-cultural-equity.m4a"),
+    status: "live",
+    description:
+      "Why a ten-cent 1938 Action Comics #1 printed on acidic wood-pulp paper became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
+    tag: "SEASON 2 PROLOGUE · LIVE",
+  },
+  {
+    id: "s2-ep-01",
+    number: 26,
     code: "S2 · EP 01",
     collection: "season-2",
     title: "What Is a Comic Book on a Balance Sheet?",
@@ -543,8 +559,40 @@ const EPISODES: Episode[] = [
     tag: "SEASON 2 PREMIERE · LIVE",
   },
   {
+    id: "s2-ep-02",
+    number: 27,
+    code: "S2 · EP 02",
+    collection: "season-2",
+    title: "The Asset Universe, Nine Ages & Constellation Theory",
+    subtitle: "Book Two Chapter 2 · Survival Calendars, Float, Hoards & The CE70 Index",
+    duration: "49m 04s",
+    slug: "s2-ep02-the-asset-universe-nine-ages-and-constellation-theory",
+    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
+    audioFile: podcastAudioUrl("s2-ep02-the-asset-universe-nine-ages-and-constellation-theory.m4a"),
+    status: "live",
+    description:
+      "Redrawing the comic calendar by manufacturing and survival rather than fandom lore: the nine publishing ages, census vs. tradable float, institutional hoards, Financial Constellation Theory, and how the CE70 turns benchmark books into a single market index.",
+    tag: "SEASON 2 · LIVE",
+  },
+  {
+    id: "s2-ep-03",
+    number: 28,
+    code: "S2 · EP 03",
+    collection: "season-2",
+    title: "Empirical Valuation, Hedonic Surfaces & Matrix Pricing",
+    subtitle: "Book Two Chapter 3 · Grade Elasticity, Scarcity Penalties & Thin-Market Appraisal",
+    duration: "53m 04s",
+    slug: "s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing",
+    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
+    audioFile: podcastAudioUrl("s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing.m4a"),
+    status: "live",
+    description:
+      "Why an unverified signature acts like a 12% friction haircut, how prices curve nonlinearly near CGC 9.8, separating observed price from modeled value, and building hedonic matrix pricing for trophy books that trade once a decade.",
+    tag: "SEASON 2 · LIVE",
+  },
+  {
     id: "s2-ep-05",
-    number: 26,
+    number: 29,
     code: "S2 · EP 05",
     collection: "season-2",
     title: "Human Capital & Behavioral Finance in Collectibles",
@@ -562,7 +610,7 @@ const EPISODES: Episode[] = [
   // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
   {
     id: "special-01",
-    number: 27,
+    number: 30,
     code: "SPECIAL 01",
     collection: "specials",
     title: "How Duchamp Paid His Dentist With Art",
@@ -577,7 +625,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-02",
-    number: 28,
+    number: 31,
     code: "SPECIAL 02",
     collection: "specials",
     title: "The Stolen Artists Behind Roy Lichtenstein",
@@ -592,7 +640,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-03",
-    number: 29,
+    number: 32,
     code: "SPECIAL 03",
     collection: "specials",
     title: "How Destroying Comics Created $680,000 Assets",
@@ -607,7 +655,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-04",
-    number: 30,
+    number: 33,
     code: "SPECIAL 04",
     collection: "specials",
     title: "Pricing a $3.6 Million Comic Book",
@@ -622,7 +670,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-05",
-    number: 31,
+    number: 34,
     code: "SPECIAL 05",
     collection: "specials",
     title: "Wall Street Math for Vintage Comics",
