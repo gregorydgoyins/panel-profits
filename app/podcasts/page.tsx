@@ -591,8 +591,24 @@ const EPISODES: Episode[] = [
     tag: "SEASON 2 · LIVE",
   },
   {
-    id: "s2-ep-05",
+    id: "s2-ep-04",
     number: 29,
+    code: "S2 · EP 04",
+    collection: "season-2",
+    title: "Scarcity, Hoard Lockup & Market Microstructure",
+    subtitle: "Book Two Chapter 4 · Tradable Float, Order Books, Price Impact & Circuit Breakers",
+    duration: "54m 41s",
+    slug: "s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books",
+    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
+    audioFile: podcastAudioUrl("s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books.m4a"),
+    status: "live",
+    description:
+      "Why the census total wildly overstates the copies that can actually trade, and how a modern exchange turns ultra-thin float into orderly prices through Kyle's lambda, Glosten-Milgrom spreads, midpoint block crosses, circuit breakers, and multilateral clearing.",
+    tag: "SEASON 2 · LIVE",
+  },
+  {
+    id: "s2-ep-05",
+    number: 30,
     code: "S2 · EP 05",
     collection: "season-2",
     title: "Human Capital & Behavioral Finance in Collectibles",
@@ -610,7 +626,7 @@ const EPISODES: Episode[] = [
   // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
   {
     id: "special-01",
-    number: 30,
+    number: 31,
     code: "SPECIAL 01",
     collection: "specials",
     title: "How Duchamp Paid His Dentist With Art",
@@ -625,7 +641,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-02",
-    number: 31,
+    number: 32,
     code: "SPECIAL 02",
     collection: "specials",
     title: "The Stolen Artists Behind Roy Lichtenstein",
@@ -640,7 +656,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-03",
-    number: 32,
+    number: 33,
     code: "SPECIAL 03",
     collection: "specials",
     title: "How Destroying Comics Created $680,000 Assets",
@@ -655,7 +671,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-04",
-    number: 33,
+    number: 34,
     code: "SPECIAL 04",
     collection: "specials",
     title: "Pricing a $3.6 Million Comic Book",
@@ -670,7 +686,7 @@ const EPISODES: Episode[] = [
   },
   {
     id: "special-05",
-    number: 34,
+    number: 35,
     code: "SPECIAL 05",
     collection: "specials",
     title: "Wall Street Math for Vintage Comics",
