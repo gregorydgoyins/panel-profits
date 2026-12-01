@@ -124,63 +124,63 @@ EPISODE_META = {
     "s2-prologue": {
         "order": 1, "season": 2, "code": "S2 · PROLOGUE",
         "title": "The $6 Million Dime: Birth of Cultural Equity",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_prologue",
         "chapter_html": None,
     },
     "s2-ep01": {
         "order": 2, "season": 2, "code": "S2 · EP 01",
         "title": "Inside the Vault: A Comic Book on a Corporate Balance Sheet",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch01",
         "chapter_html": PUB_ED / "BOOK_2_01_CHAPTER_01" / "Book_Two_Chapter_01_Economic_Ontology_Asset_Boundaries_and_Persistence_FINAL_PUBLICATION.html",
     },
     "s2-ep02": {
         "order": 3, "season": 2, "code": "S2 · EP 02",
         "title": "Nine Ages & Gravity Wells: Financial Constellation Theory",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch02",
         "chapter_html": PUB_ED / "BOOK_2_02_CHAPTER_02" / "Book_Two_Chapter_02_The_Asset_Universe_Nine_Ages_and_Financial_Constellation_Theory_FINAL_PUBLICATION.html",
     },
     "s2-ep03": {
         "order": 4, "season": 2, "code": "S2 · EP 03",
         "title": "The 12% Graffiti Tax: Hedonic Surfaces & Matrix Pricing",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch03",
         "chapter_html": PUB_ED / "BOOK_2_03_CHAPTER_03" / "Book_Two_Chapter_03_Empirical_Valuation_Hedonic_Surfaces_and_Matrix_Pricing_FINAL_PUBLICATION.html",
     },
     "s2-ep04": {
         "order": 5, "season": 2, "code": "S2 · EP 04",
         "title": "Locked in the Hoard: Thin Float, Order Books & Circuit Breakers",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch04",
         "chapter_html": PUB_ED / "BOOK_2_04_CHAPTER_04" / "Book_Two_Chapter_04_Scarcity_Hoard_Lockup_Market_Microstructure_and_Order_Books_FINAL_PUBLICATION.html",
     },
     "s2-ep05": {
         "order": 6, "season": 2, "code": "S2 · EP 05",
         "title": "Auction Fever & The $124 Trillion Supply Cliff",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch05",
         "chapter_html": PUB_ED / "BOOK_2_05_CHAPTER_05" / "Book_Two_Chapter_05_Human_Capital_Trader_Psychology_and_Generational_Economics_FINAL_PUBLICATION.html",
     },
     "s2-ep06": {
         "order": 7, "season": 2, "code": "S2 · EP 06",
         "title": "Whispers, Rumors & Shockwaves: News and Catalyst Physics",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch06",
         "chapter_html": PUB_ED / "BOOK_2_06_CHAPTER_06" / "Book_Two_Chapter_06_News_Catalysts_and_Information_Transmission_FINAL_PUBLICATION.html",
     },
     "s2-ep07": {
         "order": 8, "season": 2, "code": "S2 · EP 07",
         "title": "Hedging Nostalgia: Circuit Breakers, Tail Risk & The Waterfall",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch07",
         "chapter_html": PUB_ED / "BOOK_2_07_CHAPTER_07" / "Book_Two_Chapter_07_Risk_Management_Circuit_Breakers_and_Clearinghouse_Solvency_FINAL_PUBLICATION.html",
     },
     "s2-ep08": {
         "order": 9, "season": 2, "code": "S2 · EP 08",
         "title": "Inside the Machine: How Twenty-Five Firms Move a Crash",
-        "book_title": "Book Two: Panel Profits — The Architecture of a Persistent Financial Civilization",
+        "book_title": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
         "eqlib": "eqlib_ch08",
         "chapter_html": PUB_ED / "BOOK_2_08_CHAPTER_08" / "Book_Two_Chapter_08_The_Twenty_Five_Institutional_Firms_and_Market_Civilization_FINAL_PUBLICATION.html",
     },
@@ -386,8 +386,8 @@ CRITICAL EDITORIAL & VISUAL RULES (VIOLATION = REJECTION):
 4. PRODUCT, BOOK TITLE & AUTHOR ATTRIBUTION RULES:
    - **Panel Profits** is the name of the APPLICATION. **The Comic Book Stock Exchange** is the trading PLATFORM component inside Panel Profits. Never blur the two.
    - **Book One (Season 1):** *Panel Profits: The Architecture of Sequential Art Equities*.
-   - **Book Two (Season 2):** *Panel Profits: The Architecture of a Persistent Financial Civilization*.
-   - **Author Name Cadence:** NEVER truncate "Gregory D. Goyins". Do NOT repeat "Gregory D. Goyins" on every card! Use **"Goyins"** or **"Goyins' Book Two"** or the specific book title (*The Architecture of a Persistent Financial Civilization* for Season 2, *The Architecture of Sequential Art Equities* for Season 1) naturally on ~5–8 cards so viewers are reminded to pick up the book to follow along without wearing out the author's name!
+   - **Book Two (Season 2):** *Panel Profits: The Necessity and Invention of a Persistent Financial Civilization*.
+   - **Author Name Cadence:** NEVER truncate "Gregory D. Goyins". Do NOT repeat "Gregory D. Goyins" on every card! Use **"Goyins"** or **"Goyins' Book Two"** or the specific book title (*The Necessity and Invention of a Persistent Financial Civilization* for Season 2, *The Architecture of Sequential Art Equities* for Season 1) naturally on ~5–8 cards so viewers are reminded to pick up the book to follow along without wearing out the author's name!
 5. FULL ACCURATE DESCRIPTIVE CAPTIONS UNDERNEATH EVERY IMAGE:
    - Every card MUST have an informative, accurate 2-sentence documentary `caption` explaining BOTH what the image/photograph specifically depicts (matching the exact Wikipedia article or book plate!) AND why it connects to the economic/historical concept being discussed right then (just like the scholarly captions in the book).
 6. CLEAN SLIDE COPY:

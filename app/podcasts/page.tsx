@@ -526,7 +526,7 @@ const EPISODES: Episode[] = [
     tag: "SEASON 1 FINALE · 1080P LIVE",
   },
 
-  // ── SEASON 2: THE ARCHITECTURE OF A PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ──
+  // ── SEASON 2: THE NECESSITY AND INVENTION OF A PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ──
   {
     id: "s2-prologue",
     number: 25,
@@ -541,7 +541,7 @@ const EPISODES: Episode[] = [
     audioFile: podcastAudioUrl("s2-ep00-the-emergence-of-cultural-equity.m4a?v=4"),
     status: "live",
     description:
-      "Opening Book Two — The Architecture of a Persistent Financial Civilization: why a ten-cent 1938 Action Comics #1 became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
+      "Opening Book Two — The Necessity and Invention of a Persistent Financial Civilization: why a ten-cent 1938 Action Comics #1 became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
     tag: "SEASON 2 PROLOGUE · 1080P LIVE",
   },
   {
@@ -1183,7 +1183,7 @@ export default function PodcastsPage() {
                     two-volume treatise: Season 1 covers Book One (
                     <em>Panel Profits: The Architecture of Sequential Art Equities</em>
                     ) and Season 2 covers Book Two (
-                    <em>Panel Profits: The Architecture of a Persistent Financial Civilization</em>
+                    <em>Panel Profits: The Necessity and Invention of a Persistent Financial Civilization</em>
                     ). Hosted by{" "}
                     <strong className="text-white font-normal">
                       Marcus Vance
@@ -1229,7 +1229,7 @@ export default function PodcastsPage() {
               <div className="flex items-center justify-between flex-wrap gap-2 px-1">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-slate-300">
                   {heroShowcaseSeason === "season-2"
-                    ? "SEASON 2 STUDIO · BOOK TWO: THE ARCHITECTURE OF A PERSISTENT FINANCIAL CIVILIZATION"
+                    ? "SEASON 2 STUDIO · BOOK TWO: THE NECESSITY AND INVENTION OF A PERSISTENT FINANCIAL CIVILIZATION"
                     : "SEASON 1 STUDIO · BOOK ONE: THE ARCHITECTURE OF SEQUENTIAL ART EQUITIES"}
                 </span>
                 <div className="inline-flex items-center rounded-lg border border-slate-700/80 bg-[#060b14]/80 p-0.5 backdrop-blur-md">
@@ -1309,13 +1309,13 @@ export default function PodcastsPage() {
                           Follow Along in Book Two
                         </h2>
                         <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                          The Architecture of a Persistent Financial Civilization
+                          The Necessity and Invention of a Persistent Financial Civilization
                         </div>
                       </div>
                     </div>
                     <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
                       Every Season 2 episode walks straight through Book
-                      Two&mdash;<em>The Architecture of a Persistent Financial Civilization</em>.
+                      Two&mdash;<em>The Necessity and Invention of a Persistent Financial Civilization</em>.
                       Keep Goyins&apos; clothbound or digital edition open beside
                       the broadcast to trace every equation, archival plate, and
                       empirical case file in full detail.

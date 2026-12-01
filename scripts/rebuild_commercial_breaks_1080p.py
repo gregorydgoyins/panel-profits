@@ -3,7 +3,7 @@
   - Clear distinction: Panel Profits (the application) vs. The Comic Book Stock Exchange
     (the trading platform inside Panel Profits).
   - Clear distinction: Book One (The Architecture of Sequential Art Equities) vs.
-    Book Two (The Architecture of a Persistent Financial Civilization).
+    Book Two (The Necessity and Invention of a Persistent Financial Civilization).
   - Proper author attribution cadence: Gregory D. Goyins on first mention, then Goyins /
     Gregory D. Goyins' book — never wearing out the name, while inviting listeners to buy
     the books to follow along with the episodes.
@@ -96,7 +96,7 @@ SCRIPTS = {
         "text": (
             "If you want every equation, census surface, and institutional case file we unpack in Season Two "
             "right in front of you, pick up Gregory D. Goyins' landmark sequel: "
-            "Panel Profits: The Architecture of a Persistent Financial Civilization. "
+            "Panel Profits: The Necessity and Invention of a Persistent Financial Civilization. "
             "Where Book One — The Architecture of Sequential Art Equities — established the historical "
             "foundation, Book Two delivers the complete quantitative engine behind the Panel Profits application "
             "and The Comic Book Stock Exchange platform: hedonic pricing surfaces, hoard lockup physics, "
@@ -105,7 +105,7 @@ SCRIPTS = {
             "Order Book Two — alongside Book One — at ComicBookStockExchange.com/book."
         ),
         "clip": ASSETS / "01_CBSE_30s_Cinematic_Trading_Floor_Opener.mp4",
-        "top_left": "BOOK TWO  ·  THE ARCHITECTURE OF A PERSISTENT FINANCIAL CIVILIZATION",
+        "top_left": "BOOK TWO  ·  THE NECESSITY AND INVENTION OF A PERSISTENT FINANCIAL CIVILIZATION",
         "top_right": "BY GREGORY D. GOYINS",
         "sub_line": "FOLLOW ALONG WITH SEASON TWO  ·  BOOK ONE & BOOK TWO AVAILABLE NOW",
         "url_line": "COMICBOOKSTOCKEXCHANGE.COM/BOOK",
