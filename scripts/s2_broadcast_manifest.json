@@ -1,0 +1,72 @@
+{
+  "s1-ep24": {
+    "id": "s1-ep24",
+    "duration": "44m 19s",
+    "audio_mb": 74.9,
+    "video_mb": 125.4
+  },
+  "s2-ep01": {
+    "id": "s2-ep01",
+    "duration": "59m 21s",
+    "audio_mb": 100.3,
+    "video_mb": 154.8
+  },
+  "s2-ep02": {
+    "id": "s2-ep02",
+    "duration": "51m 19s",
+    "audio_mb": 86.8,
+    "video_mb": 139.8
+  },
+  "s2-ep03": {
+    "id": "s2-ep03",
+    "duration": "55m 19s",
+    "audio_mb": 93.5,
+    "video_mb": 146.5
+  },
+  "s2-ep04": {
+    "id": "s2-ep04",
+    "duration": "56m 56s",
+    "audio_mb": 96.3,
+    "video_mb": 149.8
+  },
+  "s2-ep05": {
+    "id": "s2-ep05",
+    "duration": "38m 07s",
+    "audio_mb": 64.5,
+    "video_mb": 113.1
+  },
+  "s2-ep06": {
+    "id": "s2-ep06",
+    "duration": "40m 53s",
+    "audio_mb": 69.1,
+    "video_mb": 637.2,
+    "resolution": "1920x1080"
+  },
+  "s2-ep07": {
+    "id": "s2-ep07",
+    "duration": "83m 43s",
+    "audio_mb": 141.5,
+    "video_mb": 200.6
+  },
+  "s2-ep08": {
+    "id": "s2-ep08",
+    "duration": "59m 11s",
+    "audio_mb": 100.1,
+    "video_mb": 908.1,
+    "resolution": "1920x1080"
+  },
+  "s1-ep01": {
+    "id": "s1-ep01",
+    "duration": "53m 33s",
+    "audio_mb": 90.5,
+    "video_mb": 823.1,
+    "resolution": "1920x1080"
+  },
+  "s2-prologue": {
+    "id": "s2-prologue",
+    "duration": "59m 07s",
+    "audio_mb": 99.9,
+    "video_mb": 910.3,
+    "resolution": "1920x1080"
+  }
+}
