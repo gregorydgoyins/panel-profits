@@ -43,7 +43,7 @@ APP_ROOT = ROOT / "panel-profits"
 BOOK_BUILDER = ROOT / "book_builder"
 CANON = Path("/Users/macuser/Desktop/PANEL_PROFITS_CANONICAL_LIBRARY")
 PUB_ED = Path("/Users/macuser/Desktop/PANEL_PROFITS_PUBLICATION_EDITION")
-THEME_WAV = CANON / "THEME_MUSIC" / "PANEL_PROFITS_OFFICIAL_THEME_INTRO_25SEC.wav"
+THEME_WAV = CANON / "THEME_MUSIC" / "PANEL_PROFITS_PRESTIGE_THEME_26SEC.wav"
 ADS_DIR = CANON / "COMMERCIAL_BREAKS_AND_CUES" / "BROADCAST_MASTERS"
 COVERS_DIR = APP_ROOT / "public" / "covers"
 BRAND_DIR = APP_ROOT / "public" / "brand"
@@ -450,23 +450,131 @@ def make_beat_top_canvas(show: dict, beat: dict, eq_map: dict, plate_imgs: dict,
     img.save(out_png, "PNG")
 
 
+def build_mfcc_voiceprint_speakers(
+    full_raw_ep: np.ndarray,
+    sr: int,
+    all_segments: list[dict],
+) -> list[dict]:
+    """Classify every Whisper speech segment across the ENTIRE episode into Marcus (0) vs. Elena (1)
+    using 13-band Mel-Frequency Cepstral Coefficients (vocal tract timbre) anchored by clean F0 pitch.
+    Immune to octave-doubling/halving and vocal fry flips."""
+    ds = 3
+    fs = sr // ds  # 14700 Hz
+    x = full_raw_ep.mean(axis=1)[::ds]
+    nfft = 1024
+    win_n = int(0.032 * fs)
+    hop = int(0.020 * fs)
+    win = np.hanning(win_n).astype(np.float32)
+
+    def hz2mel(h): return 2595.0 * np.log10(1.0 + h / 700.0)
+    def mel2hz(m): return 700.0 * (10.0 ** (m / 2595.0) - 1.0)
+    n_mels = 26
+    m_pts = np.linspace(hz2mel(80.0), hz2mel(6800.0), n_mels + 2)
+    h_pts = mel2hz(m_pts)
+    bins = np.floor((nfft + 1) * h_pts / fs).astype(int)
+    fb = np.zeros((n_mels, nfft // 2 + 1), dtype=np.float32)
+    for m in range(1, n_mels + 1):
+        b0, b1, b2 = bins[m - 1], bins[m], bins[m + 1]
+        if b1 > b0:
+            fb[m - 1, b0:b1] = (np.arange(b0, b1) - b0) / (b1 - b0)
+        if b2 > b1:
+            fb[m - 1, b1:b2] = (b2 - np.arange(b1, b2)) / (b2 - b1)
+    dct_mat = np.cos(
+        np.pi / n_mels * (np.arange(n_mels) + 0.5)[None, :] * np.arange(1, 14)[:, None]
+    ).astype(np.float32)
+
+    min_lag, max_lag = fs // 320, fs // 72
+    seg_vecs, seg_f0s, valid_idxs = [], [], []
+    for idx, s in enumerate(all_segments):
+        i0 = max(0, int(float(s["start"]) * fs))
+        i1 = min(len(x), int(float(s["end"]) * fs))
+        if i1 - i0 < win_n:
+            continue
+        feats, f0s = [], []
+        for pos in range(i0, i1 - win_n + 1, hop):
+            frame = x[pos:pos + win_n]
+            rms = float(np.sqrt(np.mean(frame * frame)))
+            if rms < 280.0:
+                continue
+            frame = frame - float(np.mean(frame))
+            spec = np.abs(np.fft.rfft(frame * win, n=nfft)) ** 2
+            mel_e = np.log(np.maximum(fb @ spec, 1e-8))
+            feats.append(dct_mat @ mel_e)
+            ac = np.fft.irfft(spec, n=nfft)[:max_lag + 1]
+            if ac[0] > 1e-6:
+                ac = ac / ac[0]
+                sub = ac[min_lag:max_lag + 1]
+                li = int(np.argmax(sub))
+                if float(sub[li]) > 0.38:
+                    f0s.append(fs / (min_lag + li))
+        if feats:
+            seg_vecs.append(np.mean(feats, axis=0))
+            seg_f0s.append(float(np.median(f0s)) if f0s else 0.0)
+            valid_idxs.append(idx)
+
+    out = [dict(s, spk=-1) for s in all_segments]
+    if len(seg_vecs) < 6:
+        for s in out:
+            s["spk"] = 0
+        return out
+
+    X = np.array(seg_vecs, dtype=np.float32)
+    mu = X.mean(axis=0)
+    sd = X.std(axis=0) + 1e-6
+    Xn = (X - mu) / sd
+    f0_arr = np.array(seg_f0s, dtype=np.float32)
+
+    male_mask = (f0_arr > 75.0) & (f0_arr < 122.0)
+    fem_mask = f0_arr > 172.0
+    c0 = Xn[male_mask].mean(axis=0) if np.any(male_mask) else Xn[0]
+    c1 = Xn[fem_mask].mean(axis=0) if np.any(fem_mask) else Xn[-1]
+
+    for _ in range(20):
+        d0 = np.sum((Xn - c0) ** 2, axis=1)
+        d1 = np.sum((Xn - c1) ** 2, axis=1)
+        lbl = (d1 < d0).astype(int)
+        if np.any(lbl == 0):
+            c0 = Xn[lbl == 0].mean(axis=0)
+        if np.any(lbl == 1):
+            c1 = Xn[lbl == 1].mean(axis=0)
+
+    # Guarantee Cluster 0 = Marcus (lower F0) and Cluster 1 = Elena (higher F0)
+    f0_c0 = f0_arr[(lbl == 0) & (f0_arr > 0)]
+    f0_c1 = f0_arr[(lbl == 1) & (f0_arr > 0)]
+    m0 = float(np.median(f0_c0)) if len(f0_c0) else 105.0
+    m1 = float(np.median(f0_c1)) if len(f0_c1) else 180.0
+    if m0 > m1:
+        lbl = 1 - lbl
+        m0, m1 = m1, m0
+    print(f"  Global MFCC Voiceprint Diarization: Marcus med F0={m0:.1f}Hz ({int(np.sum(lbl==0))} turns) | Elena med F0={m1:.1f}Hz ({int(np.sum(lbl==1))} turns)", flush=True)
+
+    for k, orig_idx in enumerate(valid_idxs):
+        out[orig_idx]["spk"] = int(lbl[k])
+
+    # Fill any tiny unvoiced segments with nearest previous speaker
+    last_s = 0
+    for s in out:
+        if s["spk"] == -1:
+            s["spk"] = last_s
+        else:
+            last_s = s["spk"]
+    return out
+
+
 def analyze_audio_for_vu(
     mix_arr: np.ndarray,
-    raw_speech_arr: np.ndarray,
     sr: int = 44100,
     fps: int = 12,
-    segments: list[dict] | None = None,
+    labeled_segments: list[dict] | None = None,
     seg_raw_t0: float = 0.0,
     time_offset: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Compute per-frame live VU level (0..10 LEDs) from broadcast audio AND exact active speaker
-    (0=Marcus male baritone ~95-130Hz, 1=Elena female alto/mezzo ~150-260Hz) via normalized
-    autocorrelation fundamental pitch (F0) on clean unmixed speech aligned to Whisper turns."""
+    """Compute per-frame live VU level (0..10 LEDs) from broadcast audio RMS + exact speaker timeline
+    from global 13-MFCC vocal-tract diarization."""
     mono_mix = mix_arr.mean(axis=1)
     hop = sr // fps
     n_frames = max(1, int(math.ceil(len(mono_mix) / hop)))
 
-    # 1. Live VU levels from broadcast audio RMS (fast attack, smooth release)
     rms_all = np.zeros(n_frames, dtype=np.float32)
     for i in range(n_frames):
         s0 = i * hop
@@ -484,84 +592,21 @@ def analyze_audio_for_vu(
         cur_lvl = (0.70 * target + 0.30 * cur_lvl) if target > cur_lvl else (0.32 * target + 0.68 * cur_lvl)
         levels[i] = cur_lvl
 
-    # 2. Exact F0 pitch tracking on clean unmixed speech downsampled ~3x (14700 Hz)
-    ds = 3
-    fs = sr / ds  # 14700 Hz
-    raw_mono = raw_speech_arr.mean(axis=1)[::ds]
-    lead_samples_ds = int(round(time_offset * fs))
-    # Align raw speech timeline to broadcast segment timeline (prepends silence for intro lead)
-    if lead_samples_ds > 0:
-        raw_aligned = np.concatenate([np.zeros(lead_samples_ds, dtype=np.float32), raw_mono])
-    else:
-        raw_aligned = raw_mono
-
-    win_n = int(round(0.040 * fs))   # 40ms analysis window
-    hop_ds = max(1, int(round(fs / fps)))
-    min_lag = int(round(fs / 320.0))  # 320 Hz max
-    max_lag = int(round(fs / 72.0))   # 72 Hz min
-    nfft = 2048
-
-    frame_f0 = np.zeros(n_frames, dtype=np.float32)
-    voiced_f0s = []
-    for i in range(n_frames):
-        s0 = i * hop_ds
-        seg = raw_aligned[s0:s0 + win_n]
-        if len(seg) < win_n:
-            continue
-        rms = float(np.sqrt(np.mean(seg * seg)))
-        if rms < 320.0:
-            continue
-        seg = seg - float(np.mean(seg))
-        F = np.fft.rfft(seg, n=nfft)
-        ac = np.fft.irfft(F * np.conj(F), n=nfft)[:max_lag + 1]
-        if ac[0] <= 1e-6:
-            continue
-        ac = ac / ac[0]
-        sub = ac[min_lag:max_lag + 1]
-        lag_idx = int(np.argmax(sub))
-        if float(sub[lag_idx]) > 0.36:
-            f0 = float(fs / (min_lag + lag_idx))
-            frame_f0[i] = f0
-            voiced_f0s.append(f0)
-
-    # Bimodal male/female F0 threshold (typically ~140 Hz between Marcus ~103Hz and Elena ~180Hz)
-    thresh = 140.0
-    if len(voiced_f0s) >= 40:
-        arr_v = np.array(voiced_f0s, dtype=np.float32)
-        c_low, c_high = float(np.percentile(arr_v, 25)), float(np.percentile(arr_v, 78))
-        for _ in range(8):
-            mid = 0.5 * (c_low + c_high)
-            lo = arr_v[arr_v < mid]
-            hi = arr_v[arr_v >= mid]
-            if len(lo) and len(hi):
-                c_low, c_high = float(np.median(lo)), float(np.median(hi))
-        thresh = max(132.0, min(156.0, 0.5 * (c_low + c_high)))
-
-    # Assign speaker cleanly per Whisper speech segment (eliminating single-frame pitch jitter!)
     speakers = np.full(n_frames, -1, dtype=np.int32)
-    if segments:
-        for s in segments:
+    if labeled_segments:
+        for s in labeled_segments:
             lt0 = float(s["start"]) - seg_raw_t0 + time_offset
             lt1 = float(s["end"]) - seg_raw_t0 + time_offset
             f_start = max(0, int(math.floor(lt0 * fps)))
             f_end = min(n_frames, int(math.ceil(lt1 * fps)))
-            if f_end <= f_start:
-                continue
-            vals = frame_f0[f_start:f_end]
-            vals = vals[vals > 0]
-            if len(vals):
-                med_f0 = float(np.median(vals))
-                spk = 1 if med_f0 >= thresh else 0
-                speakers[f_start:f_end] = spk
+            if f_end > f_start:
+                speakers[f_start:f_end] = int(s["spk"])
 
-    # Fill any frames outside/between Whisper segments using smoothed live F0
-    cur_spk = 0
+    cur_spk = int(labeled_segments[0]["spk"]) if labeled_segments else 0
     for i in range(n_frames):
         if speakers[i] != -1:
             cur_spk = int(speakers[i])
         else:
-            if frame_f0[i] > 0:
-                cur_spk = 1 if frame_f0[i] >= thresh else 0
             speakers[i] = cur_spk
 
     return levels, speakers
@@ -598,7 +643,6 @@ def build_caption_lines(words: list[dict], seg_start_raw: float, seg_end_raw: fl
 
 def render_live_bottom_bar_video(
     arr: np.ndarray,
-    raw_speech_arr: np.ndarray,
     sr: int,
     seg_dur: float,
     elapsed_before: float,
@@ -606,26 +650,25 @@ def render_live_bottom_bar_video(
     caption_chunks: list[dict],
     out_mp4: Path,
     fps: int = 12,
-    segments: list[dict] | None = None,
+    labeled_segments: list[dict] | None = None,
     seg_raw_t0: float = 0.0,
     time_offset: float = 0.0,
 ):
-    """Render the live 1920x210 host bar with real bouncing 10-LED VU meters, exact F0 active speaker
-    tracking, word-highlighted live captions, and smooth bottom progress bar."""
+    """Render the live 1920x210 host bar with real bouncing 10-LED VU meters, global MFCC voiceprint
+    speaker tracking, exact lead-page host credentials, word-highlighted live captions, and progress bar."""
     levels, speakers = analyze_audio_for_vu(
-        arr, raw_speech_arr, sr=sr, fps=fps,
-        segments=segments, seg_raw_t0=seg_raw_t0, time_offset=time_offset,
+        arr, sr=sr, fps=fps,
+        labeled_segments=labeled_segments, seg_raw_t0=seg_raw_t0, time_offset=time_offset,
     )
     n_frames = int(round(seg_dur * fps))
 
-    # Pre-render the 2 static host-bar templates (Marcus active vs. Elena active) for ultra-fast compositing
     av_m_on = circle_avatar(BRAND_DIR / "host-marcus-vance.jpg", 82, active=True)
     av_m_off = circle_avatar(BRAND_DIR / "host-marcus-vance.jpg", 82, active=False)
     av_e_on = circle_avatar(BRAND_DIR / "host-elena-rostovo.jpg", 82, active=True)
     av_e_off = circle_avatar(BRAND_DIR / "host-elena-rostovo.jpg", 82, active=False)
 
-    f_name = load_font(26, "regular")
-    f_role = load_font(17, "regular")
+    f_name = load_font(25, "regular")
+    f_role = load_font(15, "regular")
     f_cap = load_font(31, "regular")
     f_cap_hi = load_font(31, "bold")
 
@@ -637,17 +680,20 @@ def render_live_bottom_bar_video(
         # Avatars
         m_av = av_m_on if active_spk == 0 else av_m_off
         e_av = av_e_on if active_spk == 1 else av_e_off
-        base.paste(m_av, (60, 20), m_av)
-        base.paste(e_av, (1032, 20), e_av)
-        # Names & roles (matching Season 1)
-        d.text((168, 30), "Marcus Vance", fill=WHITE if active_spk == 0 else DIM, font=f_name)
-        d.text((168, 66), "Senior Desk Analyst · Medallion Renaissance", fill=MUTED if active_spk == 0 else (84, 98, 122), font=f_role)
-        d.text((1140, 30), "Dr. Elena Rostovo", fill=WHITE if active_spk == 1 else DIM, font=f_name)
-        d.text((1140, 66), "Tenured Professor · Whitfield University", fill=MUTED if active_spk == 1 else (84, 98, 122), font=f_role)
+        base.paste(m_av, (48, 20), m_av)
+        base.paste(e_av, (996, 20), e_av)
+        # Exact lead-page credentials (matching /podcasts page word-for-word!)
+        d.text((152, 26), "Marcus Vance", fill=WHITE if active_spk == 0 else DIM, font=f_name)
+        d.text((152, 60), "Preeminent Market Quant · Senior Desk Analyst", fill=MUTED if active_spk == 0 else (84, 98, 122), font=f_role)
+        d.text((152, 80), "Medallion Renaissance", fill=GOLD if active_spk == 0 else (76, 88, 110), font=f_role)
+
+        d.text((1100, 26), "Dr. Elena Rostovo", fill=WHITE if active_spk == 1 else DIM, font=f_name)
+        d.text((1100, 60), "Art Conservationist & Art Historian · Tenured Professor", fill=MUTED if active_spk == 1 else (84, 98, 122), font=f_role)
+        d.text((1100, 80), "Whitfield University", fill=GOLD if active_spk == 1 else (76, 88, 110), font=f_role)
         # Unlit VU LED slots
         for k in range(10):
-            d.rectangle([680 + k * 19, 64, 680 + k * 19 + 12, 76], fill=(38, 50, 72))
-            d.rectangle([1684 + k * 19, 64, 1684 + k * 19 + 12, 76], fill=(38, 50, 72))
+            d.rectangle([684 + k * 19, 60, 684 + k * 19 + 12, 72], fill=(38, 50, 72))
+            d.rectangle([1684 + k * 19, 60, 1684 + k * 19 + 12, 72], fill=(38, 50, 72))
         # Bottom progress track
         d.rectangle([0, BAR_H - 7, W, BAR_H], fill=(26, 40, 66))
         templates[active_spk] = base
@@ -676,8 +722,7 @@ def render_live_bottom_bar_video(
         frame = templates[spk].copy()
         d = ImageDraw.Draw(frame)
 
-        # Draw live bouncing 10-LED VU meter on active host (and faint residual flicker when speaking)
-        x0 = 680 if spk == 0 else 1684
+        x0 = 684 if spk == 0 else 1684
         for k in range(lit_cnt):
             if k < 6:
                 col = GOLD_BRIGHT
@@ -685,7 +730,7 @@ def render_live_bottom_bar_video(
                 col = (242, 168, 64)
             else:
                 col = RED
-            d.rectangle([x0 + k * 19, 64, x0 + k * 19 + 12, 76], fill=col)
+            d.rectangle([x0 + k * 19, 60, x0 + k * 19 + 12, 72], fill=col)
 
         # Advance caption pointer
         while cap_ptr + 1 < n_caps and caption_chunks[cap_ptr]["t1"] + 0.15 < t:
@@ -833,13 +878,14 @@ def produce_episode(show: dict, skip_upload: bool = False):
         n_in = min(len(theme), len(out))
         t_arr = np.arange(n_in, dtype=np.float32) / sr
         env = np.zeros(n_in, dtype=np.float32)
-        env[t_arr < 2.0] = 0.88
+        # Tasteful, restrained intro volume (never loud or overpowering!)
+        env[t_arr < 2.0] = 0.52
         m1 = (t_arr >= 2.0) & (t_arr < 4.5)
-        env[m1] = 0.88 - 0.70 * ((t_arr[m1] - 2.0) / 2.5)
-        m2 = (t_arr >= 4.5) & (t_arr < 18.0)
-        env[m2] = 0.18
-        m3 = (t_arr >= 18.0) & (t_arr < 24.5)
-        env[m3] = 0.18 * (1.0 - (t_arr[m3] - 18.0) / 6.5)
+        env[m1] = 0.52 - 0.40 * ((t_arr[m1] - 2.0) / 2.5)
+        m2 = (t_arr >= 4.5) & (t_arr < 13.0)
+        env[m2] = 0.12
+        m3 = (t_arr >= 13.0) & (t_arr < 19.0)
+        env[m3] = 0.12 * (1.0 - (t_arr[m3] - 13.0) / 6.0)
         out[:n_in] += theme[:n_in] * env[:, None]
         fo = int(0.25 * sr)
         out[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
@@ -855,12 +901,15 @@ def produce_episode(show: dict, skip_upload: bool = False):
     def make_outro_tail():
         olen = min(int(10.0 * sr), len(theme))
         ot = np.arange(olen, dtype=np.float32) / sr
-        env = np.full(olen, 0.82, dtype=np.float32)
-        fi = ot < 1.0
-        env[fi] = 0.82 * (ot[fi] / 1.0)
-        fo = ot > 7.0
-        env[fo] = 0.82 * np.maximum(0.0, (10.0 - ot[fo]) / 3.0)
+        env = np.full(olen, 0.48, dtype=np.float32)
+        fi = ot < 1.2
+        env[fi] = 0.48 * (ot[fi] / 1.2)
+        fo = ot > 6.8
+        env[fo] = 0.48 * np.maximum(0.0, (10.0 - ot[fo]) / 3.2)
         return theme[:olen] * env[:, None]
+
+    # Global 13-MFCC vocal-tract diarization across the ENTIRE episode (immune to octave jumps / vocal fry!)
+    labeled_all_segs = build_mfcc_voiceprint_speakers(ep, sr, tx.get("segments") or [])
 
     raw_speech_segs = [ep[:s1], ep[s1:s2], ep[s2:]]
     seg_arrays = [mix_part1(raw_speech_segs[0]), pad_seg(raw_speech_segs[1]), pad_seg(raw_speech_segs[2])]
@@ -982,13 +1031,13 @@ def produce_episode(show: dict, skip_upload: bool = False):
         top_concat = work / f"top_seg{gi+1}.txt"
         top_concat.write_text("\n".join(lines) + "\n", encoding="utf8")
 
-        # Render live audio-reactive bottom host bar + exact F0 moving VU + word-highlighted captions!
+        # Render live audio-reactive bottom host bar + global MFCC voiceprint VU + word-highlighted captions!
         cap_chunks = build_caption_lines(words_all, raw_t0, raw_t1, t_off)
-        seg_tx_slices = [s for s in (tx.get("segments") or []) if s["end"] >= raw_t0 and s["start"] <= raw_t1]
+        seg_tx_slices = [s for s in labeled_all_segs if s["end"] >= raw_t0 and s["start"] <= raw_t1]
         bar_mp4 = work / f"bar_seg{gi+1}.mp4"
         render_live_bottom_bar_video(
-            seg_norm_arrs[gi], raw_speech_segs[gi], sr, seg_dur, elapsed_before, total_sec,
-            cap_chunks, bar_mp4, fps=12, segments=seg_tx_slices, seg_raw_t0=raw_t0, time_offset=t_off,
+            seg_norm_arrs[gi], sr, seg_dur, elapsed_before, total_sec,
+            cap_chunks, bar_mp4, fps=12, labeled_segments=seg_tx_slices, seg_raw_t0=raw_t0, time_offset=t_off,
         )
 
         # Composite 1920x870 top slides + 1920x210 live VU/caption bar -> seamless 1920x1080 @ 24fps
@@ -1012,7 +1061,7 @@ def produce_episode(show: dict, skip_upload: bool = False):
     # Outro 10s title card with live moving theme VU bar
     outro_bar = work / "bar_outro.mp4"
     render_live_bottom_bar_video(
-        outro_tail, outro_tail, sr, len(outro_tail) / sr,
+        outro_tail, sr, len(outro_tail) / sr,
         total_sec - len(outro_tail) / sr, total_sec, [], outro_bar, fps=12,
     )
     outro_mp4 = work / "outro.mp4"
