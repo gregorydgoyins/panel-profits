@@ -1353,7 +1353,7 @@ export default function PodcastsPage() {
                       Explains The Comic Book Stock Exchange&apos;s simulated order
                       book inside Panel Profits, the virtual CE70 benchmark, and
                       game-currency mechanics through real-world financial
-                      corollaries&mdash;with zero real money at risk.
+                      corollaries&mdash;putting zero FIAT currency risk.
                     </div>
                   </div>
 
