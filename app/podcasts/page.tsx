@@ -514,35 +514,35 @@ const EPISODES: Episode[] = [
     code: "S1 · EP 24",
     collection: "season-1",
     title: "The Final Assertion: Measuring Comics Against Comics",
-    subtitle: "Chapter 24 · Season 1 Finale · Full HD Video Broadcast Master + CTAs",
+    subtitle: "Chapter 24 · Season 1 Finale · 1080p HD Broadcast Master + CTAs",
     duration: "44m 19s",
     slug: "s1-ep24-comics-to-comics-the-final-assertion",
     driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
-    videoFile: podcastVideoUrl("s1-ep24.mp4?v=2"),
-    audioFile: podcastAudioUrl("s1-ep24-comics-to-comics-the-final-assertion.m4a?v=2"),
+    videoFile: podcastVideoUrl("s1-ep24.mp4?v=4"),
+    audioFile: podcastAudioUrl("s1-ep24-comics-to-comics-the-final-assertion.m4a?v=4"),
     status: "live",
     description:
-      "Marcus Vance and Dr. Elena Rostovo close Season 1 with the grand finale: measuring comics against comics, the six native laws, the CE70, PPiX 100, the Five-Pillar Final Assertion, and the bridge to Book Two.",
-    tag: "SEASON 1 FINALE · HD LIVE",
+      "Marcus Vance and Dr. Elena Rostovo close Season 1 of The Architecture of Sequential Art Equities: measuring comics against comics, the six native laws, the CE70, PPiX 100, the Five-Pillar Final Assertion, and the bridge to Book Two.",
+    tag: "SEASON 1 FINALE · 1080P LIVE",
   },
 
-  // ── SEASON 2: THE PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ────────────
+  // ── SEASON 2: THE ARCHITECTURE OF A PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ──
   {
     id: "s2-prologue",
     number: 25,
     code: "S2 · PROLOGUE",
     collection: "season-2",
     title: "The $6 Million Dime: Birth of Cultural Equity",
-    subtitle: "Book Two Prologue · HD Video Broadcast Master · The Four Market Diseases",
+    subtitle: "Book Two Prologue · 1080p HD Broadcast Master · The Four Market Diseases",
     duration: "40m 10s",
     slug: "s2-ep00-the-emergence-of-cultural-equity",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-prologue.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep00-the-emergence-of-cultural-equity.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-prologue.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep00-the-emergence-of-cultural-equity.m4a?v=4"),
     status: "live",
     description:
-      "Why a ten-cent 1938 Action Comics #1 printed on acidic wood-pulp paper became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
-    tag: "SEASON 2 PROLOGUE · HD LIVE",
+      "Opening Book Two — The Architecture of a Persistent Financial Civilization: why a ten-cent 1938 Action Comics #1 became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
+    tag: "SEASON 2 PROLOGUE · 1080P LIVE",
   },
   {
     id: "s2-ep-01",
@@ -550,16 +550,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 01",
     collection: "season-2",
     title: "Inside the Vault: A Comic Book on a Corporate Balance Sheet",
-    subtitle: "Book Two Chapter 1 · HD Video Broadcast Master · Economic Ontology & Custody",
+    subtitle: "Book Two Chapter 1 · 1080p HD Broadcast Master · Economic Ontology & Custody",
     duration: "59m 21s",
     slug: "s2-ep01-what-is-a-comic-book-on-a-balance-sheet",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep01.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep01-what-is-a-comic-book-on-a-balance-sheet.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-ep01.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep01-what-is-a-comic-book-on-a-balance-sheet.m4a?v=4"),
     status: "live",
     description:
-      "Marcus Vance and Dr. Elena Rostovo open Season 2 inside an underground climate-controlled vault: what makes a graded comic an asset on a corporate balance sheet, first sale doctrine, the artifact-IP boundary, capital adequacy, and Arrhenius paper preservation.",
-    tag: "SEASON 2 PREMIERE · HD LIVE",
+      "Marcus Vance and Dr. Elena Rostovo open Chapter 1 of Goyins' Book Two inside an underground climate-controlled vault: what makes a graded comic an asset on a corporate balance sheet, first sale doctrine, the artifact-IP boundary, capital adequacy, and Arrhenius paper preservation.",
+    tag: "SEASON 2 PREMIERE · 1080P LIVE",
   },
   {
     id: "s2-ep-02",
@@ -567,16 +567,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 02",
     collection: "season-2",
     title: "Nine Ages & Gravity Wells: Financial Constellation Theory",
-    subtitle: "Book Two Chapter 2 · HD Video Broadcast Master · Survival Calendars & CE70",
+    subtitle: "Book Two Chapter 2 · 1080p HD Broadcast Master · Survival Calendars & CE70",
     duration: "51m 19s",
     slug: "s2-ep02-the-asset-universe-nine-ages-and-constellation-theory",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep02.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep02-the-asset-universe-nine-ages-and-constellation-theory.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-ep02.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep02-the-asset-universe-nine-ages-and-constellation-theory.m4a?v=4"),
     status: "live",
     description:
       "Redrawing the comic calendar by manufacturing and survival rather than fandom lore: the nine publishing ages, census vs. tradable float, institutional hoards, Financial Constellation Theory, and how the CE70 turns benchmark books into a single market index.",
-    tag: "SEASON 2 · HD LIVE",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-03",
@@ -584,16 +584,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 03",
     collection: "season-2",
     title: "The 12% Graffiti Tax: Hedonic Surfaces & Matrix Pricing",
-    subtitle: "Book Two Chapter 3 · HD Video Broadcast Master · Grade Elasticity & Thin Markets",
+    subtitle: "Book Two Chapter 3 · 1080p HD Broadcast Master · Grade Elasticity & Thin Markets",
     duration: "55m 19s",
     slug: "s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep03.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-ep03.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing.m4a?v=4"),
     status: "live",
     description:
       "Why an unverified signature acts like a 12% friction haircut, how prices curve nonlinearly near CGC 9.8, separating observed price from modeled value, and building hedonic matrix pricing for trophy books that trade once a decade.",
-    tag: "SEASON 2 · HD LIVE",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-04",
@@ -601,16 +601,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 04",
     collection: "season-2",
     title: "Locked in the Hoard: Thin Float, Order Books & Circuit Breakers",
-    subtitle: "Book Two Chapter 4 · HD Video Broadcast Master · Kyle's Lambda & Clearing",
+    subtitle: "Book Two Chapter 4 · 1080p HD Broadcast Master · Kyle's Lambda & Clearing",
     duration: "56m 56s",
     slug: "s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep04.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-ep04.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books.m4a?v=4"),
     status: "live",
     description:
-      "Why the census total wildly overstates the copies that can actually trade, and how a modern exchange turns ultra-thin float into orderly prices through Kyle's lambda, Glosten-Milgrom spreads, midpoint block crosses, circuit breakers, and multilateral clearing.",
-    tag: "SEASON 2 · HD LIVE",
+      "Why the census total wildly overstates the copies that can actually trade, and how The Comic Book Stock Exchange platform inside Panel Profits turns ultra-thin float into orderly prices through Kyle's lambda, Glosten-Milgrom spreads, midpoint block crosses, circuit breakers, and multilateral clearing.",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-05",
@@ -618,16 +618,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 05",
     collection: "season-2",
     title: "Auction Fever & The $124 Trillion Supply Cliff",
-    subtitle: "Book Two Chapter 5 · HD Video Broadcast Master · Prospect Theory & Estates",
+    subtitle: "Book Two Chapter 5 · 1080p HD Broadcast Master · Prospect Theory & Estates",
     duration: "38m 07s",
     slug: "s2-ep05-human-capital-and-behavioral-finance",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep05.mp4?v=2"),
-    audioFile: podcastAudioUrl("s2-ep05-human-capital-and-behavioral-finance.m4a?v=2"),
+    videoFile: podcastVideoUrl("s2-ep05.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep05-human-capital-and-behavioral-finance.m4a?v=4"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo break down Herbert Simon's bounded rationality, Kahneman-Tversky prospect theory, the disposition effect, auction fever, dealer social trust, and the generational wealth transfer shaping the supply calendar.",
-    tag: "SEASON 2 · HD LIVE",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-06",
@@ -635,16 +635,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 06",
     collection: "season-2",
     title: "Whispers, Rumors & Shockwaves: News and Catalyst Physics",
-    subtitle: "Book Two Chapter 6 · HD Video Broadcast Master · Attention Decay & Overshoot",
+    subtitle: "Book Two Chapter 6 · 1080p HD Broadcast Master · Attention Decay & Overshoot",
     duration: "59m 54s",
     slug: "s2-ep06-whispers-rumors-and-shockwaves",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep06.mp4"),
-    audioFile: podcastAudioUrl("s2-ep06-whispers-rumors-and-shockwaves.m4a"),
+    videoFile: podcastVideoUrl("s2-ep06.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep06-whispers-rumors-and-shockwaves.m4a?v=4"),
     status: "live",
     description:
       "How a dated catalyst turns belief into price across a thinly traded market: attention attenuation, epidemic collector contagion, damped-oscillator overshoot, rumor verification logs, and measuring informational efficiency.",
-    tag: "SEASON 2 · HD LIVE",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-07",
@@ -652,16 +652,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 07",
     collection: "season-2",
     title: "Hedging Nostalgia: Circuit Breakers, Tail Risk & The Waterfall",
-    subtitle: "Book Two Chapter 7 · HD Video Broadcast Master · EVT Tail Risk & Clearing",
+    subtitle: "Book Two Chapter 7 · 1080p HD Broadcast Master · EVT Tail Risk & Clearing",
     duration: "1h 23m 43s",
     slug: "s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep07.mp4"),
-    audioFile: podcastAudioUrl("s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk.m4a"),
+    videoFile: podcastVideoUrl("s2-ep07.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk.m4a?v=4"),
     status: "live",
     description:
       "How an exchange of scarce artifacts survives market crashes: multi-tier circuit breakers, the falling-knife protocol, margin haircuts, Extreme Value Theory, Omega ratios, 1990s and 2008 stress tests, the clearinghouse default waterfall, and Kelly sizing.",
-    tag: "SEASON 2 · HD LIVE",
+    tag: "SEASON 2 · 1080P LIVE",
   },
   {
     id: "s2-ep-08",
@@ -669,16 +669,16 @@ const EPISODES: Episode[] = [
     code: "S2 · EP 08",
     collection: "season-2",
     title: "Inside the Machine: How Twenty-Five Firms Move a Crash",
-    subtitle: "Book Two Chapter 8 · HD Video Broadcast Master · Institutional Doctrines & Stress",
+    subtitle: "Book Two Chapter 8 · 1080p HD Broadcast Master · Institutional Doctrines & Stress",
     duration: "21m 51s",
     slug: "s2-ep08-inside-the-machine-twenty-five-firms",
     driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep08.mp4"),
-    audioFile: podcastAudioUrl("s2-ep08-inside-the-machine-twenty-five-firms.m4a"),
+    videoFile: podcastVideoUrl("s2-ep08.mp4?v=4"),
+    audioFile: podcastAudioUrl("s2-ep08-inside-the-machine-twenty-five-firms.m4a?v=4"),
     status: "live",
     description:
-      "Lifting the hood on the twenty-five institutional firms of the Comic Book Stock Exchange: five functional groups, quantitative decision doctrines, syndicates and rivalries, crisis-day escalation chains, and Tier 1 capital adequacy under dual shocks.",
-    tag: "SEASON 2 · HD LIVE",
+      "Lifting the hood on the twenty-five institutional firms operating on The Comic Book Stock Exchange platform within Panel Profits: five functional groups, quantitative decision doctrines, syndicates and rivalries, crisis-day escalation chains, and Tier 1 capital adequacy under dual shocks.",
+    tag: "SEASON 2 · 1080P LIVE",
   },
 
   // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
@@ -773,6 +773,7 @@ export default function PodcastsPage() {
   const [selectedCollection, setSelectedCollection] = useState<
     "all" | PodcastCollection
   >("all");
+  const [heroShowcaseSeason, setHeroShowcaseSeason] = useState<"season-1" | "season-2">("season-1");
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [previewedIds, setPreviewedIds] = useState<string[]>([]);
   const [quotaExhausted, setQuotaExhausted] = useState(false);
@@ -1179,7 +1180,11 @@ export default function PodcastsPage() {
                     <strong className="text-white font-normal">
                       Gregory D. Goyins&apos;s
                     </strong>{" "}
-                    <em>Panel Profits: Book One</em>. Hosted by{" "}
+                    two-volume treatise: Season 1 covers Book One (
+                    <em>Panel Profits: The Architecture of Sequential Art Equities</em>
+                    ) and Season 2 covers Book Two (
+                    <em>Panel Profits: The Architecture of a Persistent Financial Civilization</em>
+                    ). Hosted by{" "}
                     <strong className="text-white font-normal">
                       Marcus Vance
                     </strong>{" "}
@@ -1187,9 +1192,16 @@ export default function PodcastsPage() {
                     <strong className="text-white font-normal">
                       Dr. Elena Rostovo
                     </strong>
-                    &mdash;our signature virtual broadcast anchors unpacking comic
-                    history and our 100% virtual-currency financial simulation
-                    (zero real money at risk).
+                    , unpacking comic history, Goyins&apos; quantitative models,
+                    and the simulated trading mechanics of{" "}
+                    <strong className="text-white font-normal">
+                      The Comic Book Stock Exchange
+                    </strong>{" "}
+                    platform inside the{" "}
+                    <strong className="text-white font-normal">
+                      Panel Profits
+                    </strong>{" "}
+                    application (100% virtual currency, zero real money at risk).
                   </p>
                 </div>
 
@@ -1197,94 +1209,193 @@ export default function PodcastsPage() {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     <span>
-                      Season 1 ({season1Count} Ch.) + Season 2 + {specialsCount} Specials
+                      Season 1 ({season1Count} Ch.) + Season 2 ({season2Count} Ep.) + {specialsCount} Specials
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                    <span>Semantic-Matched 1080p HD Masters</span>
+                    <span>Native 1080p HD Masters · Live Audio-Synced Visuals</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                    <span>100% Virtual-Currency Educational Sim · {EPISODES.length} Volumes</span>
+                    <span>Panel Profits App · Comic Book Stock Exchange Platform · {EPISODES.length} Shows</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* LARGE PROMINENT DUAL-HOST PORTRAIT SHOWCASE */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {/* MARCUS VANCE */}
-              <div className="group relative rounded-2xl overflow-hidden border border-emerald-500/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
-                <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
-                  <img
-                    src="/brand/host-marcus-vance.jpg"
-                    alt="Marcus Vance — Co-Host of The Four-Color Vault"
-                    className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
-                    loading="eager"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/50 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
-                    CO-HOST · PREEMINENT MARKET QUANT
-                  </div>
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
-                      Marcus Vance
-                    </h2>
-                    <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                      Senior Desk Analyst · Medallion Renaissance
-                    </div>
-                  </div>
-                </div>
-                <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
-                  Preeminent market quant and Senior Desk Analyst shaped in the
-                  secretive Jim Simons Medallion tradition&mdash;famed for a
-                  phenomenal statistical win rate across quantitative desks.
-                  Explains Panel Profits&apos; simulated order book, virtual
-                  CE70 benchmark, and game-currency mechanics through real-world
-                  financial corollaries so viewers grasp how real markets and
-                  live comic auctions actually behave&mdash;with zero real money
-                  at risk.
+            {/* LARGE PROMINENT DUAL-HOST SHOWCASE: Season 1 Two-Up Portraits vs. Season 2 Studio Candids */}
+            <div className="lg:col-span-7 flex flex-col gap-3">
+              <div className="flex items-center justify-between flex-wrap gap-2 px-1">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-300">
+                  {heroShowcaseSeason === "season-2"
+                    ? "SEASON 2 STUDIO · BOOK TWO: THE ARCHITECTURE OF A PERSISTENT FINANCIAL CIVILIZATION"
+                    : "SEASON 1 STUDIO · BOOK ONE: THE ARCHITECTURE OF SEQUENTIAL ART EQUITIES"}
+                </span>
+                <div className="inline-flex items-center rounded-lg border border-slate-700/80 bg-[#060b14]/80 p-0.5 backdrop-blur-md">
+                  <button
+                    type="button"
+                    onClick={() => setHeroShowcaseSeason("season-1")}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      heroShowcaseSeason === "season-1"
+                        ? "bg-emerald-500 text-slate-950 font-semibold"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Season 1 · Hosts
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroShowcaseSeason("season-2")}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                      heroShowcaseSeason === "season-2"
+                        ? "bg-amber-400 text-slate-950 font-semibold"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Season 2 · Studio Booth
+                  </button>
                 </div>
               </div>
 
-              {/* DR. ELENA ROSTOVO */}
-              <div className="group relative rounded-2xl overflow-hidden border border-amber-400/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
-                <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
-                  <img
-                    src="/brand/host-elena-rostovo.jpg"
-                    alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
-                    className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
-                    loading="eager"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                    CO-HOST · TENURED PROFESSOR &amp; CONSERVATIONIST
+              {heroShowcaseSeason === "season-2" ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 flex-1">
+                  {/* SEASON 2 CANDID 1: BROADCAST BOOTH DIALOGUE */}
+                  <div className="group relative rounded-2xl overflow-hidden border border-amber-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                      <img
+                        src="/brand/season2-booth-dialogue.jpg"
+                        alt="Marcus Vance and Dr. Elena Rostovo in the Season 2 broadcast booth"
+                        className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="eager"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/55 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+                        SEASON 2 · LIVE IN THE BOOTH
+                      </div>
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                          At the Broadcast Desk
+                        </h2>
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                          Marcus Vance &amp; Dr. Elena Rostovo · Book Two
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
+                      Season 2 takes viewers inside the broadcast booth as Marcus
+                      and Dr. Rostovo debate Goyins&apos; quantitative engine&mdash;hedonic
+                      pricing surfaces, hoard lockup, catalyst cascades, circuit
+                      breakers, and the twenty-five institutional desks powering
+                      The Comic Book Stock Exchange platform inside Panel Profits.
+                    </div>
                   </div>
-                  <div className="absolute bottom-3 left-4 right-4">
-                    <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
-                      Dr. Elena Rostovo
-                    </h2>
-                    <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
-                      Tenured Professor of Art History · Whitfield University
+
+                  {/* SEASON 2 CANDID 2: HOLDING BOOK TWO */}
+                  <div className="group relative rounded-2xl overflow-hidden border border-emerald-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                      <img
+                        src="/brand/season2-holding-book.jpg"
+                        alt="Marcus Vance and Dr. Elena Rostovo holding Panel Profits Book Two"
+                        className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="eager"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/55 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                        SEASON 2 · COMPANION VOLUME
+                      </div>
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                          Follow Along in Book Two
+                        </h2>
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
+                          The Architecture of a Persistent Financial Civilization
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
+                      Every Season 2 episode walks straight through Book
+                      Two&mdash;<em>The Architecture of a Persistent Financial Civilization</em>.
+                      Keep Goyins&apos; clothbound or digital edition open beside
+                      the broadcast to trace every equation, archival plate, and
+                      empirical case file in full detail.
                     </div>
                   </div>
                 </div>
-                <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
-                  Art conservationist and Tenured Professor of Art History at
-                  Whitfield University&mdash;laureate of the{" "}
-                  <span className="text-amber-200">
-                    Alden-Kensington Prize for Archival Conservation
-                  </span>{" "}
-                  and the{" "}
-                  <span className="text-amber-200">
-                    Whitfield Luminous Chair Medal for Distinguished Teaching
-                  </span>
-                  . Traces sequential art from Victorian newsprint and Pre-Code
-                  bonfires to paper-conservation chemistry and museum
-                  provenance.
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 flex-1">
+                  {/* MARCUS VANCE — SEASON 1 TWO-UP */}
+                  <div className="group relative rounded-2xl overflow-hidden border border-emerald-500/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                      <img
+                        src="/brand/host-marcus-vance.jpg"
+                        alt="Marcus Vance — Co-Host of The Four-Color Vault"
+                        className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="eager"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/50 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+                        CO-HOST · PREEMINENT MARKET QUANT
+                      </div>
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                          Marcus Vance
+                        </h2>
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
+                          Senior Desk Analyst · Medallion Renaissance
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
+                      Preeminent market quant and Senior Desk Analyst shaped in the
+                      secretive Jim Simons Medallion tradition&mdash;famed for a
+                      phenomenal statistical win rate across quantitative desks.
+                      Explains The Comic Book Stock Exchange&apos;s simulated order
+                      book inside Panel Profits, the virtual CE70 benchmark, and
+                      game-currency mechanics through real-world financial
+                      corollaries&mdash;with zero real money at risk.
+                    </div>
+                  </div>
+
+                  {/* DR. ELENA ROSTOVO — SEASON 1 TWO-UP */}
+                  <div className="group relative rounded-2xl overflow-hidden border border-amber-400/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
+                      <img
+                        src="/brand/host-elena-rostovo.jpg"
+                        alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
+                        className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="eager"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+                        CO-HOST · TENURED PROFESSOR &amp; CONSERVATIONIST
+                      </div>
+                      <div className="absolute bottom-3 left-4 right-4">
+                        <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
+                          Dr. Elena Rostovo
+                        </h2>
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                          Tenured Professor of Art History · Whitfield University
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
+                      Art conservationist and Tenured Professor of Art History at
+                      Whitfield University&mdash;laureate of the{" "}
+                      <span className="text-amber-200">
+                        Alden-Kensington Prize for Archival Conservation
+                      </span>{" "}
+                      and the{" "}
+                      <span className="text-amber-200">
+                        Whitfield Luminous Chair Medal for Distinguished Teaching
+                      </span>
+                      . Traces sequential art from Victorian newsprint and Pre-Code
+                      bonfires to paper-conservation chemistry and museum
+                      provenance.
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -1759,7 +1870,11 @@ export default function PodcastsPage() {
                 ).map((tab) => (
                   <button
                     key={tab.key}
-                    onClick={() => setSelectedCollection(tab.key)}
+                    onClick={() => {
+                      setSelectedCollection(tab.key);
+                      if (tab.key === "season-2") setHeroShowcaseSeason("season-2");
+                      else if (tab.key === "season-1") setHeroShowcaseSeason("season-1");
+                    }}
                     className={`px-3 py-1 rounded text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                       selectedCollection === tab.key
                         ? "bg-emerald-500 text-slate-950 border-emerald-400 font-semibold"
