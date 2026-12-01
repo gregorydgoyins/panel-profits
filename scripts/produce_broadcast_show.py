@@ -873,26 +873,28 @@ def produce_episode(show: dict, skip_upload: bool = False):
     b2_wav = read_wav_f32(ADS_DIR / f"{b2_key}_master.wav")
     b3_wav = read_wav_f32(ADS_DIR / f"{b3_key}_master.wav")
 
-    lead_sec = 3.0
+    lead_sec = 3.5
 
     def mix_part1(seg):
         lead = int(lead_sec * sr)
         out = np.zeros((lead + len(seg), 2), dtype=np.float32)
         out[lead:] = seg
-        # Use first 22 seconds of the season theme: 3s clean solo hook -> smooth duck under hosts -> silky fade out
-        n_in = min(int(22.0 * sr), len(theme), len(out))
+        # Use first 23.5 seconds of the season theme: 3.5s clean solo intro hook -> smooth cosine duck under hosts -> silky fade out
+        n_in = min(int(23.5 * sr), len(theme), len(out))
         t_arr = np.arange(n_in, dtype=np.float32) / sr
         env = np.zeros(n_in, dtype=np.float32)
-        env[t_arr < 3.0] = 0.58
-        m1 = (t_arr >= 3.0) & (t_arr < 6.0)
-        env[m1] = 0.58 - 0.46 * ((t_arr[m1] - 3.0) / 3.0)
-        m2 = (t_arr >= 6.0) & (t_arr < 15.5)
+        env[t_arr < lead_sec] = 0.62
+        m1 = (t_arr >= lead_sec) & (t_arr < lead_sec + 3.5)
+        f1 = (t_arr[m1] - lead_sec) / 3.5
+        env[m1] = 0.12 + (0.62 - 0.12) * 0.5 * (1.0 + np.cos(np.pi * f1))
+        m2 = (t_arr >= lead_sec + 3.5) & (t_arr < lead_sec + 13.5)
         env[m2] = 0.12
-        m3 = (t_arr >= 15.5) & (t_arr < 22.0)
-        env[m3] = 0.12 * (1.0 - (t_arr[m3] - 15.5) / 6.5)
-        # Gentle 0.2s attack at very start
-        fi = t_arr < 0.2
-        env[fi] *= (t_arr[fi] / 0.2)
+        m3 = (t_arr >= lead_sec + 13.5) & (t_arr < 23.5)
+        f3 = (t_arr[m3] - (lead_sec + 13.5)) / max(0.1, 23.5 - (lead_sec + 13.5))
+        env[m3] = 0.12 * 0.5 * (1.0 + np.cos(np.pi * f3))
+        # Gentle 0.18s attack at very start
+        fi = t_arr < 0.18
+        env[fi] *= (t_arr[fi] / 0.18)
         out[:n_in] += theme[:n_in] * env[:, None]
         fo = int(0.25 * sr)
         out[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
@@ -1129,6 +1131,22 @@ def produce_episode(show: dict, skip_upload: bool = False):
 
 SHOWS = [
     {
+        "id": "s1-ep01",
+        "season": 1,
+        "code": "S1 · EP 01",
+        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 1 PREMIERE  ·  EPISODE 01 OF 24",
+        "top_right": "SEASON 1 · EPISODE 01 · THE ROOM TEST",
+        "title": "The Room Test: From Ten-Cent Newsprint to Fine Art",
+        "subtitle": "Prologue & Chapter 1 · The Hand-Turkey Problem, 20-Lens BDAI & CE70 Benchmark",
+        "book_credit": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
+        "raw_src": Path("/Users/macuser/Downloads/Why_Ten-Cent_Comics_Sell_For_Millions.m4a"),
+        "chapter_html": None,
+        "archive_m4a": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_From_Newsprint_Relics_to_The_Room_Test_Master.m4a",
+        "archive_mp4": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_From_Newsprint_Relics_to_The_Room_Test_1080p.mp4",
+        "audio_obj": "s1-ep01-from-newsprint-relics-to-the-room-test.m4a",
+        "video_obj": "s1-ep01.mp4",
+    },
+    {
         "id": "s1-ep24",
         "season": 1,
         "code": "S1 · EP 24",
@@ -1153,7 +1171,7 @@ SHOWS = [
         "title": "The $6 Million Dime: Birth of Cultural Equity",
         "subtitle": "Book Two Prologue · Four Market Pathologies & Persistent Financial Civilization",
         "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_Action_Comics_Reached_Six_Million_Dollars.m4a"),
+        "raw_src": Path("/Users/macuser/Downloads/The_Wall_Street_Math_Behind_Rare_Comics.m4a"),
         "chapter_html": None,
         "archive_m4a": S2_ARCHIVE / "S2_Prologue_The_Emergence_Of_Cultural_Equity_Master.m4a",
         "archive_mp4": S2_ARCHIVE / "S2_Prologue_The_Emergence_Of_Cultural_Equity_1080p.mp4",
@@ -1249,7 +1267,7 @@ SHOWS = [
         "title": "Whispers, Rumors & Shockwaves: News and Catalyst Physics",
         "subtitle": "Book Two Chapter 6 · Attention Decay (ETA & KAPPA), Cascades & Overshoot",
         "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/The_Physics_of_Comic_Book_Pricing.m4a"),
+        "raw_src": Path("/Users/macuser/Downloads/How_News_Catalysts_Move_Market_Prices.m4a"),
         "chapter_html": PUB_ED / "BOOK_2_06_CHAPTER_06" / "Book_Two_Chapter_06_News_Catalysts_and_Information_Transmission_FINAL_PUBLICATION.html",
         "archive_m4a": S2_ARCHIVE / "S2_Ep06_Whispers_Rumors_And_Shockwaves_Master.m4a",
         "archive_mp4": S2_ARCHIVE / "S2_Ep06_Whispers_Rumors_And_Shockwaves_1080p.mp4",
@@ -1281,7 +1299,7 @@ SHOWS = [
         "title": "Inside the Machine: How Twenty-Five Firms Move a Crash",
         "subtitle": "Book Two Chapter 8 · Decision Doctrines, Syndicates, Crisis Desks & Capital Adequacy",
         "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_Corporate_Bureaucracy_Triggers_Market_Crashes.m4a"),
+        "raw_src": Path("/Users/macuser/Downloads/How_Institutional_Plumbing_Dictates_Market_Panics.m4a"),
         "chapter_html": PUB_ED / "BOOK_2_08_CHAPTER_08" / "Book_Two_Chapter_08_The_Twenty_Five_Institutional_Firms_and_Market_Civilization_FINAL_PUBLICATION.html",
         "archive_m4a": S2_ARCHIVE / "S2_Ep08_Inside_The_Machine_Twenty_Five_Firms_Master.m4a",
         "archive_mp4": S2_ARCHIVE / "S2_Ep08_Inside_The_Machine_Twenty_Five_Firms_1080p.mp4",

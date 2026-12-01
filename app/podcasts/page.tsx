@@ -138,8 +138,8 @@ const EPISODES: Episode[] = [
     duration: "42m 49s",
     slug: "s1-ep01-from-newsprint-relics-to-the-room-test",
     driveFileId: "1vn3oPIvINuNI9JFwvbhH0qe2IH_nbMXj",
-    videoFile: podcastVideoUrl("s1-ep01.mp4"),
-    audioFile: podcastAudioUrl("s1-ep01-from-newsprint-relics-to-the-room-test.m4a"),
+    videoFile: podcastVideoUrl("s1-ep01.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep01-from-newsprint-relics-to-the-room-test.m4a?v=5"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo open The Four-Color Vault with the Prologue and Chapter 1: why ten-cent disposable newsprint entered fine-art rooms, and how Panel Profits trains collectors in a 100% virtual-currency simulation with zero real money at risk.",
@@ -155,8 +155,8 @@ const EPISODES: Episode[] = [
     duration: "47m 14s",
     slug: "s1-ep02-genesis-1895-1955-platinum-golden-atomic",
     driveFileId: "1ZEWj5FflpgDbwdjHJLfWghNK3Hkmqz0k",
-    videoFile: podcastVideoUrl("s1-ep02.mp4"),
-    audioFile: podcastAudioUrl("s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a"),
+    videoFile: podcastVideoUrl("s1-ep02.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a?v=5"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo trace six foundational decades from Victorian newspaper strips and Platinum Age prototypes through Action Comics #1, wartime scrap drives, and the 1954 censorship crucible.",
@@ -172,8 +172,8 @@ const EPISODES: Episode[] = [
     duration: "44m 24s",
     slug: "s1-ep03-the-other-precious-metals",
     driveFileId: "1z-Wvs-1ZwMJb4XJNMCv2iOSPkndutwhJ",
-    videoFile: podcastVideoUrl("s1-ep03.mp4"),
-    audioFile: podcastAudioUrl("s1-ep03-the-other-precious-metals.m4a"),
+    videoFile: podcastVideoUrl("s1-ep03.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep03-the-other-precious-metals.m4a?v=5"),
     status: "live",
     description:
       "From Showcase #4 and the Marvel creative explosion to the 1970s Bronze Age, direct-market comic shops, and the emergence of the first institutional collector census and price-guide discipline.",
@@ -189,8 +189,8 @@ const EPISODES: Episode[] = [
     duration: "42m 32s",
     slug: "s1-ep04-the-modern-and-postmodern-ledger",
     driveFileId: "12elXWBXJpdi1QyDiXawrs9AZ5fsAxQdo",
-    videoFile: podcastVideoUrl("s1-ep04.mp4"),
-    audioFile: podcastAudioUrl("s1-ep04-the-modern-and-postmodern-ledger.m4a"),
+    videoFile: podcastVideoUrl("s1-ep04.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep04-the-modern-and-postmodern-ledger.m4a?v=5"),
     status: "live",
     description:
       "Dissecting the 1990s polybagged speculator bubble, the 1996 retail bust, third-party ultrasonic encapsulation in 2000, and how digital census ledgers reshaped modern sequential-art collecting.",
@@ -206,8 +206,8 @@ const EPISODES: Episode[] = [
     duration: "19m 51s",
     slug: "s1-ep05-the-secular-temple",
     driveFileId: "1ZUh7-O6ofdiajSdokmsbf8h4j_JwYXdW",
-    videoFile: podcastVideoUrl("s1-ep05.mp4"),
-    audioFile: podcastAudioUrl("s1-ep05-the-secular-temple.m4a"),
+    videoFile: podcastVideoUrl("s1-ep05.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep05-the-secular-temple.m4a?v=5"),
     status: "live",
     description:
       "How Panel Profits models a real financial exchange using 100% virtual game currency, simulated brokers, and simulated clients—so you practice reading market mechanics risk-free before ever buying real comics at auction.",
@@ -223,8 +223,8 @@ const EPISODES: Episode[] = [
     duration: "37m 22s",
     slug: "s1-ep06-the-ce70-index-and-derivatives",
     driveFileId: "16DXGIo_dTDmv4HGAl0VfR8rzvs5QHpKg",
-    videoFile: podcastVideoUrl("s1-ep06.mp4"),
-    audioFile: podcastAudioUrl("s1-ep06-the-ce70-index-and-derivatives.m4a"),
+    videoFile: podcastVideoUrl("s1-ep06.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep06-the-ce70-index-and-derivatives.m4a?v=5"),
     status: "live",
     description:
       "Inside the 70-comic CE70 benchmark and virtual-currency derivative contracts: how simulated options, futures, and index weighting mirror real institutional markets without a single real dollar changing hands.",
@@ -240,8 +240,8 @@ const EPISODES: Episode[] = [
     duration: "41m 03s",
     slug: "s1-ep07-non-linear-progression",
     driveFileId: "1XRLKmbQ_dCZXkenz519ieYccFOud8PrU",
-    videoFile: podcastVideoUrl("s1-ep07.mp4"),
-    audioFile: podcastAudioUrl("s1-ep07-non-linear-progression.m4a"),
+    videoFile: podcastVideoUrl("s1-ep07.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep07-non-linear-progression.m4a?v=5"),
     status: "live",
     description:
       "Why real collectible markets move in sudden non-linear regime shifts rather than smooth straight lines—and how practicing inside a zero-real-money simulation builds composure for real auction rooms.",
@@ -257,8 +257,8 @@ const EPISODES: Episode[] = [
     duration: "56m 08s",
     slug: "s1-ep08-the-university-and-the-trading-desk",
     driveFileId: "1FBqcCobmyluU4U3IDHjkrVOF3uF7xQ81",
-    videoFile: podcastVideoUrl("s1-ep08.mp4"),
-    audioFile: podcastAudioUrl("s1-ep08-the-university-and-the-trading-desk.m4a"),
+    videoFile: podcastVideoUrl("s1-ep08.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep08-the-university-and-the-trading-desk.m4a?v=5"),
     status: "live",
     description:
       "Just as commercial pilots master emergencies inside a Boeing 777 flight simulator before touching real passengers, Panel Profits pairs structured curriculum with simulated order-book execution using strictly virtual game funds.",
@@ -274,8 +274,8 @@ const EPISODES: Episode[] = [
     duration: "45m 30s",
     slug: "s1-ep09-career-authority-and-segregated-sheets",
     driveFileId: "1eomxrNcpdD1Fgfb5945G2VvvU_p-PelJ",
-    videoFile: podcastVideoUrl("s1-ep09.mp4"),
-    audioFile: podcastAudioUrl("s1-ep09-career-authority-and-segregated-sheets.m4a"),
+    videoFile: podcastVideoUrl("s1-ep09.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep09-career-authority-and-segregated-sheets.m4a?v=5"),
     status: "live",
     description:
       "How simulated institutional desks, fiduciary mandates, and segregated virtual balance sheets teach real-world position sizing and conflict-of-interest guardrails with zero real money changing hands.",
@@ -291,8 +291,8 @@ const EPISODES: Episode[] = [
     duration: "43m 06s",
     slug: "s1-ep10-the-twenty-five-firms",
     driveFileId: "1X0FOH8WGOVCsc14f-hin0pz37HdDCn9x",
-    videoFile: podcastVideoUrl("s1-ep10.mp4"),
-    audioFile: podcastAudioUrl("s1-ep10-the-twenty-five-firms.m4a"),
+    videoFile: podcastVideoUrl("s1-ep10.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep10-the-twenty-five-firms.m4a?v=5"),
     status: "live",
     description:
       "Meet the twenty-five simulated market institutions—market makers, custodians, research desks, and clearing entities modeled as realistic simulants so traders learn how real financial ecosystems interact.",
@@ -310,7 +310,7 @@ const EPISODES: Episode[] = [
     duration: "42m 49s",
     slug: "s1-ep11-financial-formulas-and-comic-market-mathematics",
     driveFileId: "1x9JemHMomspdpQCfAekqi4ATQNcuOftJ",
-    videoFile: podcastVideoUrl("s1-ep11.mp4"),
+    videoFile: podcastVideoUrl("s1-ep11.mp4?v=5"),
     status: "live",
     description:
       "Episode 11 of The Four-Color Vault, covering Chapter 11: replacement cost equations, survival probabilities, and quantitative scarcity math.",
@@ -326,7 +326,7 @@ const EPISODES: Episode[] = [
     duration: "47m 20s",
     slug: "s1-ep12-the-anatomy-of-sequential-assets",
     driveFileId: "1ZRDyGUwlaTFHgl_MWQiiz833LzqvBEmU",
-    videoFile: podcastVideoUrl("s1-ep12.mp4"),
+    videoFile: podcastVideoUrl("s1-ep12.mp4?v=5"),
     status: "live",
     description:
       "Episode 12 of The Four-Color Vault, covering Chapter 12: physical construction, grading bands, and census population geometry.",
@@ -342,7 +342,7 @@ const EPISODES: Episode[] = [
     duration: "44m 23s",
     slug: "s1-ep13-the-censorship-bonfires-and-the-1954-crucible",
     driveFileId: "1PgP8BGaNHcyko_b3TppYvVfcT-Zuxb84",
-    videoFile: podcastVideoUrl("s1-ep13.mp4"),
+    videoFile: podcastVideoUrl("s1-ep13.mp4?v=5"),
     status: "live",
     description:
       "Episode 13 of The Four-Color Vault, covering Chapter 13: Senate hearings, comic burnings, and the creation of pre-Code scarcity.",
@@ -358,7 +358,7 @@ const EPISODES: Episode[] = [
     duration: "42m 32s",
     slug: "s1-ep14-work-for-hire-creator-labor-and-ownership",
     driveFileId: "1pei4K0cTWP9eHhBj9TxUfQnu4n-Z8AZl",
-    videoFile: podcastVideoUrl("s1-ep14.mp4"),
+    videoFile: podcastVideoUrl("s1-ep14.mp4?v=5"),
     status: "live",
     description:
       "Episode 14 of The Four-Color Vault, covering Chapter 14: studio sweatshops, Siegel & Shuster's $130 check, and the battle over creator rights.",
@@ -374,7 +374,7 @@ const EPISODES: Episode[] = [
     duration: "19m 50s",
     slug: "s1-ep15-the-chemistry-of-decay",
     driveFileId: "1SV_rINhWguN-TAIafM6Lt_O6Of672czq",
-    videoFile: podcastVideoUrl("s1-ep15.mp4"),
+    videoFile: podcastVideoUrl("s1-ep15.mp4?v=5"),
     status: "live",
     description:
       "Episode 15 of The Four-Color Vault, covering Chapter 15: acidic wood-pulp paper, lignin oxidation, and archival preservation science.",
@@ -390,7 +390,7 @@ const EPISODES: Episode[] = [
     duration: "37m 21s",
     slug: "s1-ep16-the-counterfeit-underworld",
     driveFileId: "1459ETMzvsriS4JJK-SQJqXC013WW6Tpv",
-    videoFile: podcastVideoUrl("s1-ep16.mp4"),
+    videoFile: podcastVideoUrl("s1-ep16.mp4?v=5"),
     status: "live",
     description:
       "Episode 16 of The Four-Color Vault, covering Chapter 16: restoration detection, forged signatures, and forensic verification.",
@@ -406,7 +406,7 @@ const EPISODES: Episode[] = [
     duration: "41m 02s",
     slug: "s1-ep17-from-newsstand-to-direct-market",
     driveFileId: "1nsvBxrP7ZGrknHLM3MGCGSgmYnHAP5Q9",
-    videoFile: podcastVideoUrl("s1-ep17.mp4"),
+    videoFile: podcastVideoUrl("s1-ep17.mp4?v=5"),
     status: "live",
     description:
       "Episode 17 of The Four-Color Vault, covering Chapter 17: Phil Seuling's non-returnable direct market revolution and distribution cartels.",
@@ -422,7 +422,7 @@ const EPISODES: Episode[] = [
     duration: "56m 08s",
     slug: "s1-ep18-the-name-as-currency",
     driveFileId: "1w4XXUpLPgThvwoXdjtmn540X5zyiob5W",
-    videoFile: podcastVideoUrl("s1-ep18.mp4"),
+    videoFile: podcastVideoUrl("s1-ep18.mp4?v=5"),
     status: "live",
     description:
       "Episode 18 of The Four-Color Vault, covering Chapter 18: signature provenance and how modern art turned authorship into legal tender.",
@@ -438,7 +438,7 @@ const EPISODES: Episode[] = [
     duration: "45m 29s",
     slug: "s1-ep19-the-surrealist-convergence",
     driveFileId: "1vGfQYIJeWxVkyx0qdLYldIl7eaXaXLdw",
-    videoFile: podcastVideoUrl("s1-ep19.mp4"),
+    videoFile: podcastVideoUrl("s1-ep19.mp4?v=5"),
     status: "live",
     description:
       "Episode 19 of The Four-Color Vault, covering Chapter 19: Salvador Dalí, Disney's Destino, and authentication lessons from the surrealist market.",
@@ -454,7 +454,7 @@ const EPISODES: Episode[] = [
     duration: "43m 06s",
     slug: "s1-ep20-the-ben-day-mirage",
     driveFileId: "1PpHmtgWwIn1v9xfM4CSSFn7wA6AJlqh2",
-    videoFile: podcastVideoUrl("s1-ep20.mp4"),
+    videoFile: podcastVideoUrl("s1-ep20.mp4?v=5"),
     status: "live",
     description:
       "Episode 20 of The Four-Color Vault, covering Chapter 20: appropriated comic panels, Ben-Day grids, and museum valuation arbitrage.",
@@ -470,7 +470,7 @@ const EPISODES: Episode[] = [
     duration: "46m 15s",
     slug: "s1-ep21-the-pop-vitrine-and-the-warhol-comic-machine",
     driveFileId: "1TkKOhiMn_cJtiN0H2OpEscLsVLjPr1yD",
-    videoFile: podcastVideoUrl("s1-ep21.mp4"),
+    videoFile: podcastVideoUrl("s1-ep21.mp4?v=5"),
     status: "live",
     description:
       "Episode 21 of The Four-Color Vault, covering Chapter 21: Andy Warhol's Superman and Dick Tracy paintings and the Factory assembly line.",
@@ -486,7 +486,7 @@ const EPISODES: Episode[] = [
     duration: "41m 50s",
     slug: "s1-ep22-cosmic-pop-to-subway-chalk",
     driveFileId: "1Wep-Sd0InE_OKmiaxdgeNXBRQWwdKdYa",
-    videoFile: podcastVideoUrl("s1-ep22.mp4"),
+    videoFile: podcastVideoUrl("s1-ep22.mp4?v=5"),
     status: "live",
     description:
       "Episode 22 of The Four-Color Vault, covering Chapter 22: how Keith Haring beat art-market dilution while Peter Max flooded supply.",
@@ -502,7 +502,7 @@ const EPISODES: Episode[] = [
     duration: "56m 31s",
     slug: "s1-ep23-this-is-not-the-pipe",
     driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
-    videoFile: podcastVideoUrl("s1-ep23.mp4"),
+    videoFile: podcastVideoUrl("s1-ep23.mp4?v=5"),
     status: "live",
     description:
       "Episode 23 of The Four-Color Vault, covering Chapter 23: shredded Sotheby's art, Nicolas Cage's stolen Action #1, and institutional mythmaking.",
@@ -518,8 +518,8 @@ const EPISODES: Episode[] = [
     duration: "44m 19s",
     slug: "s1-ep24-comics-to-comics-the-final-assertion",
     driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
-    videoFile: podcastVideoUrl("s1-ep24.mp4?v=4"),
-    audioFile: podcastAudioUrl("s1-ep24-comics-to-comics-the-final-assertion.m4a?v=4"),
+    videoFile: podcastVideoUrl("s1-ep24.mp4?v=5"),
+    audioFile: podcastAudioUrl("s1-ep24-comics-to-comics-the-final-assertion.m4a?v=5"),
     status: "live",
     description:
       "Marcus Vance and Dr. Elena Rostovo close Season 1 of The Architecture of Sequential Art Equities: measuring comics against comics, the six native laws, the CE70, PPiX 100, the Five-Pillar Final Assertion, and the bridge to Book Two.",

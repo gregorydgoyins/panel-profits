@@ -53,6 +53,10 @@ sys.path.insert(0, str(BOOK_BUILDER))
 
 # Cumulative Cross-Episode Variable Origin Ledger (piggybacks Prologue -> Ch. 8)
 CUMULATIVE_VARIABLE_LEDGER = {
+    "s1-ep01": [
+        "BDAI — Barnes-Dewey Aesthetic Index (20 independent analytical lenses for The Room Test, Book One, Ch. 1)",
+        "CE70 — Sovereign 70-seat blue-chip sequential art index across Nine Canonical Publishing Eras (Book One, Ch. 1)",
+    ],
     "s1-ep24": [
         "CE70 — Sovereign 70-seat blue-chip sequential art index (Book One, Ch. 24)",
         "PPiX 100 — Broad 100-issue market benchmark (Book One, Ch. 24)",
@@ -114,6 +118,13 @@ CUMULATIVE_VARIABLE_LEDGER = {
 }
 
 EPISODE_META = {
+    "s1-ep01": {
+        "order": -1, "season": 1, "code": "S1 · EP 01",
+        "title": "The Room Test: From Ten-Cent Newsprint to Fine Art",
+        "book_title": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
+        "eqlib": None,
+        "chapter_html": None,
+    },
     "s1-ep24": {
         "order": 0, "season": 1, "code": "S1 · EP 24",
         "title": "The Final Assertion: Measuring Comics Against Comics",
