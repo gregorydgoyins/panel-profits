@@ -1264,7 +1264,7 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-amber-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/season2-booth-dialogue.jpg"
+                        src="/brand/season2-booth-dialogue.jpg?v=2"
                         alt="Marcus Vance and Dr. Elena Rostovo in the Season 2 broadcast booth"
                         className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover:scale-[1.03]"
                         loading="eager"
@@ -1295,7 +1295,7 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-emerald-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/season2-holding-book.jpg"
+                        src="/brand/season2-holding-book.jpg?v=2"
                         alt="Marcus Vance and Dr. Elena Rostovo holding Panel Profits Book Two"
                         className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover:scale-[1.03]"
                         loading="eager"
@@ -1328,7 +1328,7 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-emerald-500/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/host-marcus-vance.jpg"
+                        src="/brand/host-marcus-vance.jpg?v=2"
                         alt="Marcus Vance — Co-Host of The Four-Color Vault"
                         className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
                         loading="eager"
@@ -1361,7 +1361,7 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-amber-400/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/host-elena-rostovo.jpg"
+                        src="/brand/host-elena-rostovo.jpg?v=2"
                         alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
                         className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
                         loading="eager"
