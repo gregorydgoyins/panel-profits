@@ -1757,12 +1757,427 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ==============================================================================
+# 7B. PPTX -> 1098x594 PNG EXPORTER + WHISPER CUE SYNC + 2s PREZI ZOOM TRACK
+# ==============================================================================
+PREZI_W, PREZI_H = 1098, 594
+
+
+def export_pptx_to_pngs_1098x594(pptx_path: Path, out_dir: Path) -> list[dict]:
+    """Parse ANY .pptx via Python stdlib (zipfile + ElementTree — zero external deps!)
+    and render each slide via headless Chrome to a razor-sharp 1098x594 PNG."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ns = {
+        "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
+        "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
+        "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+        "rel": "http://schemas.openxmlformats.org/package/2006/relationships",
+    }
+
+    with zipfile.ZipFile(pptx_path, "r") as zf:
+        pres_xml = ET.fromstring(zf.read("ppt/presentation.xml"))
+        sld_sz = pres_xml.find("p:sldSz", ns)
+        sw_emu = int(sld_sz.attrib.get("cx", "12192000")) if sld_sz is not None else 12192000
+        sh_emu = int(sld_sz.attrib.get("cy", "6596380")) if sld_sz is not None else 6596380
+        sx = PREZI_W / float(sw_emu)
+        sy = PREZI_H / float(sh_emu)
+        pt_scale = (PREZI_W / (sw_emu / 914400.0)) / 72.0  # exact CSS px per PowerPoint pt
+
+        rels_xml = ET.fromstring(zf.read("ppt/_rels/presentation.xml.rels"))
+        rid_to_target = {
+            el.attrib["Id"]: el.attrib["Target"]
+            for el in rels_xml.findall("rel:Relationship", ns)
+        }
+        sld_ids = pres_xml.findall(".//p:sldIdLst/p:sldId", ns)
+        slide_paths = []
+        for sid in sld_ids:
+            rid = sid.attrib.get(f"{{{ns['r']}}}id", "")
+            tgt = rid_to_target.get(rid, "")
+            if tgt:
+                slide_paths.append("ppt/" + tgt.lstrip("/"))
+
+        exported = []
+        for idx, spath in enumerate(slide_paths):
+            sxml = ET.fromstring(zf.read(spath))
+            # Load slide-level relationships for any embedded images
+            srels_path = spath.replace("ppt/slides/", "ppt/slides/_rels/") + ".rels"
+            srels = {}
+            if srels_path in zf.namelist():
+                sr_xml = ET.fromstring(zf.read(srels_path))
+                for el in sr_xml.findall("rel:Relationship", ns):
+                    srels[el.attrib["Id"]] = el.attrib["Target"]
+
+            # Background fill
+            bg_hex = "#0a0f1c"
+            bg_srgb = sxml.find(".//p:bg//a:solidFill/a:srgbClr", ns)
+            if bg_srgb is not None and bg_srgb.attrib.get("val"):
+                bg_hex = "#" + bg_srgb.attrib["val"]
+
+            layers_html = []
+            text_chunks = []
+
+            sp_tree = sxml.find(".//p:cSld/p:spTree", ns)
+            if sp_tree is not None:
+                for child in list(sp_tree):
+                    tag_local = child.tag.split("}")[-1]
+                    if tag_local == "pic":
+                        xfrm = child.find(".//p:spPr/a:xfrm", ns)
+                        blip = child.find(".//a:blip", ns)
+                        if xfrm is None or blip is None:
+                            continue
+                        off = xfrm.find("a:off", ns)
+                        ext = xfrm.find("a:ext", ns)
+                        if off is None or ext is None:
+                            continue
+                        x = float(off.attrib.get("x", 0)) * sx
+                        y = float(off.attrib.get("y", 0)) * sy
+                        w = float(ext.attrib.get("cx", 0)) * sx
+                        h = float(ext.attrib.get("cy", 0)) * sy
+                        rid = blip.attrib.get(f"{{{ns['r']}}}embed", "")
+                        tgt = srels.get(rid, "")
+                        mpath = os.path.normpath(os.path.join(os.path.dirname(spath), tgt)).replace("\\", "/")
+                        if mpath in zf.namelist():
+                            raw = zf.read(mpath)
+                            ext_m = "png" if mpath.lower().endswith(".png") else "jpeg"
+                            uri = f"data:image/{ext_m};base64," + base64.b64encode(raw).decode("ascii")
+                            layers_html.append(
+                                f'<img src="{uri}" style="position:absolute;left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px;object-fit:contain;" />'
+                            )
+                        continue
+
+                    if tag_local != "sp":
+                        continue
+                    sp_pr = child.find("p:spPr", ns)
+                    if sp_pr is None:
+                        continue
+                    xfrm = sp_pr.find("a:xfrm", ns)
+                    if xfrm is None:
+                        continue
+                    off = xfrm.find("a:off", ns)
+                    ext = xfrm.find("a:ext", ns)
+                    if off is None or ext is None:
+                        continue
+                    x = float(off.attrib.get("x", 0)) * sx
+                    y = float(off.attrib.get("y", 0)) * sy
+                    w = float(ext.attrib.get("cx", 0)) * sx
+                    h = float(ext.attrib.get("cy", 0)) * sy
+
+                    # Shape fill & outline
+                    fill_css = "background:transparent;"
+                    sfill = sp_pr.find("a:solidFill/a:srgbClr", ns)
+                    if sfill is not None and sfill.attrib.get("val"):
+                        fill_css = f"background:#{sfill.attrib['val']};"
+
+                    border_css = ""
+                    ln = sp_pr.find("a:ln", ns)
+                    if ln is not None and ln.find("a:noFill", ns) is None:
+                        lclr = ln.find("a:solidFill/a:srgbClr", ns)
+                        if lclr is not None and lclr.attrib.get("val"):
+                            lw_emu = int(ln.attrib.get("w", "12700"))
+                            lw_px = max(1.0, (lw_emu / 12700.0) * pt_scale)
+                            border_css = f"border:{lw_px:.1f}px solid #{lclr.attrib['val']};border-radius:10px;"
+
+                    # Text body paragraphs
+                    p_html = []
+                    tx_body = child.find("p:txBody", ns)
+                    if tx_body is not None:
+                        for para in tx_body.findall("a:p", ns):
+                            ppr = para.find("a:pPr", ns)
+                            def_rpr = ppr.find("a:defRPr", ns) if ppr is not None else None
+                            spc_after = 0.0
+                            if ppr is not None:
+                                sa = ppr.find("a:spcAft/a:spcPts", ns)
+                                if sa is not None and sa.attrib.get("val"):
+                                    spc_after = (int(sa.attrib["val"]) / 100.0) * pt_scale
+                            align_css = ""
+                            if ppr is not None and ppr.attrib.get("algn"):
+                                amap = {"ctr": "center", "r": "right", "l": "left"}
+                                align_css = f"text-align:{amap.get(ppr.attrib['algn'], 'left')};"
+
+                            runs = para.findall("a:r", ns)
+                            spans = []
+                            para_txt_parts = []
+                            for r in runs:
+                                t_el = r.find("a:t", ns)
+                                if t_el is None or not t_el.text:
+                                    continue
+                                rtxt = fix_canon_spelling(t_el.text)
+                                para_txt_parts.append(rtxt)
+                                rpr = r.find("a:rPr", ns)
+                                src_pr = rpr if rpr is not None else def_rpr
+                                fsz_px = 18.0
+                                fbold = "400"
+                                fcol = "#f5f7fa"
+                                if src_pr is not None:
+                                    if src_pr.attrib.get("sz"):
+                                        fsz_px = (int(src_pr.attrib["sz"]) / 100.0) * pt_scale
+                                    elif def_rpr is not None and def_rpr.attrib.get("sz"):
+                                        fsz_px = (int(def_rpr.attrib["sz"]) / 100.0) * pt_scale
+                                    if src_pr.attrib.get("b") == "1" or (def_rpr is not None and def_rpr.attrib.get("b") == "1"):
+                                        fbold = "700"
+                                    clr = src_pr.find("a:solidFill/a:srgbClr", ns)
+                                    if clr is None and def_rpr is not None:
+                                        clr = def_rpr.find("a:solidFill/a:srgbClr", ns)
+                                    if clr is not None and clr.attrib.get("val"):
+                                        fcol = "#" + clr.attrib["val"]
+                                spans.append(
+                                    f'<span style="font-size:{fsz_px:.1f}px;font-weight:{fbold};color:{fcol};">{html_mod.escape(rtxt)}</span>'
+                                )
+                            if para_txt_parts:
+                                text_chunks.append("".join(para_txt_parts))
+                                p_html.append(
+                                    f'<div style="line-height:1.28;margin-bottom:{spc_after:.1f}px;{align_css}">{"".join(spans)}</div>'
+                                )
+
+                    layers_html.append(
+                        f'<div style="position:absolute;left:{x:.1f}px;top:{y:.1f}px;width:{w:.1f}px;height:{h:.1f}px;{fill_css}{border_css}overflow:hidden;">{"".join(p_html)}</div>'
+                    )
+
+            html_doc = f"""<!doctype html>
+<html><head><meta charset="utf-8"><style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{
+  width: {PREZI_W}px; height: {PREZI_H}px; overflow: hidden;
+  background: {bg_hex}; position: relative;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}}
+</style></head><body>{''.join(layers_html)}</body></html>"""
+            png_path = out_dir / f"pptx_slide_{idx+1:02d}_1098x594.png"
+            _chrome_screenshot(html_doc, PREZI_W, PREZI_H, png_path)
+            exported.append({
+                "idx": idx,
+                "png": str(png_path),
+                "text": " | ".join(text_chunks[:8]),
+            })
+
+    print(f"[PPTX] Exported {len(exported)} slides from {pptx_path.name} -> {PREZI_W}x{PREZI_H} PNGs.", flush=True)
+    return exported
+
+
+def sync_pptx_slides_to_whisper(
+    pptx_slides: list[dict],
+    tx: dict,
+    right_slides: list[dict],
+    time_offset: float,
+    total_dur: float,
+    cache_path: Path,
+    force: bool = False,
+) -> list[dict]:
+    """Use GPT-4o to align every .pptx slide to its exact Whisper transcript trigger cue,
+    synced alongside the Top-Right Museum Exhibit Cards."""
+    if cache_path.exists() and not force:
+        return json.loads(cache_path.read_text(encoding="utf8"))
+
+    dur = float(tx["duration_sec"])
+    segs = tx.get("segments") or []
+    # Sample/compress transcript cleanly so GPT-4o sees the full episode arc
+    tx_lines = [f"[{s['start']:.1f}s] {s['text']}" for s in segs]
+    tx_blob = "\n".join(tx_lines)
+    if len(tx_blob) > 42000:
+        step = max(1, len(tx_lines) // 450)
+        tx_blob = "\n".join(tx_lines[::step])
+
+    right_summary = "\n".join(
+        f"  [{r['start_sec']:.1f}s..{r['end_sec']:.1f}s] {r['kicker']} — {r['headline']}"
+        for r in right_slides
+    )
+    deck_summary = "\n".join(
+        f"  Slide {s['idx']+1}: {s['text'][:240]}"
+        for s in pptx_slides
+    )
+
+    prompt = f"""You are syncing a {len(pptx_slides)}-slide presentation deck to a {dur:.1f}-second podcast transcript for "The Four-Color Vault".
+
+PPTX SLIDES (in order 1..{len(pptx_slides)}):
+{deck_summary}
+
+TOP-RIGHT MUSEUM EXHIBIT CARD TIMELINE (already synced to the audio):
+{right_summary}
+
+TASK:
+Assign an exact `trigger_sec` (float seconds in raw audio time, from 0.0 to {dur - 30.0:.1f}) for EACH slide 1..{len(pptx_slides)} so that:
+- Slide 1 triggers at `8.0` (immediately when the title card ends).
+- Each subsequent slide triggers at the exact moment in the Whisper transcript where the hosts begin discussing that slide's topic (and when helpful, snapped cleanly near the matching Top-Right Exhibit Card transition!).
+- If the final slide is a toolkit / CTA / outro slide, trigger it when the hosts enter the final commercial/closing section (or ~90–120s before the end).
+- Timestamps MUST be strictly increasing with at least 20s between slides.
+
+Return ONLY valid JSON: {{"cues": [{{"slide_num": 1, "trigger_sec": 8.0, "reason": "..."}}]}}
+
+TRANSCRIPT:
+{tx_blob}
+"""
+    body = json.dumps({
+        "model": "gpt-4o",
+        "temperature": 0.15,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "You align presentation slide cues to podcast Whisper timestamps in strict JSON."},
+            {"role": "user", "content": prompt},
+        ],
+    }).encode("utf8")
+    req = urllib.request.Request(
+        "https://api.openai.com/v1/chat/completions",
+        data=body,
+        method="POST",
+        headers={"Authorization": f"Bearer {OPENAI_KEY}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        raw = json.loads(resp.read().decode("utf8"))
+    raw_cues = json.loads(raw["choices"][0]["message"]["content"]).get("cues") or []
+    by_num = {int(c["slide_num"]): float(c["trigger_sec"]) for c in raw_cues if "slide_num" in c}
+
+    # Build sanitized monotonic broadcast-time cues (adding time_offset!)
+    title_hold = time_offset + 8.0
+    n = len(pptx_slides)
+    out = []
+    for i, s in enumerate(pptx_slides):
+        if i == 0:
+            t_b = title_hold
+        else:
+            raw_t = by_num.get(i + 1, (dur * i) / n)
+            t_b = max(out[-1]["trigger_sec"] + 20.0, min(total_dur - (n - i) * 20.0, raw_t + time_offset))
+        out.append({
+            "idx": i,
+            "slide_num": i + 1,
+            "png": s["png"],
+            "trigger_sec": round(t_b, 2),
+            "text": s["text"][:140],
+        })
+    cache_path.write_text(json.dumps(out, indent=2), encoding="utf8")
+    for c in out:
+        print(f"  [PPTX CUE] Slide {c['slide_num']:02d} @ {c['trigger_sec']:7.1f}s ({c['trigger_sec']/60:5.2f}m) | {c['text'][:72]}", flush=True)
+    return out
+
+
+def _zoom_crop_pil(im: Image.Image, scale: float) -> Image.Image:
+    """Scale image smoothly around center to exact PREZI_W x PREZI_H (scale > 1 zooms in, scale < 1 zooms out onto BG)."""
+    if abs(scale - 1.0) < 1e-4:
+        return im
+    nw = max(16, int(round(PREZI_W * scale)))
+    nh = max(16, int(round(PREZI_H * scale)))
+    scaled = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    if scale > 1.0:
+        x0 = (nw - PREZI_W) // 2
+        y0 = (nh - PREZI_H) // 2
+        return scaled.crop((x0, y0, x0 + PREZI_W, y0 + PREZI_H))
+    canvas = Image.new("RGB", (PREZI_W, PREZI_H), (10, 15, 28))
+    x0 = (PREZI_W - nw) // 2
+    y0 = (PREZI_H - nh) // 2
+    canvas.paste(scaled, (x0, y0))
+    return canvas
+
+
+def build_prezi_zoom_track_mp4(
+    pptx_cues: list[dict],
+    title_hold: float,
+    total_dur: float,
+    out_mp4: Path,
+    work_dir: Path,
+    zoom_sec: float = 2.0,
+    fps: int = 24,
+):
+    """Build a crisp 1098x594 @ 24fps Top-Left Prezi video track:
+      - Smooth 2.0-second cubic-ease-out Prezi zoom-in transition on EVERY slide trigger!
+      - Clean static hold of each 1098x594 slide PNG until the next Whisper section cue fires."""
+    seg_dir = work_dir / "prezi_zoom_segs"
+    if seg_dir.exists():
+        shutil.rmtree(seg_dir, ignore_errors=True)
+    seg_dir.mkdir(parents=True, exist_ok=True)
+
+    concat_list = []
+    # Pre-title-hold silent dark placeholder (overlay is disabled before title_hold anyway)
+    dark_png = seg_dir / "dark_1098x594.png"
+    Image.new("RGB", (PREZI_W, PREZI_H), (4, 7, 15)).save(dark_png, "PNG")
+    if title_hold > 0.05:
+        p_pre = seg_dir / "seg_00_pre.mp4"
+        subprocess.check_call([
+            FFMPEG, "-y", "-v", "error", "-loop", "1", "-t", f"{title_hold:.3f}", "-i", str(dark_png),
+            "-r", str(fps), "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1200k", "-pix_fmt", "yuv420p",
+            str(p_pre),
+        ])
+        concat_list.append(p_pre)
+
+    imgs = [Image.open(c["png"]).convert("RGB").resize((PREZI_W, PREZI_H), Image.Resampling.LANCZOS) for c in pptx_cues]
+    dark_im = Image.new("RGB", (PREZI_W, PREZI_H), (10, 15, 28))
+    n_zoom_frames = max(2, int(round(zoom_sec * fps)))
+
+    for i, cue in enumerate(pptx_cues):
+        t_start = float(cue["trigger_sec"])
+        t_end = float(pptx_cues[i + 1]["trigger_sec"]) if i + 1 < len(pptx_cues) else total_dur
+        seg_dur = max(0.5, t_end - t_start)
+        z_dur = min(zoom_sec, seg_dur * 0.6)
+        z_frames = max(2, int(round(z_dur * fps)))
+
+        prev_im = dark_im if i == 0 else imgs[i - 1]
+        cur_im = imgs[i]
+
+        # 1. Render buttery 2.0-second Prezi zoom-in transition clip
+        z_mp4 = seg_dir / f"seg_{i+1:02d}_zoom.mp4"
+        proc = subprocess.Popen(
+            [
+                FFMPEG, "-y", "-v", "error",
+                "-f", "rawvideo", "-vcodec", "rawvideo",
+                "-s", f"{PREZI_W}x{PREZI_H}", "-pix_fmt", "rgb24", "-r", str(fps),
+                "-i", "-",
+                "-r", str(fps), "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "2200k", "-pix_fmt", "yuv420p",
+                str(z_mp4),
+            ],
+            stdin=subprocess.PIPE,
+        )
+        for fi in range(z_frames):
+            p = fi / max(1, z_frames - 1)
+            # Smooth cubic ease-out
+            u = 1.0 - (1.0 - p) ** 3
+            # Outgoing slide dives forward (1.00 -> 1.14) while incoming slide zooms cleanly into focus (0.84 -> 1.00)
+            out_f = _zoom_crop_pil(prev_im, 1.0 + 0.14 * u)
+            in_f = _zoom_crop_pil(cur_im, 0.84 + 0.16 * u)
+            blended = Image.blend(out_f, in_f, float(u))
+            proc.stdin.write(blended.tobytes())
+        proc.stdin.close()
+        if proc.wait() != 0:
+            raise RuntimeError(f"Prezi zoom clip {i+1} failed")
+        concat_list.append(z_mp4)
+
+        # 2. Clean static hold clip until next section cue fires
+        hold_dur = max(0.0, seg_dur - (z_frames / fps))
+        if hold_dur > 0.04:
+            h_mp4 = seg_dir / f"seg_{i+1:02d}_hold.mp4"
+            subprocess.check_call([
+                FFMPEG, "-y", "-v", "error", "-loop", "1", "-t", f"{hold_dur:.3f}", "-i", str(cue["png"]),
+                "-r", str(fps), "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1400k", "-pix_fmt", "yuv420p",
+                str(h_mp4),
+            ])
+            concat_list.append(h_mp4)
+
+    cfile = seg_dir / "prezi_concat.txt"
+    cfile.write_text("\n".join(f"file '{p}'" for p in concat_list) + "\n", encoding="utf8")
+    subprocess.check_call([
+        FFMPEG, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(cfile),
+        "-c", "copy", str(out_mp4),
+    ])
+    print(f"[PREZI] Built {out_mp4.name} ({len(pptx_cues)} slides with {zoom_sec:.1f}s zoom-in transitions).", flush=True)
+
+
+# ==============================================================================
 # 8. FULL UNCUT V3 EPISODE PRODUCER
 # ==============================================================================
-def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Path, force_deck: bool = False, prezi_left_window: bool = False):
+def produce_v3_uncut_episode(
+    audio_src: Path,
+    show: dict,
+    out_mp4: Path,
+    work_dir: Path,
+    force_deck: bool = False,
+    prezi_left_window: bool = False,
+    pptx_deck: Path | None = None,
+):
     t_all = time.time()
     work_dir.mkdir(parents=True, exist_ok=True)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    if pptx_deck is not None:
+        prezi_left_window = True
 
     # 1. Broadcast-normalize UNCUT audio (-16 LUFS) + master with Season 1 Intro (8s) & Final-Chord Outro (10s)
     norm_wav = work_dir / "uncut_speech_norm.wav"
@@ -1847,36 +2262,76 @@ def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_di
     # 6. Render 4 website hover rim-light host bar templates + live Season-1 moving sound-meter bar video
     tpl_dir = work_dir / "v3_host_templates"
     tpl_dir.mkdir(parents=True, exist_ok=True)
-    templates = render_v3_host_bar_templates(tpl_dir)
     bar_mp4 = work_dir / "lower_console_bar_v3.mp4"
-    render_v3_lower_bar_video(mixed_arr, 44100, turns, time_offset, speech_dur, templates, bar_mp4, fps=12)
+    if not (bar_mp4.exists() and bar_mp4.stat().st_size > 1_000_000 and abs(probe_duration(bar_mp4) - total_dur) < 2.0):
+        templates = render_v3_host_bar_templates(tpl_dir)
+        render_v3_lower_bar_video(mixed_arr, 44100, turns, time_offset, speech_dur, templates, bar_mp4, fps=12)
+    else:
+        print(f"[BAR] Reusing cached lower console bar ({bar_mp4.name}).", flush=True)
 
     # 7. Build per-host pixel-locked ASS subtitles underneath each talking head
     sub_ass = work_dir / "per_host_subtitles_v3.ass"
     build_per_host_ass(labeled_words, time_offset, sub_ass, total_dur)
     ass_esc = str(sub_ass).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 
+    # 7B. Optional automated PPTX -> 1098x594 Prezi zoom-in left-window track!
+    prezi_mp4 = None
+    if pptx_deck is not None:
+        pptx_png_dir = work_dir / "pptx_slides_1098x594"
+        pptx_slides = export_pptx_to_pngs_1098x594(pptx_deck, pptx_png_dir)
+        cues_cache = work_dir / f"pptx_cues_{pptx_deck.stem}.json"
+        pptx_cues = sync_pptx_slides_to_whisper(
+            pptx_slides, tx, slides, time_offset, total_dur, cues_cache, force=force_deck
+        )
+        prezi_mp4 = work_dir / "prezi_left_track_1098x594.mp4"
+        build_prezi_zoom_track_mp4(pptx_cues, title_hold, total_dur, prezi_mp4, work_dir, zoom_sec=2.0, fps=24)
+
     # 8. Final single-pass Apple Silicon VideoToolbox 1080p composite!
     print(f"[RENDER] Compositing final 1080p V3 broadcast -> {out_mp4}...", flush=True)
-    fc = (
-        f"[0:v]fps=24,format=yuv420p[top];"
-        f"[1:v]fps=24,format=yuv420p[bar];"
-        f"[top][bar]vstack=inputs=2,ass='{ass_esc}',format=yuv420p[v]"
-    )
-    subprocess.check_call([
-        FFMPEG, "-y", "-v", "error",
-        "-f", "concat", "-safe", "0", "-i", str(top_concat),
-        "-i", str(bar_mp4),
-        "-i", str(master_wav),
-        "-filter_complex", fc,
-        "-map", "[v]", "-map", "2:a",
-        "-t", f"{total_dur:.3f}",
-        "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1850k", "-pix_fmt", "yuv420p",
-        "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
-        "-movflags", "+faststart",
-        "-shortest",
-        str(out_mp4),
-    ])
+    if prezi_mp4 is not None:
+        fc = (
+            f"[0:v]fps=24,format=yuv420p[top_bg];"
+            f"[3:v]fps=24,format=yuv420p[prezi];"
+            f"[top_bg][prezi]overlay=48:82:enable='gte(t,{title_hold:.3f})':shortest=1[top];"
+            f"[1:v]fps=24,format=yuv420p[bar];"
+            f"[top][bar]vstack=inputs=2,ass='{ass_esc}',format=yuv420p[v]"
+        )
+        cmd = [
+            FFMPEG, "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", str(top_concat),
+            "-i", str(bar_mp4),
+            "-i", str(master_wav),
+            "-i", str(prezi_mp4),
+            "-filter_complex", fc,
+            "-map", "[v]", "-map", "2:a",
+            "-t", f"{total_dur:.3f}",
+            "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1850k", "-pix_fmt", "yuv420p",
+            "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+            "-movflags", "+faststart",
+            "-shortest",
+            str(out_mp4),
+        ]
+    else:
+        fc = (
+            f"[0:v]fps=24,format=yuv420p[top];"
+            f"[1:v]fps=24,format=yuv420p[bar];"
+            f"[top][bar]vstack=inputs=2,ass='{ass_esc}',format=yuv420p[v]"
+        )
+        cmd = [
+            FFMPEG, "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", str(top_concat),
+            "-i", str(bar_mp4),
+            "-i", str(master_wav),
+            "-filter_complex", fc,
+            "-map", "[v]", "-map", "2:a",
+            "-t", f"{total_dur:.3f}",
+            "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1850k", "-pix_fmt", "yuv420p",
+            "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+            "-movflags", "+faststart",
+            "-shortest",
+            str(out_mp4),
+        ]
+    subprocess.check_call(cmd)
     mb = out_mp4.stat().st_size / (1024 * 1024)
     print(f"[DONE] {out_mp4.name}: {total_dur/60:.2f}m | {mb:.1f} MB | elapsed {time.time() - t_all:.1f}s", flush=True)
 
@@ -1896,6 +2351,7 @@ def main():
     ap.add_argument("--season", type=int, default=1)
     ap.add_argument("--force-deck", action="store_true")
     ap.add_argument("--prezi-left-window", action="store_true", help="Leave top-left viewport open (dark framed) for Prezi overlay while right museum exhibits run automatically")
+    ap.add_argument("--pptx-deck", default=None, help="Path to .pptx deck to export to 1098x594 PNGs and render inside Top-Left Window (x=48, y=82) with smooth 2s Prezi zoom-in transitions")
     args = ap.parse_args()
 
     show = {
@@ -1910,7 +2366,9 @@ def main():
     }
     produce_v3_uncut_episode(
         Path(args.audio), show, Path(args.out), Path(args.work),
-        force_deck=args.force_deck, prezi_left_window=args.prezi_left_window,
+        force_deck=args.force_deck,
+        prezi_left_window=args.prezi_left_window,
+        pptx_deck=Path(args.pptx_deck) if args.pptx_deck else None,
     )
 
 
