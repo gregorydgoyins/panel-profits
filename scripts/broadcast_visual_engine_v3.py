@@ -479,7 +479,8 @@ def diarize_words_and_turns(raw_speech_arr: np.ndarray, sr: int, segments: list[
 # 3. INTELLIGENT VISUAL DECK CURATOR (GPT-4o — ZERO RANDOM STOCK PHOTOS)
 # ==============================================================================
 def fetch_verified_wiki_image(article_titles: list[str]) -> tuple[Path | None, str]:
-    for title in article_titles[:3]:
+    headers = {"User-Agent": "PanelProfitsBroadcast/3.0 (research@comicbookstockexchange.com)"}
+    for title in article_titles[:4]:
         clean = str(title).strip()
         if not clean:
             continue
@@ -487,46 +488,61 @@ def fetch_verified_wiki_image(article_titles: list[str]) -> tuple[Path | None, s
         cached = MEDIA_CACHE / f"v3_wp_{slug}.jpg"
         if cached.exists() and cached.stat().st_size > 8000:
             return cached, clean
+        # 1) Direct Wikipedia pageimages lookup, 2) Wikipedia search top hit fallback
+        cand_titles = [clean]
         try:
-            url = (
-                "https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json"
-                f"&piprop=original|thumbnail&pithumbsize=1200&redirects=1&titles={urllib.parse.quote(clean)}"
+            s_url = (
+                "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=2"
+                f"&srsearch={urllib.parse.quote(clean)}"
             )
-            req = urllib.request.Request(url, headers={"User-Agent": "PanelProfitsBroadcast/3.0 (research@comicbookstockexchange.com)"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                data = json.loads(r.read().decode("utf8"))
-            pages = (data.get("query") or {}).get("pages") or {}
-            for pg in pages.values():
-                src = (pg.get("thumbnail") or {}).get("source") or (pg.get("original") or {}).get("source")
-                if not src or src.lower().endswith((".svg", ".tif", ".tiff", ".webp", ".gif")):
-                    continue
-                ireq = urllib.request.Request(src, headers={"User-Agent": "PanelProfitsBroadcast/3.0"})
-                with urllib.request.urlopen(ireq, timeout=20) as ir:
-                    raw = ir.read()
-                if len(raw) < 10000:
-                    continue
-                tmp = cached.with_suffix(".tmp")
-                tmp.write_bytes(raw)
-                im = Image.open(tmp).convert("RGB")
-                if min(im.size) < 260:
-                    tmp.unlink(missing_ok=True)
-                    continue
-                im.save(cached, "JPEG", quality=92)
-                tmp.unlink(missing_ok=True)
-                return cached, pg.get("title", clean)
+            with urllib.request.urlopen(urllib.request.Request(s_url, headers=headers), timeout=12) as sr:
+                sdata = json.loads(sr.read().decode("utf8"))
+            for hit in (sdata.get("query") or {}).get("search") or []:
+                ht = hit.get("title", "")
+                if ht and ht not in cand_titles:
+                    cand_titles.append(ht)
         except Exception:
-            continue
+            pass
+
+        for ct in cand_titles[:2]:
+            try:
+                url = (
+                    "https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json"
+                    f"&piprop=original|thumbnail&pithumbsize=1200&redirects=1&titles={urllib.parse.quote(ct)}"
+                )
+                with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as r:
+                    data = json.loads(r.read().decode("utf8"))
+                pages = (data.get("query") or {}).get("pages") or {}
+                for pg in pages.values():
+                    src = (pg.get("thumbnail") or {}).get("source") or (pg.get("original") or {}).get("source")
+                    if not src or src.lower().endswith((".svg", ".tif", ".tiff", ".webp", ".gif")):
+                        continue
+                    with urllib.request.urlopen(urllib.request.Request(src, headers=headers), timeout=20) as ir:
+                        raw = ir.read()
+                    if len(raw) < 10000:
+                        continue
+                    tmp = cached.with_suffix(".tmp")
+                    tmp.write_bytes(raw)
+                    im = Image.open(tmp).convert("RGB")
+                    if min(im.size) < 260:
+                        tmp.unlink(missing_ok=True)
+                        continue
+                    im.save(cached, "JPEG", quality=92)
+                    tmp.unlink(missing_ok=True)
+                    return cached, pg.get("title", ct)
+            except Exception:
+                continue
     return None, ""
 
 
 def list_available_covers() -> list[str]:
     if not COVERS_DIR.exists():
         return []
-    return sorted(p.name for p in COVERS_DIR.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))[:80]
+    return sorted(p.name for p in COVERS_DIR.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
 
 
 def curate_intelligent_deck_v3(show: dict, tx: dict, cache_path: Path, force: bool = False) -> list[dict]:
-    """Curate ~20-26 intelligent presentation slides spanning the full ~53-min uncut episode."""
+    """Curate ~34-38 rich visual presentation slides (~1 fresh exhibit every ~80-90s) spanning the full uncut episode."""
     if cache_path.exists() and not force:
         return json.loads(cache_path.read_text(encoding="utf8"))
 
@@ -534,57 +550,61 @@ def curate_intelligent_deck_v3(show: dict, tx: dict, cache_path: Path, force: bo
     segs = tx.get("segments") or []
     avail_covers = list_available_covers()
 
-    # Split full transcript into 2 halves so GPT-4o sees EVERY timestamp with full granularity (no truncation!)
-    mid = dur / 2.0
-    halves = [
-        ("FIRST HALF", 12.0, mid, [s for s in segs if s["start"] < mid + 5.0]),
-        ("SECOND HALF", mid, dur, [s for s in segs if s["start"] >= mid - 5.0]),
+    # Split full transcript into 3 thirds so GPT-4o sees EVERY timestamp in rich detail and curates ~12 slides per third (~36 total!)
+    t1 = dur / 3.0
+    t2 = 2.0 * dur / 3.0
+    thirds = [
+        ("PART 1 OF 3", 12.0, t1, [s for s in segs if s["start"] < t1 + 5.0]),
+        ("PART 2 OF 3", t1, t2, [s for s in segs if t1 - 5.0 <= s["start"] < t2 + 5.0]),
+        ("PART 3 OF 3", t2, dur, [s for s in segs if s["start"] >= t2 - 5.0]),
     ]
 
     all_slides = []
-    for h_label, t_lo, t_hi, h_segs in halves:
+    for h_label, t_lo, t_hi, h_segs in thirds:
         span_h = t_hi - t_lo
-        n_slides = max(8, min(14, int(round(span_h / 135.0))))
+        n_slides = max(10, min(14, int(round(span_h / 88.0))))
         tx_blob = "\n".join(f"[{s['start']:.1f}s] {s['text']}" for s in h_segs)
-        if len(tx_blob) > 38000:
-            tx_blob = tx_blob[:38000]
+        if len(tx_blob) > 36000:
+            tx_blob = tx_blob[:36000]
 
         prompt = f"""You are the Executive Presentation Director for "The Four-Color Vault", a sober, museum-grade Wall Street & Art-History broadcast hosted by Marcus Vance (Market Quant) and Dr. Elena Rostovo (Art Historian & Conservationist), discussing Book One: Panel Profits — The Architecture of Sequential Art Equities by Gregory D. Goyins.
 
 EPISODE: {show['code']} — {show['title']} ({h_label}: {t_lo:.1f}s to {t_hi:.1f}s)
-DESIGN EXACTLY {n_slides} INTELLIGENT PRESENTATION SLIDES covering continuously from {t_lo:.1f}s to {t_hi:.1f}s with ZERO gaps.
+DESIGN EXACTLY {n_slides} RICH, IMAGE-FORWARD PRESENTATION SLIDES covering continuously from {t_lo:.1f}s to {t_hi:.1f}s with ZERO gaps (about 75–95 seconds per slide).
 
-STRICT VISUAL RULES:
-1. ZERO RANDOM STOCK PHOTOS. Every right-hand exhibit MUST directly illustrate what the hosts are discussing at that exact timestamp:
-   - "archival_photo": Use whenever a specific famous fine-art painting, artwork, or historical figure is discussed (e.g., "The Taking of Christ (Caravaggio)", "Salvator Mundi (Leonardo)", "Girl with a Pearl Earring", "Olympia (Manet)", "Moulin Rouge: La Goulue", "Rothko Chapel", "Judith Slaying Holofernes (Artemisia Gentileschi, Florence)", "The Problem We All Live With", "Johannes Vermeer", "Jack Kirby", "Bill Blackbeard", "Winsor McCay", "Frida Kahlo", "The Persistence of Memory", "Mona Lisa", "Guernica (Picasso)"). Provide exact English Wikipedia article titles in `wiki_articles` AND ALWAYS also provide fallback `hero_value`/`hero_label`/`rows` in case fetch fails.
-   - "data_chart": Whenever numbers, print runs, survival rates, dollar amounts, multiples, or market comparisons are spoken (`chart_title`, 3-5 `bars` with `label`, numeric `value`, `display`, `highlight`).
-   - "formula_exhibit": Whenever an equation, rule, firewall, or quantitative formula is explained (`formula_label`, `formula_main`, 3-4 `vars` with `sym`, `desc`).
-   - "timeline_diagram": Whenever a chronological historical arc is discussed (4-5 `nodes` with `year`, `title`, `detail`).
-   - "key_stat_panel": For sharp institutional metrics, dossiers, or frameworks (`hero_value`, `hero_label`, 3-4 `rows` with `k`, `v`).
-   - "comic_cover": ONLY if one of these verified cover filenames is explicitly discussed: {", ".join(avail_covers[:35])}.
+STRICT VISUAL RULES (IMAGE-RICH MUSEUM BROADCAST — NOT DRY TEXT BOXES!):
+1. AT LEAST 75–80% OF SLIDES MUST SHOW A REAL VISUAL EXHIBIT ("archival_photo" OR "comic_cover")!
+   - NEVER open the episode with multiple text-only slides — put real iconic artwork or comic covers on screen right from Slide 1!
+   - "archival_photo": Use for EVERY named painter, painting, sculptor, museum, photographer, cartoonist, or historical artifact discussed (e.g., "Rembrandt", "The Night Watch", "Johannes Vermeer", "Girl with a Pearl Earring", "Leonardo da Vinci", "Mona Lisa", "Salvator Mundi (Leonardo)", "The Taking of Christ (Caravaggio)", "Guernica (Picasso)", "Moulin Rouge: La Goulue", "Olympia (Manet)", "Flowering Plum Orchard (after Hiroshige)", "Katsushika Hokusai", "Rothko Chapel", "Mark Rothko", "Man Ray", "Judith Slaying Holofernes (Artemisia Gentileschi, Florence)", "Robert Mapplethorpe", "Frida Kahlo", "The Problem We All Live With", "The Persistence of Memory", "Winsor McCay", "Little Nemo", "Krazy Kat", "George Herriman", "Jack Kirby", "Bill Blackbeard", "Billy Ireland Cartoon Library & Museum", "British Guiana 1c magenta", "Dutch tulip mania", "Action Comics", "All-Negro Comics", "Maus", "Persepolis (comics)", "Osamu Tezuka", "New York Stock Exchange"). ALWAYS provide 2–3 exact English Wikipedia article titles in `wiki_articles` (most specific artwork first, artist second) AND also provide fallback `hero_value`/`hero_label`/`rows`.
+   - "comic_cover": Use WHENEVER a comic book in our verified local cover vault is discussed! Exact available filenames: {", ".join(avail_covers)}.
+   - "data_chart": Use ONLY (~10–15% of slides) when specific numbers, print runs, survival rates, multiples, or market comparisons are being analyzed (`chart_title`, 3–5 `bars` with `label`, numeric `value`, `display`, `highlight`).
+   - "formula_exhibit": Use ONLY when a specific mathematical equation or firewall structure is being taught.
+   - "timeline_diagram": Use SPARINGLY (at most 1 per part) ONLY for multi-decade chronological sequences.
+   - AVOID "key_stat_panel" unless NO artwork, historical figure, comic cover, or chart applies!
 
 2. EXACT 4 CHRONOLOGICAL BULLETS PER SLIDE:
-   - Each bullet has: `tag` (1-2 uppercase words, max 14 chars), `text` (sharp 1-line analytical point, max 88 chars), `t_sec` (exact float timestamp from the transcript below when the hosts begin speaking that point, strictly increasing within [start_sec, end_sec)).
-   - Mix visual types thoughtfully across slides so the show feels like a museum-grade financial documentary!
+   - Each bullet has: `tag` (1–2 uppercase words, max 14 chars), `text` (sharp 1-line analytical point, max 88 chars), `t_sec` (exact float timestamp from the transcript below when the hosts begin speaking that point, strictly increasing within [start_sec, end_sec)).
+   - Never repeat the same `cover_file` or `wiki_articles` back-to-back! Show a diverse museum gallery of paintings, comic covers, and charts matching the exact moment in the conversation.
 
 3. CANON SPELLING:
    - Author is ALWAYS "Gregory D. Goyins" / "Mr. Goyins" / "Goyins" (NEVER Goyens/Goins/Goines/Goyan).
+   - "Krazy Kat" (NEVER Crazy Cat).
    - Panel Profits = the application; The Comic Book Stock Exchange = the virtual trading platform inside it. Zero real FIAT currency at risk. Zero mythology. Never "Gregory Score."
 
 Return ONLY valid JSON: {{"slides": [ ... ]}}
 Slide schema:
 {{
   "start_sec": {t_lo:.1f},
-  "end_sec": {min(t_hi, t_lo + 140.0):.1f},
-  "kicker": "METRIC 08 · SCARCITY DISCIPLINE",
+  "end_sec": {min(t_hi, t_lo + 90.0):.1f},
+  "kicker": "SECTION KICKER (ALL CAPS)",
   "headline": "Sharp Slide Headline (max 52 chars)",
   "bullets": [
     {{"tag": "PREMISE", "text": "...", "t_sec": {t_lo:.1f}}},
-    {{"tag": "MECHANIC", "text": "...", "t_sec": {t_lo + 30.0:.1f}}},
-    {{"tag": "EVIDENCE", "text": "...", "t_sec": {t_lo + 65.0:.1f}}},
-    {{"tag": "VERDICT", "text": "...", "t_sec": {t_lo + 100.0:.1f}}}
+    {{"tag": "MECHANIC", "text": "...", "t_sec": {t_lo + 20.0:.1f}}},
+    {{"tag": "EVIDENCE", "text": "...", "t_sec": {t_lo + 45.0:.1f}}},
+    {{"tag": "VERDICT", "text": "...", "t_sec": {t_lo + 68.0:.1f}}}
   ],
-  "visual_type": "archival_photo | data_chart | formula_exhibit | timeline_diagram | key_stat_panel | comic_cover",
+  "visual_type": "archival_photo | comic_cover | data_chart | formula_exhibit | timeline_diagram | key_stat_panel",
   "visual_caption": "One crisp museum-grade explanatory sentence (max 145 chars).",
   "chart_title": "", "bars": [],
   "formula_label": "", "formula_main": "", "vars": [],
@@ -1057,9 +1077,150 @@ html, body {{
     return out_paths
 
 
+def render_v3_prezi_window_slide_chrome(show: dict, sl: dict, out_dir: Path, slide_idx: int) -> Path:
+    """Render a V3 top slide with a clean OPEN dark framed left viewport (x=48, y=82, 1098x594)
+    for dropping a Prezi presentation on top, while the right-hand museum exhibit runs automatically."""
+    pf = out_dir / f"prezi_slide_{slide_idx:02d}.png"
+    if pf.exists() and pf.stat().st_size > 10000:
+        return pf
+    vis_html = _build_visual_html_v3(sl)
+    html_doc = f"""<!doctype html>
+<html><head><meta charset="utf-8"><style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{
+  width: {W}px; height: {TOP_H}px; overflow: hidden;
+  background: radial-gradient(circle at 18% 20%, #0f1b33 0%, #091121 58%, #060a14 100%);
+  color: #f4f7fc; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}}
+.reg-strip {{ height: 4px; width: 100%; display: flex; }}
+.reg-c {{ flex: 1; background: #38bdf8; }}
+.reg-m {{ flex: 1; background: #e1495b; }}
+.reg-y {{ flex: 1; background: #f4c44e; }}
+.reg-k {{ flex: 1; background: #1e293b; }}
+.hdr {{
+  height: 54px; background: rgba(6, 10, 19, 0.94);
+  border-bottom: 1px solid rgba(244, 196, 78, 0.24);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 46px;
+}}
+.hdr-l {{ font-size: 17px; font-weight: 700; letter-spacing: 0.15em; color: #f4c44e; }}
+.hdr-l span {{ color: #7e93b3; font-weight: 500; }}
+.hdr-c {{
+  font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #e2e8f0;
+  background: rgba(225, 73, 91, 0.12); border: 1px solid rgba(225, 73, 91, 0.45);
+  border-radius: 999px; padding: 4px 16px;
+}}
+.hdr-r {{ font-size: 15px; color: #8ea2c0; letter-spacing: 0.06em; }}
+.stage {{
+  display: flex; gap: 36px; padding: 22px 46px 18px 46px; height: {TOP_H - 58}px;
+}}
+/* Clean open dark framed Prezi viewport (outer x=46..1148, y=80..678; inner 1098x594) */
+.prezi-window {{
+  flex: 1; height: 100%; border-radius: 12px; position: relative;
+  background: #04070f;
+  border: 2px solid rgba(244, 196, 78, 0.34);
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 12px 32px rgba(0, 0, 0, 0.55);
+}}
+.corner {{ position: absolute; width: 18px; height: 18px; pointer-events: none; }}
+.c-tl {{ top: -2px; left: -2px; border-top: 3px solid #38bdf8; border-left: 3px solid #38bdf8; border-top-left-radius: 12px; }}
+.c-tr {{ top: -2px; right: -2px; border-top: 3px solid #e1495b; border-right: 3px solid #e1495b; border-top-right-radius: 12px; }}
+.c-bl {{ bottom: -2px; left: -2px; border-bottom: 3px solid #f4c44e; border-left: 3px solid #f4c44e; border-bottom-left-radius: 12px; }}
+.c-br {{ bottom: -2px; right: -2px; border-bottom: 3px solid #38bdf8; border-right: 3px solid #38bdf8; border-bottom-right-radius: 12px; }}
+
+.right-col {{ width: 690px; display: flex; }}
+.exhibit-card {{
+  width: 100%; height: 100%; border-radius: 12px;
+  background: linear-gradient(180deg, #0d1930 0%, #070d1b 100%);
+  border: 1.5px solid rgba(244, 196, 78, 0.36); padding: 20px 24px 16px 24px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+}}
+.exhibit-main {{ flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }}
+.ex-title {{
+  font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: #f4c44e;
+  text-transform: uppercase; border-bottom: 1px solid rgba(244, 196, 78, 0.25); padding-bottom: 9px;
+}}
+.exhibit-cap {{
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(140, 165, 200, 0.18);
+  font-size: 16px; color: #cbd7ea; line-height: 1.34;
+}}
+.bars-wrap {{ display: flex; flex-direction: column; gap: 16px; margin: auto 0; }}
+.bar-meta {{ display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 18px; }}
+.bar-lbl {{ color: #dce6f5; font-weight: 500; }}
+.bar-val {{ color: #f4c44e; font-weight: 700; font-variant-numeric: tabular-nums; }}
+.bar-track {{ height: 18px; background: rgba(255, 255, 255, 0.07); border-radius: 5px; overflow: hidden; }}
+.bar-fill {{ height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 5px; }}
+.bar-fill.hi {{ background: linear-gradient(90deg, #d97706, #f4c44e); box-shadow: 0 0 14px rgba(244, 196, 78, 0.5); }}
+.scale-note {{ font-size: 12px; letter-spacing: 0.14em; color: #7e93b3; margin-top: 6px; }}
+.formula-box {{
+  margin: 18px 0; padding: 22px 18px; text-align: center; border-radius: 8px;
+  background: rgba(5, 10, 22, 0.85); border: 1px solid rgba(56, 189, 248, 0.45);
+  font-family: "Georgia", "Times New Roman", serif; font-size: 32px; color: #ffffff;
+}}
+.vars-wrap {{ display: flex; flex-direction: column; gap: 10px; margin-bottom: auto; }}
+.var-row {{ display: flex; gap: 12px; align-items: baseline; background: rgba(255,255,255,0.035); padding: 9px 13px; border-radius: 6px; }}
+.var-sym {{ font-family: "Georgia", serif; font-size: 20px; font-weight: 700; color: #38bdf8; min-width: 78px; }}
+.var-desc {{ font-size: 17px; color: #d5e0f0; line-height: 1.26; }}
+.tl-wrap {{ display: flex; flex-direction: column; gap: 14px; margin: auto 0; border-left: 2.5px solid rgba(225, 73, 91, 0.48); padding-left: 20px; margin-left: 10px; }}
+.tl-item {{ position: relative; display: flex; gap: 14px; align-items: baseline; }}
+.tl-dot {{ position: absolute; left: -28px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #e1495b; box-shadow: 0 0 8px rgba(225, 73, 91, 0.85); }}
+.tl-year {{ font-size: 19px; font-weight: 700; color: #f4c44e; min-width: 68px; }}
+.tl-title {{ font-size: 19px; font-weight: 600; color: #ffffff; }}
+.tl-det {{ font-size: 15px; color: #adc0dc; margin-top: 2px; }}
+.photo-frame {{
+  flex: 1; margin: 12px 0 2px 0; border-radius: 8px; overflow: hidden;
+  background: #050912; border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex; align-items: center; justify-content: center; padding: 8px; min-height: 0;
+}}
+.photo-frame img {{ max-width: 100%; max-height: 410px; object-fit: contain; border-radius: 4px; }}
+.hero-box {{
+  margin: 14px 0; padding: 22px 18px; text-align: center; border-radius: 10px;
+  background: radial-gradient(circle at center, rgba(244, 196, 78, 0.16) 0%, rgba(6, 11, 23, 0.90) 78%);
+  border: 1px solid rgba(244, 196, 78, 0.45);
+}}
+.hero-val {{ font-size: 48px; font-weight: 700; color: #f4c44e; letter-spacing: -0.01em; }}
+.hero-lbl {{ font-size: 19px; color: #ffffff; margin-top: 6px; font-weight: 500; }}
+.stats-wrap {{ display: flex; flex-direction: column; gap: 9px; margin-bottom: auto; }}
+.stat-row {{
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.04);
+  border-left: 3.5px solid #e1495b;
+}}
+.stat-k {{ font-size: 16px; color: #aebed6; }}
+.stat-v {{ font-size: 18px; font-weight: 700; color: #ffffff; }}
+</style></head><body>
+  <div class="reg-strip"><div class="reg-c"></div><div class="reg-m"></div><div class="reg-y"></div><div class="reg-k"></div></div>
+  <div class="hdr">
+    <div class="hdr-l">THE FOUR-COLOR VAULT <span>· PANEL PROFITS</span></div>
+    <div class="hdr-c">{html_mod.escape(show['badge'])}</div>
+    <div class="hdr-r">{html_mod.escape(show['top_right'])}</div>
+  </div>
+  <div class="stage">
+    <div class="prezi-window">
+      <div class="corner c-tl"></div><div class="corner c-tr"></div>
+      <div class="corner c-bl"></div><div class="corner c-br"></div>
+    </div>
+    <div class="right-col">{vis_html}</div>
+  </div>
+</body></html>"""
+    _chrome_screenshot(html_doc, W, TOP_H, pf)
+    return pf
+
+
 # ==============================================================================
-# 5. V3 LOWER CONSOLE TEMPLATES (WEBSITE HOVER RIM-LIGHT + LARGE 128PX PORTRAITS)
+# 5. V3 LOWER CONSOLE TEMPLATES (WEBSITE HOVER RIM-LIGHT + LARGE 162PX PORTRAITS)
 # ==============================================================================
+def _cropped_headshot_data_uri(path: Path, box: tuple[int, int, int, int]) -> str:
+    """Tightly crop head-and-shoulders square portrait so hosts fill their circular frame squarely."""
+    import io
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    x0, y0, x1, y1 = box
+    crop = im.crop((max(0, x0), max(0, y0), min(w, x1), min(h, y1))).resize((420, 420), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    crop.save(buf, format="JPEG", quality=94)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def render_v3_host_bar_templates(out_dir: Path) -> dict[int, Image.Image]:
     """Render 4 pixel-perfect 1920x384 lower-console states in headless Chrome using the
     EXACT multi-layered website hover rim-light from panel-profits/app/globals.css:
@@ -1068,8 +1229,9 @@ def render_v3_host_bar_templates(out_dir: Path) -> dict[int, Image.Image]:
       state 2: BOTH active (quick back-and-forth exchanges & theme intro/outro)
       state 3: Both poised/idle (silence)
     """
-    m_uri = _img_data_uri(BRAND_DIR / "host-marcus-vance.jpg")
-    e_uri = _img_data_uri(BRAND_DIR / "host-elena-rostovo.jpg")
+    # Tight head-and-shoulders square crops from 896x1200 studio photos so faces sit squarely in the 162px circles!
+    m_uri = _cropped_headshot_data_uri(BRAND_DIR / "host-marcus-vance.jpg", (180, 290, 720, 830))
+    e_uri = _cropped_headshot_data_uri(BRAND_DIR / "host-elena-rostovo.jpg", (210, 235, 750, 775))
 
     states = {
         0: ("active", "dim"),
@@ -1133,23 +1295,23 @@ html, body {{
   opacity: 0.78;
 }}
 
-.top-row {{ display: flex; align-items: center; gap: 20px; height: 146px; }}
+.top-row {{ display: flex; align-items: center; gap: 20px; height: 164px; }}
 .elena .top-row {{ flex-direction: row-reverse; }}
 
 .avatar-wrap {{
-  width: 138px; height: 138px; border-radius: 50%; padding: 4px; flex-shrink: 0;
+  width: 162px; height: 162px; border-radius: 50%; padding: 4px; flex-shrink: 0;
   background: rgba(84, 102, 132, 0.45);
 }}
 .marcus.active .avatar-wrap {{
   background: linear-gradient(135deg, #7dd3fc, #38bdf8, #0284c7);
-  box-shadow: 0 0 10px #38bdf8, 0 0 26px rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 10px #38bdf8, 0 0 28px rgba(56, 189, 248, 0.78);
 }}
 .elena.active .avatar-wrap {{
   background: linear-gradient(135deg, #fda4af, #e1495b, #9f1239);
-  box-shadow: 0 0 10px #e1495b, 0 0 26px rgba(225, 73, 91, 0.72);
+  box-shadow: 0 0 10px #e1495b, 0 0 28px rgba(225, 73, 91, 0.78);
 }}
 .avatar-wrap img {{
-  width: 130px; height: 130px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; display: block;
+  width: 154px; height: 154px; border-radius: 50%; object-fit: cover; object-position: 50% 50%; display: block;
 }}
 .dim .avatar-wrap img {{ filter: brightness(0.68) saturate(0.65); }}
 
@@ -1175,7 +1337,7 @@ html, body {{
 
 /* Dedicated Per-Host Spoken-Word Subtitle Well directly underneath talking head */
 .sub-well {{
-  height: 146px; border-radius: 10px; margin-top: 10px;
+  height: 128px; border-radius: 10px; margin-top: 10px;
   background: rgba(4, 8, 16, 0.78); border: 1px solid rgba(100, 122, 158, 0.22);
 }}
 .marcus.active .sub-well {{ border-color: rgba(56, 189, 248, 0.34); }}
@@ -1192,8 +1354,8 @@ html, body {{
         <div class="avatar-wrap"><img src="{m_uri}" /></div>
         <div class="meta-col">
           <div class="name-row"><div class="host-name">Marcus Vance</div><div class="role-pill">Market Quant</div></div>
-          <div class="cred-1">Preeminent Market Quant · Senior Desk Analyst</div>
-          <div class="cred-2">Medallion Renaissance</div>
+          <div class="cred-1">Market Quant · Senior Desk Analyst</div>
+          <div class="cred-2">Medallion Renaissance · New York Office</div>
           <div class="meter-bay"></div>
         </div>
       </div>
@@ -1372,9 +1534,9 @@ def render_v3_lower_bar_video(
     # Left card: x=44..946, padding 22 -> inner x=66..924; avatar 138 + gap 20 = 158 -> meter x=224..924 (w=700)
     # Right card: x=974..1876, padding 22 -> inner x=996..1854; avatar on right 138 + gap 20 -> meter x=996..1696 (w=700)
     # Vertical: top-seam(2) + pad-top(18) + card-pad(16) + top-row(146): meter sits at bottom of meta-col -> y=128..164
-    M_X0, E_X0 = 234, 1006
-    METER_W = 680
-    Y_BOT = 170
+    M_X0, E_X0 = 258, 1006
+    METER_W = 656
+    Y_BOT = 179
     MAX_H = 31
     SLOT_W = METER_W / n_bars
     BAR_W = max(14, int(SLOT_W - 7))
@@ -1477,8 +1639,8 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: MarcusSub,Helvetica Neue,33,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,90,1012,920,1
-Style: ElenaSub,Helvetica Neue,33,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,1020,82,920,1
+Style: MarcusSub,Helvetica Neue,32,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,90,1012,934,1
+Style: ElenaSub,Helvetica Neue,32,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,1020,82,934,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -1591,7 +1753,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # ==============================================================================
 # 8. FULL UNCUT V3 EPISODE PRODUCER
 # ==============================================================================
-def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Path, force_deck: bool = False):
+def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Path, force_deck: bool = False, prezi_left_window: bool = False):
     t_all = time.time()
     work_dir.mkdir(parents=True, exist_ok=True)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -1623,19 +1785,14 @@ def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_di
     deck_cache = work_dir / "v3_intelligent_deck.json"
     slides = curate_intelligent_deck_v3(show, tx, deck_cache, force=force_deck)
 
-    # 5. Pre-render Title Card + all 4-state slides in headless Chrome
-    slides_dir = work_dir / "v3_slides"
+    # 5. Pre-render Title Card + slide PNGs in headless Chrome (single quiet worker so Chrome doesn't jump!)
+    slides_dir = work_dir / ("v3_prezi_slides" if prezi_left_window else "v3_slides")
+    if force_deck and slides_dir.exists():
+        shutil.rmtree(slides_dir, ignore_errors=True)
     slides_dir.mkdir(parents=True, exist_ok=True)
     title_png = slides_dir / "title_top_v3.png"
     render_v3_title_top_png(show, title_png)
 
-    print(f"[SLIDES] Rendering {len(slides)} slides x 4 Cerulean illumination states in Chrome...", flush=True)
-    slide_states = []
-    for si, sl in enumerate(slides):
-        pngs = render_v3_slide_states_chrome(show, sl, slides_dir, si)
-        slide_states.append((sl, pngs))
-
-    # Build top 1920x696 concat timeline
     concat_lines = []
     title_hold = time_offset + 8.0
     concat_lines.append(f"file '{title_png}'")
@@ -1643,13 +1800,12 @@ def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_di
     cursor = title_hold
     last_png = title_png
 
-    for sl, pngs in slide_states:
-        buls = sl.get("bullets") or []
-        sl_end_loc = min(total_dur, float(sl["end_sec"]) + time_offset)
-        for bi, png in enumerate(pngs):
-            t_start = float(buls[bi]["t_sec"]) + time_offset
-            t_end = (float(buls[bi + 1]["t_sec"]) + time_offset) if bi + 1 < len(buls) else sl_end_loc
-            t_end = min(total_dur, t_end)
+    if prezi_left_window:
+        print(f"[SLIDES] Rendering {len(slides)} Prezi-window slides (open left viewport + live right museum exhibit)...", flush=True)
+        for si, sl in enumerate(slides):
+            png = render_v3_prezi_window_slide_chrome(show, sl, slides_dir, si)
+            t_start = float(sl["start_sec"]) + time_offset
+            t_end = min(total_dur, float(sl["end_sec"]) + time_offset)
             if t_end <= cursor + 0.15:
                 continue
             d_span = max(0.25, t_end - max(cursor, t_start))
@@ -1657,6 +1813,23 @@ def produce_v3_uncut_episode(audio_src: Path, show: dict, out_mp4: Path, work_di
             concat_lines.append(f"duration {d_span:.3f}")
             cursor = max(cursor, t_start) + d_span
             last_png = png
+    else:
+        print(f"[SLIDES] Rendering {len(slides)} slides x 4 Cerulean illumination states in Chrome...", flush=True)
+        slide_states = [(sl, render_v3_slide_states_chrome(show, sl, slides_dir, si)) for si, sl in enumerate(slides)]
+        for sl, pngs in slide_states:
+            buls = sl.get("bullets") or []
+            sl_end_loc = min(total_dur, float(sl["end_sec"]) + time_offset)
+            for bi, png in enumerate(pngs):
+                t_start = float(buls[bi]["t_sec"]) + time_offset
+                t_end = (float(buls[bi + 1]["t_sec"]) + time_offset) if bi + 1 < len(buls) else sl_end_loc
+                t_end = min(total_dur, t_end)
+                if t_end <= cursor + 0.15:
+                    continue
+                d_span = max(0.25, t_end - max(cursor, t_start))
+                concat_lines.append(f"file '{png}'")
+                concat_lines.append(f"duration {d_span:.3f}")
+                cursor = max(cursor, t_start) + d_span
+                last_png = png
 
     if cursor < total_dur - 0.1:
         concat_lines.append(f"file '{last_png}'")
@@ -1716,6 +1889,7 @@ def main():
     ap.add_argument("--book-credit", default="Panel Profits: The Architecture of Sequential Art Equities")
     ap.add_argument("--season", type=int, default=1)
     ap.add_argument("--force-deck", action="store_true")
+    ap.add_argument("--prezi-left-window", action="store_true", help="Leave top-left viewport open (dark framed) for Prezi overlay while right museum exhibits run automatically")
     args = ap.parse_args()
 
     show = {
@@ -1728,7 +1902,10 @@ def main():
         "book_credit": args.book_credit,
         "season": args.season,
     }
-    produce_v3_uncut_episode(Path(args.audio), show, Path(args.out), Path(args.work), force_deck=args.force_deck)
+    produce_v3_uncut_episode(
+        Path(args.audio), show, Path(args.out), Path(args.work),
+        force_deck=args.force_deck, prezi_left_window=args.prezi_left_window,
+    )
 
 
 if __name__ == "__main__":
