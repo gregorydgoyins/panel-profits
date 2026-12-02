@@ -735,7 +735,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     #   Upcoming / unlit word: crisp cool silver-white  &H00D4DCE8&
     #   Illuminated active word: glowing warm gold      &H0058D6F6&
     #   Already-spoken word: clean pure white           &H00FFFFFF&
-    COL_UNLIT = r"{\c&H00C8D4E4&}"
+    COL_UNLIT = r"{\c&H00C8D4E4&\3c&H0008101E&}"
     COL_LIGHT = r"{\c&H0058D6F6&\3c&H0022486E&}"
     COL_DONE = r"{\c&H00FFFFFF&\3c&H0008101E&}"
 
@@ -968,8 +968,8 @@ def render_upgraded_act_1080p(
         f"[0:v]fps=24,format=yuv420p[top];"
         f"[1:v]fps=24,format=yuv420p[bar];"
         f"[top][bar]vstack=inputs=2[base];"
-        f"[3:a]showwaves=s=856x56:mode=cline:rate=24:colors=0xF2CC6C|0xD8B45A:scale=sqrt,format=rgba[wfm];"
-        f"[4:a]showwaves=s=856x56:mode=cline:rate=24:colors=0xF2CC6C|0xD8B45A:scale=sqrt,format=rgba[wfe];"
+        f"[3:a]showwaves=s=856x56:mode=cline:draw=full:rate=24:colors=0xFFD766|0xE6B43A:scale=sqrt,format=rgba[wfm];"
+        f"[4:a]showwaves=s=856x56:mode=cline:draw=full:rate=24:colors=0xFFD766|0xE6B43A:scale=sqrt,format=rgba[wfe];"
         f"[base][wfm]overlay=56:{TOP_H + 112}:shortest=1[b1];"
         f"[b1][wfe]overlay=1008:{TOP_H + 112}:shortest=1,ass='{ass_esc}',format=yuv420p[v]"
     )
