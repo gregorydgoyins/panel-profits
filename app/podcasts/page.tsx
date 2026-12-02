@@ -1325,7 +1325,7 @@ export default function PodcastsPage() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 flex-1">
                   {/* MARCUS VANCE — SEASON 1 TWO-UP */}
-                  <div className="group relative rounded-2xl overflow-hidden border border-emerald-500/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                  <div className="group relative rounded-2xl overflow-hidden border border-sky-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 hover:border-sky-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.42)] transition-all duration-300 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
                         src="/brand/host-marcus-vance.jpg?v=2"
@@ -1334,31 +1334,31 @@ export default function PodcastsPage() {
                         loading="eager"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-emerald-400/50 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
-                        CO-HOST · PREEMINENT MARKET QUANT
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-sky-400/55 text-[10px] font-mono uppercase tracking-widest text-sky-300">
+                        CO-HOST · MARKET QUANT
                       </div>
                       <div className="absolute bottom-3 left-4 right-4">
                         <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
                           Marcus Vance
                         </h2>
-                        <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                          Senior Desk Analyst · Medallion Renaissance
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-sky-300">
+                          Senior Desk Analyst · Medallion Renaissance · New York Office
                         </div>
                       </div>
                     </div>
-                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-emerald-500/20">
-                      Preeminent market quant and Senior Desk Analyst shaped in the
-                      secretive Jim Simons Medallion tradition&mdash;famed for a
-                      phenomenal statistical win rate across quantitative desks.
-                      Explains The Comic Book Stock Exchange&apos;s simulated order
-                      book inside Panel Profits, the virtual CE70 benchmark, and
-                      game-currency mechanics through real-world financial
-                      corollaries&mdash;putting zero FIAT currency risk.
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-sky-400/20">
+                      Market Quant and Senior Desk Analyst at Medallion
+                      Renaissance (New York Office), forged under mentor Jim
+                      Simons&apos; secretive quantitative tradition. Decodes
+                      survival math, liquidity traps, and The Comic Book Stock
+                      Exchange&apos;s simulated order book inside Panel Profits
+                      through real Wall Street corollaries&mdash;with zero real
+                      FIAT currency at risk.
                     </div>
                   </div>
 
                   {/* DR. ELENA ROSTOVO — SEASON 1 TWO-UP */}
-                  <div className="group relative rounded-2xl overflow-hidden border border-amber-400/45 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 flex flex-col">
+                  <div className="group relative rounded-2xl overflow-hidden border border-rose-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 hover:border-rose-300 hover:shadow-[0_0_28px_rgba(225,73,91,0.42)] transition-all duration-300 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
                         src="/brand/host-elena-rostovo.jpg?v=2"
@@ -1367,19 +1367,19 @@ export default function PodcastsPage() {
                         loading="eager"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-amber-400/50 text-[10px] font-mono uppercase tracking-widest text-amber-300">
-                        CO-HOST · TENURED PROFESSOR &amp; CONSERVATIONIST
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-rose-400/55 text-[10px] font-mono uppercase tracking-widest text-rose-300">
+                        CO-HOST · ART HISTORIAN &amp; CONSERVATIONIST
                       </div>
                       <div className="absolute bottom-3 left-4 right-4">
                         <h2 className="text-xl md:text-2xl font-normal text-white tracking-wide uppercase drop-shadow-md">
                           Dr. Elena Rostovo
                         </h2>
-                        <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                        <div className="text-[11px] font-mono uppercase tracking-widest text-rose-300">
                           Tenured Professor of Art History · Whitfield University
                         </div>
                       </div>
                     </div>
-                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-amber-400/20">
+                    <div className="p-4 text-xs text-slate-200 leading-relaxed font-light border-t border-rose-400/20">
                       Art conservationist and Tenured Professor of Art History at
                       Whitfield University&mdash;laureate of the{" "}
                       <span className="text-amber-200">
@@ -1389,9 +1389,9 @@ export default function PodcastsPage() {
                       <span className="text-amber-200">
                         Whitfield Luminous Chair Medal for Distinguished Teaching
                       </span>
-                      . Traces sequential art from Victorian newsprint and Pre-Code
-                      bonfires to paper-conservation chemistry and museum
-                      provenance.
+                      . Commands museum provenance, visual lineage, paper
+                      conservation chemistry, and how comic books became
+                      America&apos;s indigenous modern mythology.
                     </div>
                   </div>
                 </div>
