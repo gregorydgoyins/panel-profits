@@ -861,7 +861,7 @@ def build_speaker_gated_wavs(
     for seg in labeled:
         i0 = max(intro_n, min(n_total, int((seg["start"] + time_offset) * sr)))
         i1 = max(i0, min(n_total, int((seg["end"] + time_offset) * sr)))
-        if seg["speaker"] == 0:
+        if seg.get("spk", seg.get("speaker", 0)) == 0:
             m_mask[i0:i1] = 1.0
         else:
             e_mask[i0:i1] = 1.0
