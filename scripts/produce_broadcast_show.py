@@ -46,6 +46,7 @@ PUB_ED = Path("/Users/macuser/Desktop/PANEL_PROFITS_PUBLICATION_EDITION")
 THEME_S1_WAV = CANON / "THEME_MUSIC" / "SEASON_1_THEME_MUSIC.wav"
 THEME_S2_WAV = CANON / "THEME_MUSIC" / "SEASON_2_THEME_MUSIC.wav"
 ADS_DIR = CANON / "COMMERCIAL_BREAKS_AND_CUES" / "BROADCAST_MASTERS"
+MIDPOINT_COMMERCIAL_MP4 = CANON / "CBSE_OFFICIAL_MARKETING_ASSETS" / "01_CBSE_30s_Cinematic_Trading_Floor_Opener.mp4"
 COVERS_DIR = APP_ROOT / "public" / "covers"
 BRAND_DIR = APP_ROOT / "public" / "brand"
 TX_DIR = APP_ROOT / "scripts" / "transcripts"
@@ -767,31 +768,59 @@ def render_live_bottom_bar_video(
         raise RuntimeError(f"FFmpeg bottom-bar pipe exited with code {rc}")
 
 
-def find_silence_split(wav_path: Path, target_sec: float, window: float = 45.0) -> float:
-    start = max(10.0, target_sec - window)
-    dur = window * 2.0
-    r = subprocess.run(
-        [
-            FFMPEG, "-hide_banner", "-ss", f"{start:.2f}", "-t", f"{dur:.2f}",
-            "-i", str(wav_path),
-            "-af", "silencedetect=noise=-32dB:d=0.45",
-            "-f", "null", "-",
-        ],
-        capture_output=True, text=True,
-    )
-    mids = []
-    cur_start = None
-    for ln in r.stderr.splitlines():
-        m1 = re.search(r"silence_start:\s*([\d.]+)", ln)
-        m2 = re.search(r"silence_end:\s*([\d.]+)", ln)
-        if m1:
-            cur_start = float(m1.group(1))
-        elif m2 and cur_start is not None:
-            mids.append(start + 0.5 * (cur_start + float(m2.group(1))))
-            cur_start = None
-    if not mids:
-        return target_sec
-    return min(mids, key=lambda t: abs(t - target_sec))
+def has_audio_stream(media_path: Path) -> bool:
+    r = subprocess.run([FFMPEG, "-hide_banner", "-i", str(media_path)], capture_output=True, text=True)
+    return bool(re.search(r"Stream #\d+:\d+.*Audio:", r.stderr))
+
+
+def probe_duration(media_path: Path) -> float:
+    r = subprocess.run([FFMPEG, "-hide_banner", "-i", str(media_path)], capture_output=True, text=True)
+    m = re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)", r.stderr)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 30.0
+
+
+def make_broadcast_desk_canvas(show: dict, act_badge: str, out_png: Path):
+    """Render a crisp 1920x1080 broadcast studio frame with a dedicated lower waveform console bay."""
+    top_png = out_png.with_suffix(".top.png")
+    make_title_top_canvas(show, top_png)
+    top_img = Image.open(top_png).convert("RGB")
+    top_png.unlink(missing_ok=True)
+
+    full = Image.new("RGB", (W, H), NAVY_DARK)
+    full.paste(top_img, (0, 0))
+    d = ImageDraw.Draw(full)
+
+    # Act indicator pill in top header area
+    f_act = load_font(18, "bold")
+    aw = d.textlength(act_badge, font=f_act)
+    px = (W - aw) // 2 - 18
+    d.rounded_rectangle([px, 14, px + aw + 36, 48], radius=6, fill=(24, 42, 74), outline=GOLD, width=2)
+    d.text((px + 18, 20), act_badge, fill=GOLD_BRIGHT, font=f_act)
+
+    # Lower broadcast console bar (y = TOP_H .. H)
+    d.rectangle([0, TOP_H, W, TOP_H + 4], fill=GOLD)
+    av_m = circle_avatar(BRAND_DIR / "host-marcus-vance.jpg", size=82, active=True)
+    av_e = circle_avatar(BRAND_DIR / "host-elena-rostovo.jpg", size=82, active=True)
+    full.paste(av_m, (48, TOP_H + 18), av_m)
+    full.paste(av_e, (W - 48 - av_e.width, TOP_H + 18), av_e)
+
+    f_name = load_font(24, "bold")
+    f_role = load_font(16, "regular")
+    d.text((152, TOP_H + 22), "Marcus Vance", fill=WHITE, font=f_name)
+    d.text((152, TOP_H + 54), "Preeminent Market Quant · Senior Desk Analyst", fill=MUTED, font=f_role)
+    d.text((152, TOP_H + 74), "Medallion Renaissance", fill=GOLD, font=f_role)
+
+    ew_name = d.textlength("Dr. Elena Rostovo", font=f_name)
+    ew_role1 = d.textlength("Art Conservationist & Art Historian · Tenured Professor", font=f_role)
+    ew_role2 = d.textlength("Whitfield University", font=f_role)
+    rx = W - 152
+    d.text((rx - ew_name, TOP_H + 22), "Dr. Elena Rostovo", fill=WHITE, font=f_name)
+    d.text((rx - ew_role1, TOP_H + 54), "Art Conservationist & Art Historian · Tenured Professor", fill=MUTED, font=f_role)
+    d.text((rx - ew_role2, TOP_H + 74), "Whitfield University", fill=GOLD, font=f_role)
+
+    # Recessed console waveform bay (y = TOP_H + 112 .. H - 14, x = 48 .. W - 48)
+    d.rounded_rectangle([48, TOP_H + 112, W - 48, H - 14], radius=10, fill=(6, 12, 24), outline=(52, 70, 102), width=2)
+    full.save(out_png, "PNG")
 
 
 def read_wav_f32(path: Path) -> np.ndarray:
@@ -832,301 +861,283 @@ def upload_supabase(local_path: Path, obj_path: str, ctype: str):
         return status, vr.status, vr.headers.get("Content-Range")
 
 
-def produce_episode(show: dict, skip_upload: bool = False):
-    sr = 44100
-    ep_id = show["id"]
-    tx_path = TX_DIR / f"{ep_id}.json"
-    sb_path = SB_DIR / f"{ep_id}.json"
-    if not tx_path.exists() or not sb_path.exists():
-        raise FileNotFoundError(f"Missing transcript or storyboard for {ep_id} ({tx_path}, {sb_path})")
-
-    tx = json.loads(tx_path.read_text(encoding="utf8"))
-    sb = json.loads(sb_path.read_text(encoding="utf8"))
-    beats = sb["beats"]
-
-    work = Path(tempfile.mkdtemp(prefix=f"pp_1080_{ep_id}_"))
-    print(f"\n================================================================", flush=True)
-    print(f"PRODUCING 1080p MASTER: {show['code']} — {show['title']}", flush=True)
-    print(f"================================================================", flush=True)
-
-    # 1. Decode raw audio
-    raw_wav = work / "raw.wav"
+def normalize_to_wav(src_audio: Path, dst_wav: Path, sr: int = 44100) -> np.ndarray:
+    """Decode and broadcast-normalize (-16 LUFS) an audio file to 44.1kHz stereo WAV."""
     subprocess.check_call([
-        FFMPEG, "-y", "-v", "error", "-i", str(show["raw_src"]),
-        "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(raw_wav),
+        FFMPEG, "-y", "-v", "error", "-i", str(src_audio),
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+        "-ar", str(sr), "-ac", "2", "-c:a", "pcm_s16le", str(dst_wav),
     ])
-    ep = read_wav_f32(raw_wav)
-    ep_sec = len(ep) / sr
+    return read_wav_f32(dst_wav)
 
-    # 2. Natural commercial pause points
-    t1 = find_silence_split(raw_wav, ep_sec * 0.30, window=45.0)
-    t2 = find_silence_split(raw_wav, ep_sec * 0.65, window=45.0)
-    s1, s2 = int(t1 * sr), int(t2 * sr)
-    print(f"Speech: {ep_sec:.1f}s | Breaks @ {t1:.1f}s & {t2:.1f}s & pre-outro", flush=True)
 
-    s_tag = "s1" if show["season"] == 1 else "s2"
-    theme = read_wav_f32(THEME_S1_WAV if show["season"] == 1 else THEME_S2_WAV)
-    b1_key = f"break_01_beta_{s_tag}"
-    b2_key = f"break_02_book_{s_tag}"
-    b3_key = f"break_03_donate_{s_tag}"
-    b1_wav = read_wav_f32(ADS_DIR / f"{b1_key}_master.wav")
-    b2_wav = read_wav_f32(ADS_DIR / f"{b2_key}_master.wav")
-    b3_wav = read_wav_f32(ADS_DIR / f"{b3_key}_master.wav")
-
-    lead_sec = 3.5
-
-    def mix_part1(seg):
-        lead = int(lead_sec * sr)
-        out = np.zeros((lead + len(seg), 2), dtype=np.float32)
-        out[lead:] = seg
-        # Use first 23.5 seconds of the season theme: 3.5s clean solo intro hook -> smooth cosine duck under hosts -> silky fade out
-        n_in = min(int(23.5 * sr), len(theme), len(out))
-        t_arr = np.arange(n_in, dtype=np.float32) / sr
-        env = np.zeros(n_in, dtype=np.float32)
-        env[t_arr < lead_sec] = 0.62
-        m1 = (t_arr >= lead_sec) & (t_arr < lead_sec + 3.5)
-        f1 = (t_arr[m1] - lead_sec) / 3.5
-        env[m1] = 0.12 + (0.62 - 0.12) * 0.5 * (1.0 + np.cos(np.pi * f1))
-        m2 = (t_arr >= lead_sec + 3.5) & (t_arr < lead_sec + 13.5)
-        env[m2] = 0.12
-        m3 = (t_arr >= lead_sec + 13.5) & (t_arr < 23.5)
-        f3 = (t_arr[m3] - (lead_sec + 13.5)) / max(0.1, 23.5 - (lead_sec + 13.5))
-        env[m3] = 0.12 * 0.5 * (1.0 + np.cos(np.pi * f3))
-        # Gentle 0.18s attack at very start
-        fi = t_arr < 0.18
-        env[fi] *= (t_arr[fi] / 0.18)
-        out[:n_in] += theme[:n_in] * env[:, None]
-        fo = int(0.25 * sr)
-        out[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
-        return out
-
-    def pad_seg(seg):
-        out = seg.copy()
-        fi, fo = int(0.20 * sr), int(0.25 * sr)
-        out[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
-        out[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
-        return out
-
-    def make_outro_tail():
-        """Use the final 12 seconds of the season theme so the episode resolves on the real final chord!"""
-        olen = min(int(12.0 * sr), len(theme))
-        tail = theme[-olen:].copy()
-        ot = np.arange(olen, dtype=np.float32) / sr
-        env = np.full(olen, 0.56, dtype=np.float32)
-        fi = ot < 1.4
-        env[fi] = 0.56 * (ot[fi] / 1.4)
-        fo = ot > (olen / sr - 1.2)
-        env[fo] = 0.56 * np.maximum(0.0, ((olen / sr) - ot[fo]) / 1.2)
-        return tail * env[:, None]
-
-    # Global 13-MFCC vocal-tract diarization across the ENTIRE episode (immune to octave jumps / vocal fry!)
-    labeled_all_segs = build_mfcc_voiceprint_speakers(ep, sr, tx.get("segments") or [])
-
-    raw_speech_segs = [ep[:s1], ep[s1:s2], ep[s2:]]
-    seg_arrays = [mix_part1(raw_speech_segs[0]), pad_seg(raw_speech_segs[1]), pad_seg(raw_speech_segs[2])]
-    seg_raw_bounds = [(0.0, t1, lead_sec), (t1, t2, 0.0), (t2, ep_sec, 0.0)]
-    outro_tail = make_outro_tail()
-
-    # Loudness-normalize each speech segment
-    seg_m4as = []
-    seg_norm_arrs = []
-    for idx, arr in enumerate(seg_arrays, 1):
-        p_raw = work / f"seg{idx}_raw.wav"
-        p_m4a = work / f"seg{idx}.m4a"
-        p_nwav = work / f"seg{idx}_norm.wav"
-        write_wav_f32(p_raw, arr, sr)
-        subprocess.check_call([
-            FFMPEG, "-y", "-v", "error", "-i", str(p_raw),
-            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
-            "-c:a", "aac_at", "-b:a", "224k", "-ar", "44100", "-ac", "2",
-            str(p_m4a),
-        ])
-        subprocess.check_call([
-            FFMPEG, "-y", "-v", "error", "-i", str(p_m4a),
-            "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(p_nwav),
-        ])
-        narr = read_wav_f32(p_nwav)
-        seg_m4as.append((p_m4a, len(narr) / sr))
-        seg_norm_arrs.append(narr)
-
-    outro_raw = work / "outro_raw.wav"
-    outro_m4a = work / "outro.m4a"
-    write_wav_f32(outro_raw, outro_tail, sr)
-    subprocess.check_call([
-        FFMPEG, "-y", "-v", "error", "-i", str(outro_raw),
-        "-c:a", "aac_at", "-b:a", "224k", "-ar", "44100", "-ac", "2",
-        str(outro_m4a),
-    ])
-
-    # Full master audio (.m4a)
-    full_mix = np.vstack([
-        seg_norm_arrs[0], b1_wav,
-        seg_norm_arrs[1], b2_wav,
-        seg_norm_arrs[2], b3_wav,
-        outro_tail,
-    ])
-    full_wav = work / "full_audio.wav"
-    write_wav_f32(full_wav, full_mix, sr)
-    archive_m4a = show["archive_m4a"]
-    archive_m4a.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.check_call([
-        FFMPEG, "-y", "-v", "error", "-i", str(full_wav),
-        "-c:a", "aac_at", "-b:a", "224k", "-ar", "44100", "-ac", "2",
-        "-movflags", "+faststart", str(archive_m4a),
-    ])
-    total_sec = len(full_mix) / sr
-    dur_fmt = f"{int(total_sec // 60)}m {int(total_sec % 60):02d}s"
-    print(f"Master audio: {archive_m4a.name} ({dur_fmt}, {archive_m4a.stat().st_size/1e6:.1f} MB)", flush=True)
-
-    # 3. Load chapter MathML equations & plate images
-    eq_map = {}
-    if sb.get("eqlib"):
-        mod = __import__(sb["eqlib"])
-        eq_map = getattr(mod, "E", {})
-    plate_imgs = extract_plate_images_by_idx(show.get("chapter_html"))
-
-    # Pre-render title top canvas + every storyboard beat's 1920x870 top canvas
-    title_top = work / "top_title.png"
-    make_title_top_canvas(show, title_top)
-
-    beat_pngs = []
-    for bi, b in enumerate(beats):
-        bp = work / f"top_beat_{bi:03d}.png"
-        make_beat_top_canvas(show, b, eq_map, plate_imgs, bp, work, bi)
-        beat_pngs.append(bp)
-    print(f"Rendered {len(beat_pngs)} crisp 1080p documentary & MathML equation cards", flush=True)
-
-    # 4. Build each of the 3 speech segments with exact audio-timed slides + live moving 12fps VU & captions!
-    seg_mp4s = []
-    ad_durs = [len(b1_wav) / sr, len(b2_wav) / sr, len(b3_wav) / sr]
-    elapsed_before = 0.0
-    words_all = tx.get("words") or []
-
-    for gi in range(3):
-        seg_m4a, seg_dur = seg_m4as[gi]
-        raw_t0, raw_t1, t_off = seg_raw_bounds[gi]
-
-        # Build exact timestamped top-canvas concat list matching raw_t0..raw_t1
-        lines = []
-        cursor = 0.0
-        if gi == 0:
-            hold = min(18.0 + t_off, seg_dur * 0.15)
-            lines.append(f"file '{title_top}'")
-            lines.append(f"duration {hold:.3f}")
-            cursor = hold
-
-        last_png = title_top
-        for bi, b in enumerate(beats):
-            # Convert beat's raw-audio interval to this segment's local timeline
-            b0 = max(raw_t0, float(b["start_sec"]))
-            b1 = min(raw_t1, float(b["end_sec"]))
-            if b1 <= b0 + 0.25:
-                continue
-            loc0 = (b0 - raw_t0) + t_off
-            loc1 = (b1 - raw_t0) + t_off
-            if loc1 <= cursor + 0.1:
-                continue
-            d_span = max(0.5, loc1 - max(cursor, loc0))
-            # If there's a small gap before loc0, extend previous card cleanly
-            if loc0 > cursor + 0.2 and lines:
-                pass
-            lines.append(f"file '{beat_pngs[bi]}'")
-            lines.append(f"duration {d_span:.3f}")
-            last_png = beat_pngs[bi]
-            cursor = loc1
-        if not lines:
-            lines.append(f"file '{beat_pngs[0]}'")
-            lines.append(f"duration {seg_dur:.3f}")
-            last_png = beat_pngs[0]
-        lines.append(f"file '{last_png}'")
-        top_concat = work / f"top_seg{gi+1}.txt"
-        top_concat.write_text("\n".join(lines) + "\n", encoding="utf8")
-
-        # Render live audio-reactive bottom host bar + global MFCC voiceprint VU + word-highlighted captions!
-        cap_chunks = build_caption_lines(words_all, raw_t0, raw_t1, t_off)
-        seg_tx_slices = [s for s in labeled_all_segs if s["end"] >= raw_t0 and s["start"] <= raw_t1]
-        bar_mp4 = work / f"bar_seg{gi+1}.mp4"
-        render_live_bottom_bar_video(
-            seg_norm_arrs[gi], sr, seg_dur, elapsed_before, total_sec,
-            cap_chunks, bar_mp4, fps=12, labeled_segments=seg_tx_slices, seg_raw_t0=raw_t0, time_offset=t_off,
-        )
-
-        # Composite 1920x870 top slides + 1920x210 live VU/caption bar -> seamless 1920x1080 @ 24fps
-        seg_mp4 = work / f"seg{gi+1}.mp4"
-        subprocess.check_call([
-            FFMPEG, "-y", "-v", "error",
-            "-f", "concat", "-safe", "0", "-i", str(top_concat),
-            "-i", str(bar_mp4),
-            "-i", str(seg_m4a),
-            "-filter_complex", "[0:v]fps=24,format=yuv420p[top];[1:v]fps=24,format=yuv420p[bar];[top][bar]vstack=inputs=2[v]",
-            "-map", "[v]", "-map", "2:a",
-            "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1800k", "-pix_fmt", "yuv420p",
-            "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
-            "-shortest",
-            str(seg_mp4),
-        ])
-        seg_mp4s.append(seg_mp4)
-        elapsed_before += seg_dur + ad_durs[gi]
-        print(f"  rendered 1080p segment {gi+1}/3 ({seg_dur:.1f}s -> {seg_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
-
-    # Outro 10s title card with live moving theme VU bar
-    outro_bar = work / "bar_outro.mp4"
-    render_live_bottom_bar_video(
-        outro_tail, sr, len(outro_tail) / sr,
-        total_sec - len(outro_tail) / sr, total_sec, [], outro_bar, fps=12,
+def render_act_video_with_waveform(bg_png: Path, act_wav: Path, out_mp4: Path):
+    """Fast GPU 1080p render: studio canvas + live FFmpeg continuous audio waveform (no block VU meters)."""
+    dur = probe_duration(act_wav)
+    wf_w, wf_h = W - 120, 74
+    wf_x, wf_y = 60, TOP_H + 117
+    fc = (
+        f"[1:a]showwaves=s={wf_w}x{wf_h}:mode=cline:rate=24:colors=0xD8B45A|0xF2CC6C:scale=sqrt,format=rgba[wf];"
+        f"[0:v]fps=24,format=rgba[bg];"
+        f"[bg][wf]overlay={wf_x}:{wf_y}:shortest=1,format=yuv420p[v]"
     )
-    outro_mp4 = work / "outro.mp4"
     subprocess.check_call([
         FFMPEG, "-y", "-v", "error",
-        "-loop", "1", "-i", str(title_top),
-        "-i", str(outro_bar),
-        "-i", str(outro_m4a),
-        "-filter_complex", "[0:v]fps=24,format=yuv420p[top];[1:v]fps=24,format=yuv420p[bar];[top][bar]vstack=inputs=2[v]",
-        "-map", "[v]", "-map", "2:a",
+        "-loop", "1", "-i", str(bg_png),
+        "-i", str(act_wav),
+        "-filter_complex", fc,
+        "-map", "[v]", "-map", "1:a",
+        "-t", f"{dur:.3f}",
         "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "1800k", "-pix_fmt", "yuv420p",
         "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
         "-shortest",
-        str(outro_mp4),
+        str(out_mp4),
     ])
 
-    # 5. Seamless concat of full 1080p HD Broadcast Master (seg1 + B1 + seg2 + B2 + seg3 + B3 + outro)
-    parts_list = [
-        seg_mp4s[0],
-        ADS_DIR / f"{b1_key}_1080p.mp4",
-        seg_mp4s[1],
-        ADS_DIR / f"{b2_key}_1080p.mp4",
-        seg_mp4s[2],
-        ADS_DIR / f"{b3_key}_1080p.mp4",
-        outro_mp4,
+
+def prepare_midpoint_commercial_1080p(
+    commercial_mp4: Path,
+    theme_arr: np.ndarray,
+    sr: int,
+    work: Path,
+    commercial_audio: Path | None = None,
+) -> tuple[Path, np.ndarray]:
+    """Scale midpoint commercial to clean 1920x1080 @ 24fps + 44.1kHz stereo audio.
+    Uses the commercial's embedded audio track if present; if silent video-only, pairs with
+    --commercial-audio or a clean 30s music bed from the season theme."""
+    if not commercial_mp4.exists():
+        raise FileNotFoundError(f"Midpoint commercial not found: {commercial_mp4}")
+
+    out_mp4 = work / "midpoint_commercial_1080p.mp4"
+    comm_wav = work / "midpoint_commercial.wav"
+    dur = probe_duration(commercial_mp4)
+
+    if commercial_audio and commercial_audio.exists():
+        comm_arr = normalize_to_wav(commercial_audio, comm_wav, sr)
+        dur = len(comm_arr) / sr
+    elif has_audio_stream(commercial_mp4):
+        comm_arr = normalize_to_wav(commercial_mp4, comm_wav, sr)
+        dur = len(comm_arr) / sr
+    else:
+        # Raw 01_CBSE_30s_Cinematic_Trading_Floor_Opener.mp4 is video-only; lay clean season theme bed across its 30s duration
+        n_samples = int(round(dur * sr))
+        start_idx = min(int(10.0 * sr), max(0, len(theme_arr) - n_samples))
+        if len(theme_arr) - start_idx >= n_samples:
+            bed = theme_arr[start_idx:start_idx + n_samples].copy()
+        else:
+            bed = np.tile(theme_arr, (n_samples // len(theme_arr) + 2, 1))[:n_samples].copy()
+        t_c = np.arange(len(bed), dtype=np.float32) / sr
+        env = np.full(len(bed), 0.72, dtype=np.float32)
+        fi = t_c < 0.45
+        env[fi] *= (t_c[fi] / 0.45)
+        fo = t_c > (dur - 0.55)
+        env[fo] *= np.maximum(0.0, (dur - t_c[fo]) / 0.55)
+        comm_arr = bed * env[:, None]
+        write_wav_f32(comm_wav, comm_arr, sr)
+
+    vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=24,format=yuv420p"
+    cmd = [FFMPEG, "-y", "-v", "error"]
+    if dur > probe_duration(commercial_mp4) + 0.2:
+        cmd += ["-stream_loop", "-1"]
+    cmd += [
+        "-i", str(commercial_mp4),
+        "-i", str(comm_wav),
+        "-vf", vf,
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-t", f"{dur:.3f}",
+        "-r", "24", "-c:v", "h264_videotoolbox", "-profile:v", "high", "-b:v", "2800k", "-pix_fmt", "yuv420p",
+        "-c:a", "aac_at", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+        "-shortest",
+        str(out_mp4),
     ]
-    final_concat = work / "final_concat.txt"
-    final_concat.write_text("\n".join(f"file '{p}'" for p in parts_list) + "\n", encoding="utf8")
+    subprocess.check_call(cmd)
+    return out_mp4, comm_arr
 
-    archive_mp4 = show["archive_mp4"]
-    archive_mp4.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.check_call([
-        FFMPEG, "-y", "-v", "error",
-        "-f", "concat", "-safe", "0", "-i", str(final_concat),
-        "-c", "copy", "-movflags", "+faststart",
-        str(archive_mp4),
-    ])
-    print(f"Master 1080p HD Video ready: {archive_mp4.name} ({archive_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
 
-    # 6. Upload to Supabase Storage
-    if not skip_upload:
-        st_a, vr_a, rng_a = upload_supabase(archive_m4a, show["audio_obj"], "audio/mp4")
-        print(f"  Supabase Audio OK ({st_a} / Range {vr_a} {rng_a}): podcasts/{show['audio_obj']}", flush=True)
-        st_v, vr_v, rng_v = upload_supabase(archive_mp4, f"video/{show['video_obj']}", "video/mp4")
-        print(f"  Supabase Video OK ({st_v} / Range {vr_v} {rng_v}): podcasts/video/{show['video_obj']}", flush=True)
+def assemble_two_part_episode(
+    show: dict,
+    part1_audio: Path,
+    part2_audio: Path,
+    out_mp4: Path,
+    out_mp3: Path,
+    commercial_mp4: Path = MIDPOINT_COMMERCIAL_MP4,
+    commercial_audio: Path | None = None,
+    skip_upload: bool = True,
+) -> dict:
+    """Two-Part Broadcast Assembly Sequence (zero automated silence-gap commercial splices):
+      1. Intro:   SEASON_1_THEME_MUSIC.wav full volume for 8.0s, then smooth cosine duck under Part_1.
+      2. Act I:   Part_1 audio plays cleanly to its end.
+      3. Break:   Clean cut into 01_CBSE_30s_Cinematic_Trading_Floor_Opener.mp4 (1080p video + audio).
+      4. Stinger: 2.0s stinger of SEASON_1_THEME_MUSIC.wav ducking smoothly into Part_2.
+      5. Act II:  Part_2 audio plays cleanly to its end.
+      6. Outro:   10.0s swell of SEASON_1_THEME_MUSIC.wav at the end of Part_2 resolving on its final chord.
+      Outputs:    1080p master .mp4 + 192k stereo .mp3 audio extract.
+    """
+    sr = 44100
+    ep_id = show["id"]
+    work = Path(tempfile.mkdtemp(prefix=f"pp_2part_{ep_id}_"))
+    print(f"\n================================================================", flush=True)
+    print(f"ASSEMBLING TWO-PART 1080p MASTER: {show['code']} — {show['title']}", flush=True)
+    print(f"  Part 1:     {part1_audio.name}", flush=True)
+    print(f"  Commercial: {commercial_mp4.name}", flush=True)
+    print(f"  Part 2:     {part2_audio.name}", flush=True)
+    print(f"================================================================", flush=True)
 
-    shutil.rmtree(work, ignore_errors=True)
-    return {
-        "id": ep_id,
-        "duration": dur_fmt,
-        "audio_mb": round(archive_m4a.stat().st_size / 1e6, 1),
-        "video_mb": round(archive_mp4.stat().st_size / 1e6, 1),
-        "resolution": "1920x1080",
-    }
+    try:
+        theme_path = THEME_S1_WAV if show.get("season", 1) == 1 else THEME_S2_WAV
+        theme = read_wav_f32(theme_path)
+
+        # 1. Decode & loudness-normalize pre-built Part 1 & Part 2 speech files cleanly
+        p1_norm = normalize_to_wav(part1_audio, work / "part1_norm.wav", sr)
+        p2_norm = normalize_to_wav(part2_audio, work / "part2_norm.wav", sr)
+
+        # 2. ACT I MIX: 8.0s full-volume theme intro -> smooth cosine duck under Part 1 -> Part 1 to clean end
+        intro_lead = 8.0
+        lead_n = int(intro_lead * sr)
+        act1_arr = np.zeros((lead_n + len(p1_norm), 2), dtype=np.float32)
+        act1_arr[lead_n:] = p1_norm
+
+        # Theme intro envelope: 0..8.0s full (0.88), 8.0..11.5s cosine duck to 0.14, 11.5..18.5s bed (0.14), 18.5..24.5s fade to 0.0
+        n_in = min(int(24.5 * sr), len(theme), len(act1_arr))
+        t_in = np.arange(n_in, dtype=np.float32) / sr
+        env_in = np.zeros(n_in, dtype=np.float32)
+        env_in[t_in < intro_lead] = 0.88
+        m1 = (t_in >= intro_lead) & (t_in < intro_lead + 3.5)
+        f1 = (t_in[m1] - intro_lead) / 3.5
+        env_in[m1] = 0.14 + (0.88 - 0.14) * 0.5 * (1.0 + np.cos(np.pi * f1))
+        m2 = (t_in >= intro_lead + 3.5) & (t_in < intro_lead + 10.5)
+        env_in[m2] = 0.14
+        m3 = (t_in >= intro_lead + 10.5) & (t_in < 24.5)
+        f3 = (t_in[m3] - (intro_lead + 10.5)) / max(0.1, 24.5 - (intro_lead + 10.5))
+        env_in[m3] = 0.14 * 0.5 * (1.0 + np.cos(np.pi * f3))
+        att = t_in < 0.15
+        env_in[att] *= (t_in[att] / 0.15)
+        act1_arr[:n_in] += theme[:n_in] * env_in[:, None]
+        # Clean tail fade at end of Act I before midpoint hard cut
+        fo1 = min(int(0.25 * sr), len(act1_arr))
+        act1_arr[-fo1:] *= np.linspace(1.0, 0.0, fo1, dtype=np.float32)[:, None]
+
+        act1_wav = work / "act1_mix.wav"
+        write_wav_f32(act1_wav, act1_arr, sr)
+
+        # 3. MIDPOINT COMMERCIAL BREAK: 01_CBSE_30s_Cinematic_Trading_Floor_Opener.mp4 (1080p video + audio)
+        comm_mp4, comm_arr = prepare_midpoint_commercial_1080p(
+            commercial_mp4, theme, sr, work, commercial_audio=commercial_audio
+        )
+        print(f"  Midpoint break ready: {comm_mp4.name} ({len(comm_arr)/sr:.2f}s)", flush=True)
+
+        # 4. ACT II + RE-ENTRY STINGER + 10s OUTRO FINAL CHORD MIX
+        #    - 2.0s stinger of theme at full volume -> smooth duck into Part 2 (2.0..4.5s -> 0.14 -> fade out by 11.0s)
+        #    - Part 2 plays cleanly to its end
+        #    - Final 10.0s of theme swells cleanly under the last 2.0s of Part 2 and carries 8.0s solo tail resolving on real final chord!
+        stinger_lead = 2.0
+        stinger_n = int(stinger_lead * sr)
+        outro_len_sec = 10.0
+        outro_overlap_sec = 2.0
+        outro_n = min(int(outro_len_sec * sr), len(theme))
+        overlap_n = min(int(outro_overlap_sec * sr), len(p2_norm), outro_n)
+        outro_tail_n = outro_n - overlap_n
+
+        act2_arr = np.zeros((stinger_n + len(p2_norm) + outro_tail_n, 2), dtype=np.float32)
+        act2_arr[stinger_n:stinger_n + len(p2_norm)] = p2_norm
+
+        # Re-entry stinger envelope (0..2.0s full 0.85 -> 2.0..4.5s duck to 0.14 -> 4.5..7.5s bed -> 7.5..11.0s fade to 0)
+        n_st = min(int(11.0 * sr), len(theme), len(act2_arr))
+        t_st = np.arange(n_st, dtype=np.float32) / sr
+        env_st = np.zeros(n_st, dtype=np.float32)
+        env_st[t_st < stinger_lead] = 0.85
+        sm1 = (t_st >= stinger_lead) & (t_st < stinger_lead + 2.5)
+        sf1 = (t_st[sm1] - stinger_lead) / 2.5
+        env_st[sm1] = 0.14 + (0.85 - 0.14) * 0.5 * (1.0 + np.cos(np.pi * sf1))
+        sm2 = (t_st >= stinger_lead + 2.5) & (t_st < stinger_lead + 5.5)
+        env_st[sm2] = 0.14
+        sm3 = (t_st >= stinger_lead + 5.5) & (t_st < 11.0)
+        sf3 = (t_st[sm3] - (stinger_lead + 5.5)) / max(0.1, 11.0 - (stinger_lead + 5.5))
+        env_st[sm3] = 0.14 * 0.5 * (1.0 + np.cos(np.pi * sf3))
+        satt = t_st < 0.08
+        env_st[satt] *= (t_st[satt] / 0.08)
+        act2_arr[:n_st] += theme[:n_st] * env_st[:, None]
+
+        # 10-second outro swell resolving on the real final chord of SEASON_1_THEME_MUSIC.wav
+        outro_src = theme[-outro_n:].copy()
+        ot = np.arange(outro_n, dtype=np.float32) / sr
+        oenv = np.full(outro_n, 0.78, dtype=np.float32)
+        ofi = ot < 2.5
+        oenv[ofi] = 0.78 * 0.5 * (1.0 - np.cos(np.pi * (ot[ofi] / 2.5)))
+        ofo = ot > (outro_n / sr - 0.35)
+        oenv[ofo] *= np.maximum(0.0, ((outro_n / sr) - ot[ofo]) / 0.35)
+        act2_arr[-outro_n:] += outro_src * oenv[:, None]
+
+        act2_wav = work / "act2_mix.wav"
+        write_wav_f32(act2_wav, act2_arr, sr)
+
+        # 5. EXPORT MASTER .MP3 AUDIO EXTRACT (full combined timeline: Act I + Midpoint Commercial + Act II + Outro)
+        full_audio = np.vstack([act1_arr, comm_arr, act2_arr])
+        full_wav = work / "full_episode.wav"
+        write_wav_f32(full_wav, full_audio, sr)
+        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.check_call([
+            FFMPEG, "-y", "-v", "error", "-i", str(full_wav),
+            "-c:a", "libmp3lame", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+            str(out_mp3),
+        ])
+        total_sec = len(full_audio) / sr
+        dur_fmt = f"{int(total_sec // 60)}m {int(total_sec % 60):02d}s"
+        print(f"  Master MP3 ready:  {out_mp3.name} ({dur_fmt}, {out_mp3.stat().st_size/1e6:.1f} MB)", flush=True)
+
+        # 6. RENDER ACT I & ACT II 1080p VIDEO WITH LIVE WAVEFORM + CONCAT WITH MIDPOINT COMMERCIAL
+        act1_bg = work / "desk_act1.png"
+        act2_bg = work / "desk_act2.png"
+        make_broadcast_desk_canvas(show, "ACT I  ·  THE FOUR-COLOR VAULT", act1_bg)
+        make_broadcast_desk_canvas(show, "ACT II  ·  THE FOUR-COLOR VAULT", act2_bg)
+
+        act1_mp4 = work / "act1_1080p.mp4"
+        act2_mp4 = work / "act2_1080p.mp4"
+        render_act_video_with_waveform(act1_bg, act1_wav, act1_mp4)
+        print(f"  Act I 1080p ready: {len(act1_arr)/sr:.1f}s ({act1_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
+        render_act_video_with_waveform(act2_bg, act2_wav, act2_mp4)
+        print(f"  Act II 1080p ready: {len(act2_arr)/sr:.1f}s ({act2_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
+
+        concat_txt = work / "two_part_concat.txt"
+        concat_txt.write_text(
+            f"file '{act1_mp4}'\nfile '{comm_mp4}'\nfile '{act2_mp4}'\n",
+            encoding="utf8",
+        )
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.check_call([
+            FFMPEG, "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+            "-c", "copy", "-movflags", "+faststart",
+            str(out_mp4),
+        ])
+        print(f"Master 1080p MP4 ready: {out_mp4.name} ({dur_fmt}, {out_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
+
+        if not skip_upload and show.get("video_obj"):
+            st_v, vr_v, rng_v = upload_supabase(out_mp4, f"video/{show['video_obj']}", "video/mp4")
+            print(f"  Supabase Video OK ({st_v} / Range {vr_v} {rng_v}): podcasts/video/{show['video_obj']}", flush=True)
+            mp3_obj = Path(show.get("audio_obj", f"{ep_id}.mp3")).with_suffix(".mp3").name
+            st_a, vr_a, rng_a = upload_supabase(out_mp3, mp3_obj, "audio/mpeg")
+            print(f"  Supabase MP3 OK ({st_a} / Range {vr_a} {rng_a}): podcasts/{mp3_obj}", flush=True)
+
+        return {
+            "id": ep_id,
+            "duration": dur_fmt,
+            "mp3_path": str(out_mp3),
+            "mp4_path": str(out_mp4),
+            "mp3_mb": round(out_mp3.stat().st_size / 1e6, 1),
+            "mp4_mb": round(out_mp4.stat().st_size / 1e6, 1),
+            "resolution": "1920x1080",
+            "timeline": {
+                "intro_full_sec": intro_lead,
+                "act1_total_sec": round(len(act1_arr) / sr, 2),
+                "midpoint_commercial_sec": round(len(comm_arr) / sr, 2),
+                "stinger_sec": stinger_lead,
+                "act2_plus_outro_sec": round(len(act2_arr) / sr, 2),
+                "outro_swell_sec": outro_len_sec,
+            },
+        }
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 SHOWS = [
@@ -1135,193 +1146,92 @@ SHOWS = [
         "season": 1,
         "code": "S1 · EP 01",
         "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 1 PREMIERE  ·  EPISODE 01 OF 24",
-        "top_right": "SEASON 1 · EPISODE 01 · THE ROOM TEST",
-        "title": "The Room Test: From Ten-Cent Newsprint to Fine Art",
-        "subtitle": "Prologue & Chapter 1 · The Hand-Turkey Problem, 20-Lens BDAI & CE70 Benchmark",
+        "top_right": "SEASON 1 · EPISODE 01 · THE VALHALLA OF AMERICAN GODS",
+        "title": "The Valhalla of American Gods & The Room Test",
+        "subtitle": "Prologue & Chapter 1 · $15M Action #1, Survival Math & Archival Forensics",
         "book_credit": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
-        "raw_src": Path("/Users/macuser/Downloads/Why_Ten-Cent_Comics_Sell_For_Millions.m4a"),
-        "chapter_html": None,
-        "archive_m4a": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_From_Newsprint_Relics_to_The_Room_Test_Master.m4a",
-        "archive_mp4": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_From_Newsprint_Relics_to_The_Room_Test_1080p.mp4",
-        "audio_obj": "s1-ep01-from-newsprint-relics-to-the-room-test.m4a",
+        "part1_src": Path("/Users/macuser/Downloads/How_Action_Comics_Hit_15_Million.m4a"),
+        "part2_src": Path("/Users/macuser/Downloads/The_Invisible_Fire_Inside_Rare_Comics.m4a"),
+        "archive_mp3": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_Master.mp3",
+        "archive_mp4": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / "The_Four_Color_Vault_S1_Ep01_1080p.mp4",
+        "audio_obj": "s1-ep01-from-newsprint-relics-to-the-room-test.mp3",
         "video_obj": "s1-ep01.mp4",
-    },
-    {
-        "id": "s1-ep24",
-        "season": 1,
-        "code": "S1 · EP 24",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 1 FINALE  ·  EPISODE 24 OF 24",
-        "top_right": "SEASON 1 · EPISODE 24 · THE FINAL ASSERTION",
-        "title": "The Final Assertion: Measuring Comics Against Comics",
-        "subtitle": "Chapter 24 · Autonomous Valuation, Six Native Laws & Bridge to Book Two",
-        "book_credit": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
-        "raw_src": Path("/Users/macuser/Downloads/How_Vintage_Comics_Value_Themselves.m4a"),
-        "chapter_html": None,
-        "archive_m4a": S1_24_ARCHIVE / "The_Four_Color_Vault_S1_Ep24_The_Final_Assertion_Master.m4a",
-        "archive_mp4": S1_24_ARCHIVE / "The_Four_Color_Vault_S1_Ep24_The_Final_Assertion_1080p.mp4",
-        "audio_obj": "s1-ep24-comics-to-comics-the-final-assertion.m4a",
-        "video_obj": "s1-ep24.mp4",
-    },
-    {
-        "id": "s2-prologue",
-        "season": 2,
-        "code": "S2 · PROLOGUE",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  PROLOGUE",
-        "top_right": "SEASON 2 · PROLOGUE · THE $6 MILLION DIME",
-        "title": "The $6 Million Dime: Birth of Cultural Equity",
-        "subtitle": "Book Two Prologue · Four Market Pathologies & Persistent Financial Civilization",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/The_Wall_Street_Math_Behind_Rare_Comics.m4a"),
-        "chapter_html": None,
-        "archive_m4a": S2_ARCHIVE / "S2_Prologue_The_Emergence_Of_Cultural_Equity_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Prologue_The_Emergence_Of_Cultural_Equity_1080p.mp4",
-        "audio_obj": "s2-ep00-the-emergence-of-cultural-equity.m4a",
-        "video_obj": "s2-prologue.mp4",
-    },
-    {
-        "id": "s2-ep01",
-        "season": 2,
-        "code": "S2 · EP 01",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 01",
-        "top_right": "SEASON 2 · EPISODE 01 · INSIDE THE VAULT",
-        "title": "Inside the Vault: A Comic Book on a Corporate Balance Sheet",
-        "subtitle": "Book Two Chapter 1 · Economic Ontology, Asset Boundaries & Persistence",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_Vintage_Comics_Become_Financial_Assets.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_01_CHAPTER_01" / "Book_Two_Chapter_01_Economic_Ontology_Asset_Boundaries_and_Persistence_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep01_What_Is_A_Comic_Book_On_A_Balance_Sheet_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep01_What_Is_A_Comic_Book_On_A_Balance_Sheet_1080p.mp4",
-        "audio_obj": "s2-ep01-what-is-a-comic-book-on-a-balance-sheet.m4a",
-        "video_obj": "s2-ep01.mp4",
-    },
-    {
-        "id": "s2-ep02",
-        "season": 2,
-        "code": "S2 · EP 02",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 02",
-        "top_right": "SEASON 2 · EPISODE 02 · NINE AGES & GRAVITY WELLS",
-        "title": "Nine Ages & Gravity Wells: Financial Constellation Theory",
-        "subtitle": "Book Two Chapter 2 · Survival Calendars, Float, Hoards & The CE70 Index",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/The_Wall_Street_Math_Behind_Comic_Books.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_02_CHAPTER_02" / "Book_Two_Chapter_02_The_Asset_Universe_Nine_Ages_and_Financial_Constellation_Theory_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep02_The_Asset_Universe_Nine_Ages_And_Constellation_Theory_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep02_The_Asset_Universe_Nine_Ages_And_Constellation_Theory_1080p.mp4",
-        "audio_obj": "s2-ep02-the-asset-universe-nine-ages-and-constellation-theory.m4a",
-        "video_obj": "s2-ep02.mp4",
-    },
-    {
-        "id": "s2-ep03",
-        "season": 2,
-        "code": "S2 · EP 03",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 03",
-        "top_right": "SEASON 2 · EPISODE 03 · THE 12% GRAFFITI TAX",
-        "title": "The 12% Graffiti Tax: Hedonic Surfaces & Matrix Pricing",
-        "subtitle": "Book Two Chapter 3 · Grade Elasticity, Scarcity Penalties & Thin-Market Appraisal",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_Wall_Street_Math_Prices_Comic_Books.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_03_CHAPTER_03" / "Book_Two_Chapter_03_Empirical_Valuation_Hedonic_Surfaces_and_Matrix_Pricing_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep03_Empirical_Valuation_Hedonic_Surfaces_And_Matrix_Pricing_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep03_Empirical_Valuation_Hedonic_Surfaces_And_Matrix_Pricing_1080p.mp4",
-        "audio_obj": "s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing.m4a",
-        "video_obj": "s2-ep03.mp4",
-    },
-    {
-        "id": "s2-ep04",
-        "season": 2,
-        "code": "S2 · EP 04",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 04",
-        "top_right": "SEASON 2 · EPISODE 04 · LOCKED IN THE HOARD",
-        "title": "Locked in the Hoard: Thin Float, Order Books & Circuit Breakers",
-        "subtitle": "Book Two Chapter 4 · Kyle's LAMBDA, Block Crosses & Multilateral Clearing",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/Building_a_Stock_Exchange_for_Comic_Books.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_04_CHAPTER_04" / "Book_Two_Chapter_04_Scarcity_Hoard_Lockup_Market_Microstructure_and_Order_Books_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep04_Scarcity_Hoard_Lockup_Market_Microstructure_And_Order_Books_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep04_Scarcity_Hoard_Lockup_Market_Microstructure_And_Order_Books_1080p.mp4",
-        "audio_obj": "s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books.m4a",
-        "video_obj": "s2-ep04.mp4",
-    },
-    {
-        "id": "s2-ep05",
-        "season": 2,
-        "code": "S2 · EP 05",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 05",
-        "top_right": "SEASON 2 · EPISODE 05 · AUCTION FEVER & SUPPLY CLIFF",
-        "title": "Auction Fever & The $124 Trillion Supply Cliff",
-        "subtitle": "Book Two Chapter 5 · Prospect Theory, Loss Aversion & Generational Estates",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/Why_Human_Psychology_Rules_Collectible_Markets.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_05_CHAPTER_05" / "Book_Two_Chapter_05_Human_Capital_Trader_Psychology_and_Generational_Economics_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep05_Human_Capital_And_Behavioral_Finance_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep05_Human_Capital_And_Behavioral_Finance_1080p.mp4",
-        "audio_obj": "s2-ep05-human-capital-and-behavioral-finance.m4a",
-        "video_obj": "s2-ep05.mp4",
-    },
-    {
-        "id": "s2-ep06",
-        "season": 2,
-        "code": "S2 · EP 06",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 06",
-        "top_right": "SEASON 2 · EPISODE 06 · WHISPERS, RUMORS & SHOCKWAVES",
-        "title": "Whispers, Rumors & Shockwaves: News and Catalyst Physics",
-        "subtitle": "Book Two Chapter 6 · Attention Decay (ETA & KAPPA), Cascades & Overshoot",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_News_Catalysts_Move_Market_Prices.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_06_CHAPTER_06" / "Book_Two_Chapter_06_News_Catalysts_and_Information_Transmission_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep06_Whispers_Rumors_And_Shockwaves_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep06_Whispers_Rumors_And_Shockwaves_1080p.mp4",
-        "audio_obj": "s2-ep06-whispers-rumors-and-shockwaves.m4a",
-        "video_obj": "s2-ep06.mp4",
-    },
-    {
-        "id": "s2-ep07",
-        "season": 2,
-        "code": "S2 · EP 07",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 07",
-        "top_right": "SEASON 2 · EPISODE 07 · HEDGING NOSTALGIA",
-        "title": "Hedging Nostalgia: Circuit Breakers, Tail Risk & The Waterfall",
-        "subtitle": "Book Two Chapter 7 · EVT Tail Risk (XI), Stress Tests, Haircuts & Kelly Sizing",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/Financial_Engineering_for_Rare_Comic_Books.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_07_CHAPTER_07" / "Book_Two_Chapter_07_Risk_Management_Circuit_Breakers_and_Clearinghouse_Solvency_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep07_Hedging_Nostalgia_Circuit_Breakers_And_Tail_Risk_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep07_Hedging_Nostalgia_Circuit_Breakers_And_Tail_Risk_1080p.mp4",
-        "audio_obj": "s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk.m4a",
-        "video_obj": "s2-ep07.mp4",
-    },
-    {
-        "id": "s2-ep08",
-        "season": 2,
-        "code": "S2 · EP 08",
-        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 2  ·  EPISODE 08",
-        "top_right": "SEASON 2 · EPISODE 08 · INSIDE THE MACHINE",
-        "title": "Inside the Machine: How Twenty-Five Firms Move a Crash",
-        "subtitle": "Book Two Chapter 8 · Decision Doctrines, Syndicates, Crisis Desks & Capital Adequacy",
-        "book_credit": "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization",
-        "raw_src": Path("/Users/macuser/Downloads/How_Institutional_Plumbing_Dictates_Market_Panics.m4a"),
-        "chapter_html": PUB_ED / "BOOK_2_08_CHAPTER_08" / "Book_Two_Chapter_08_The_Twenty_Five_Institutional_Firms_and_Market_Civilization_FINAL_PUBLICATION.html",
-        "archive_m4a": S2_ARCHIVE / "S2_Ep08_Inside_The_Machine_Twenty_Five_Firms_Master.m4a",
-        "archive_mp4": S2_ARCHIVE / "S2_Ep08_Inside_The_Machine_Twenty_Five_Firms_1080p.mp4",
-        "audio_obj": "s2-ep08-inside-the-machine-twenty-five-firms.m4a",
-        "video_obj": "s2-ep08.mp4",
     },
 ]
 
 
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Assemble Two-Part Panel Profits / Four-Color Vault Episode (1080p MP4 + MP3)."
+    )
+    parser.add_argument("--ep", default="s1-ep01", help="Episode ID (e.g. s1-ep01)")
+    parser.add_argument("--season", type=int, default=1, choices=[1, 2], help="Season number (selects theme music)")
+    parser.add_argument("--title", default=None, help="Episode title override")
+    parser.add_argument("--subtitle", default=None, help="Episode subtitle override")
+    parser.add_argument("--part1", type=Path, default=None, help="Pre-built Part 1 (Act I) audio file")
+    parser.add_argument("--part2", type=Path, default=None, help="Pre-built Part 2 (Act II) audio file")
+    parser.add_argument("--commercial", type=Path, default=MIDPOINT_COMMERCIAL_MP4, help="Midpoint 1080p commercial MP4")
+    parser.add_argument("--commercial-audio", type=Path, default=None, help="Optional audio track for midpoint commercial")
+    parser.add_argument("--out-mp4", type=Path, default=None, help="Output 1080p master .mp4 path")
+    parser.add_argument("--out-mp3", type=Path, default=None, help="Output .mp3 audio extract path")
+    parser.add_argument("--upload", action="store_true", help="Upload rendered .mp4 and .mp3 to Supabase Storage")
+    args = parser.parse_args()
+
+    by_id = {s["id"]: dict(s) for s in SHOWS}
+    if args.ep in by_id:
+        show = by_id[args.ep]
+    else:
+        s_num = args.season
+        show = {
+            "id": args.ep,
+            "season": s_num,
+            "code": args.ep.upper().replace("-", " · "),
+            "kicker": f"THE FOUR-COLOR VAULT  ·  SEASON {s_num}",
+            "top_right": args.ep.upper(),
+            "title": args.title or args.ep,
+            "subtitle": args.subtitle or f"Season {s_num} Broadcast Master",
+            "book_credit": (
+                "Book One: Panel Profits — The Architecture of Sequential Art Equities"
+                if s_num == 1
+                else "Book Two: Panel Profits — The Necessity and Invention of a Persistent Financial Civilization"
+            ),
+            "archive_mp3": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / f"The_Four_Color_Vault_{args.ep}_Master.mp3",
+            "archive_mp4": CANON / "SEASON_1_REDO_VIDEO_BROADCASTS_1080P" / f"The_Four_Color_Vault_{args.ep}_1080p.mp4",
+            "audio_obj": f"{args.ep}.mp3",
+            "video_obj": f"{args.ep}.mp4",
+        }
+
+    if args.title:
+        show["title"] = args.title
+    if args.subtitle:
+        show["subtitle"] = args.subtitle
+    if args.season:
+        show["season"] = args.season
+
+    part1 = args.part1 or show.get("part1_src")
+    part2 = args.part2 or show.get("part2_src")
+    if not part1 or not part2:
+        raise SystemExit("ERROR: Provide both --part1 and --part2 audio files.")
+    if not part1.exists() or not part2.exists():
+        raise FileNotFoundError(f"Missing input audio: part1={part1}, part2={part2}")
+
+    out_mp4 = args.out_mp4 or show["archive_mp4"]
+    out_mp3 = args.out_mp3 or show["archive_mp3"]
+
+    res = assemble_two_part_episode(
+        show=show,
+        part1_audio=part1,
+        part2_audio=part2,
+        out_mp4=out_mp4,
+        out_mp3=out_mp3,
+        commercial_mp4=args.commercial,
+        commercial_audio=args.commercial_audio,
+        skip_upload=not args.upload,
+    )
+    print("\nDONE! Two-Part Broadcast Master Summary:\n" + json.dumps(res, indent=2), flush=True)
+
+
 if __name__ == "__main__":
-    skip_up = "--no-upload" in sys.argv[1:]
-    targets = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not targets:
-        targets = [s["id"] for s in SHOWS]
-    results = []
-    for s in SHOWS:
-        if s["id"] in targets:
-            res = produce_episode(s, skip_upload=skip_up)
-            results.append(res)
-    out_manifest = APP_ROOT / "scripts" / "s2_broadcast_manifest.json"
-    prev = json.loads(out_manifest.read_text()) if out_manifest.exists() else {}
-    for r in results:
-        prev[r["id"]] = r
-    out_manifest.write_text(json.dumps(prev, indent=2))
-    print("\nDONE! 1080p Manifest updated:", json.dumps(results, indent=2))
+    main()

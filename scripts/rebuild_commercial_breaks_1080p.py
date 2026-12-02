@@ -48,29 +48,6 @@ VOICES = {
 }
 
 SCRIPTS = {
-    "break_01_beta": {
-        "voice": "roger",
-        "text": (
-            "We'll be right back with the rest of today's forensic analysis. "
-            "But first — if you've spent any time tracking sequential art, you know the truth: "
-            "price guides lag months behind, auction comps are scattered across opaque platforms, "
-            "and nobody has ever given comic books the mathematical discipline of a real capital market. "
-            "Until now. "
-            "Inside the Panel Profits application sits The Comic Book Stock Exchange — our live trading "
-            "and simulation platform at ComicBookStockExchange.com. "
-            "Built on over three point four million verified comic records, Panel Profits tracks sovereign "
-            "blue-label census scarcity, real-time valuation surfaces, and institutional order-book mechanics "
-            "with zero synthetic noise. "
-            "Private Beta access opens soon. Claim your priority seat on The Comic Book Stock Exchange platform "
-            "at ComicBookStockExchange.com/beta. "
-            "That's ComicBookStockExchange.com/beta."
-        ),
-        "clip": ASSETS / "02_Superhero_Jumping_Building_10s_Hero.mp4",
-        "top_left": "SPONSOR BREAK  ·  PANEL PROFITS APPLICATION",
-        "top_right": "THE FOUR-COLOR VAULT",
-        "sub_line": "THE COMIC BOOK STOCK EXCHANGE PLATFORM  ·  PRIVATE BETA WAITLIST",
-        "url_line": "COMICBOOKSTOCKEXCHANGE.COM/BETA",
-    },
     "break_02_book_s1": {
         "voice": "george",
         "text": (
