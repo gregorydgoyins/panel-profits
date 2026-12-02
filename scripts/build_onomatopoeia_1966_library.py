@@ -53,6 +53,36 @@ BATMAN66_PRESETS = {
     "ROBBED!": ("#E91E2F", "#FF8C14", "#FFE824", "#111116", "#FFFFFF", -8,  "double_burst"),
 }
 
+# ---- FULL BATMAN '66 FANDOM ROSTER + COMIC CLASSICS (auto-styled with rotating pop palettes) ----
+_EXTRA_WORDS = [
+    "AWK!", "BLOOP!", "BLURP!", "BOFF!", "BONK!", "CLASH!", "CLANK!", "CLUNK!", "CRRAACK!", "CRUNCH!",
+    "EEE-YOW!", "FLRBBBBB!", "GLIPP!", "GLURPP!", "KAPOW!", "KLONK!", "KLUNK!", "OOOFF!", "OWWW!", "PAM!",
+    "QUNCH!", "RAKKK!", "RIP!", "SLOSH!", "SWAAP!", "SWISH!", "THUNK!", "THWAPE!", "TWAPP!", "UGGH!",
+    "URKK!", "VRONK!", "WHACK!", "WHAMM!", "WHAP!", "ZAM!", "ZGRUPPP!", "ZLONK!", "ZLOPP!", "ZLOTT!",
+    "ZOK!", "ZWAPP!", "ZZWAP!", "SWOOSH!", "WHOOSH!", "BOING!", "SPLAT!", "SMASH!", "KABOOM!", "SPLASH!",
+    "SLAM!", "ZING!", "SNAP!", "POP!", "SIZZLE!", "AIEEE!", "ZOOM!", "THWAP!", "KRAK!", "FWOOSH!",
+    "CRUNCH!", "BLAM!", "KLAK!", "SPLOOSH!", "ARGH!", "GULP!", "HUH?!", "GASP!", "YIKES!", "EGAD!",
+]
+_POP_PALETTES = [
+    ("#FF8C14", "#FFD52E", "#FFFFFF", "#111116", "#FFE42E"),
+    ("#FFE01A", "#FFF68F", "#E61B29", "#111116", "#FFFFFF"),
+    ("#E91E2F", "#FF6B2B", "#FFE429", "#111116", "#FFFFFF"),
+    ("#00C4FF", "#7AF0FF", "#FFE429", "#E91E2F", "#FFFFFF"),
+    ("#B8FF00", "#EEFF70", "#E91E2F", "#111116", "#FFE600"),
+    ("#FF1E7A", "#FF85B8", "#FFE629", "#111116", "#FFFFFF"),
+    ("#1C6BFF", "#5EB0FF", "#FFE429", "#E91E2F", "#FFFFFF"),
+    ("#8A2BFF", "#C485FF", "#E8FF1A", "#111116", "#FFFFFF"),
+    ("#2BD4FF", "#BDF4FF", "#E91E2F", "#111116", "#FFE429"),
+    ("#FF5A14", "#FFBB29", "#FFF038", "#111116", "#FFFFFF"),
+]
+_SHAPES = ["jagged_spikes", "double_burst", "lightning_burst", "cloud_burst"]
+for _i, _w in enumerate(_EXTRA_WORDS):
+    if _w in BATMAN66_PRESETS:
+        continue
+    _p = _POP_PALETTES[_i % len(_POP_PALETTES)]
+    _shape = "cloud_burst" if _w in ("SPLAT!", "SPLASH!", "SPLOOSH!", "SLOSH!", "BLOOP!", "BLURP!", "GLURPP!", "GLIPP!", "GULP!") else _SHAPES[_i % 3]
+    BATMAN66_PRESETS[_w] = (_p[0], _p[1], _p[2], _p[3], _p[4], -6 - (_i * 3) % 9, _shape)
+
 COLOR_FALLBACK_PRESETS = {
     "crimson": ("#E91E2F", "#FF8C14", "#FFFFFF", "#111116", "#FFE429", -10, "double_burst"),
     "gold":    ("#FF8C14", "#FFD52E", "#FFFFFF", "#111116", "#FFE429", -12, "jagged_spikes"),
@@ -136,7 +166,11 @@ def render_batman66_onomatopoeia_rgba(
 
     # Dynamic typography sizing so short words (POW!, BAM!) are huge and 7-char words (THWACK!, ROBBED!) fit cleanly
     n_ch = len(w_clean)
-    if n_ch <= 4:
+    if n_ch >= 9:
+        fsz = 70
+    elif n_ch == 8:
+        fsz = 82
+    elif n_ch <= 4:
         fsz = 148
     elif n_ch == 5:
         fsz = 132
@@ -305,8 +339,8 @@ def build_full_library(force: bool = True) -> Path:
         print(f"  [1966 LIB] {word:<8} -> {out_p.name} ({im.size[0]}x{im.size[1]})", flush=True)
 
     # Render a clean 7x3 contact sheet for instant visual QA
-    cols, rows = 4, math.ceil(len(built) / 4)
-    cell_w, cell_h = 420, 270
+    cols, rows = 8, math.ceil(len(built) / 8)
+    cell_w, cell_h = 300, 200
     sheet = Image.new("RGB", (cols * cell_w, rows * cell_h), (14, 22, 38))
     draw = ImageDraw.Draw(sheet)
     for idx, (word, _, im) in enumerate(built):

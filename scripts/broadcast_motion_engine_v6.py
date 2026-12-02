@@ -48,6 +48,7 @@ import broadcast_visual_engine_v3 as v3
 import broadcast_visual_engine_v4 as v4
 import broadcast_motion_engine_v5 as v5
 import build_onomatopoeia_1966_library as b66
+import fourth_wall_animations as fwa
 
 FFMPEG = v3.FFMPEG
 CHROME = v3.CHROME
@@ -183,6 +184,30 @@ html, body {{
     return Image.open(out_png).convert("RGB"), None, None
 
 
+def render_quote_card_png(ex: dict, out_png: Path):
+    """Honest typographic pull-quote card used when no relevant real image exists:
+    shows the exact phrase the hosts just said (never an unrelated stock image)."""
+    if not (out_png.exists() and out_png.stat().st_size > 8000):
+        q = html_mod.escape(str(ex.get("quote") or ex.get("what_it_is") or "").strip().upper())[:80]
+        sub = html_mod.escape(str(ex.get("what_it_is") or "")[:70])
+        fs = 96 if len(q) <= 22 else (78 if len(q) <= 40 else 60)
+        html_doc = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+* {{ box-sizing:border-box; margin:0; padding:0; }}
+html,body {{ width:{PANE_W}px; height:{PANE_H}px; overflow:hidden; background:linear-gradient(160deg,#0d1930,#070d1b);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; color:#f4f7fc; }}
+.card {{ width:100%; height:100%; border-radius:14px; padding:26px 34px; border:1.5px solid rgba(244,196,78,.44);
+  display:flex; flex-direction:column; justify-content:center; position:relative; }}
+.k {{ position:absolute; top:22px; left:34px; font-size:15px; font-weight:800; letter-spacing:.2em; color:#f4c44e; }}
+.qm {{ position:absolute; top:40px; left:30px; font-size:220px; line-height:1; color:rgba(225,73,91,.55); font-family:Georgia,serif; }}
+.q {{ font-size:{fs}px; font-weight:900; line-height:1.04; letter-spacing:-.01em; color:#fff; padding-left:6px; margin-top:20px;
+  text-shadow:6px 6px 0 #e1495b; transform:rotate(-1.5deg); }}
+.s {{ position:absolute; bottom:22px; left:34px; font-size:14px; color:#8fa4c4; letter-spacing:.08em; }}
+</style></head><body><div class="card"><div class="k">THE HOSTS, ON THE RECORD</div><div class="qm">&ldquo;</div>
+<div class="q">{q}</div><div class="s">{sub}</div></div></body></html>"""
+        v3._chrome_screenshot(html_doc, PANE_W, PANE_H, out_png)
+    return Image.open(out_png).convert("RGB"), None, None
+
+
 # ==============================================================================
 # 3. ARCHIVAL RUBBER STAMP & HAND-DRAWN CRIMSON 'X' ERASURE OVERLAYS
 # ==============================================================================
@@ -252,6 +277,7 @@ def curate_autonomous_v6_plan(
     max_audio_sec: float,
     cache_path: Path,
     force: bool = False,
+    script_text: str = "",
 ) -> dict:
     """Autonomous Creative Director pass using GPT-4o:
     - Plans ~12-22 unique Ping-Pong topics (each with 2 DIFFERENT, NON-REPEATED story-paired visuals:
@@ -295,15 +321,15 @@ def curate_autonomous_v6_plan(
         span = t_hi - t_lo
         is_pilot = dur <= 190.0
         if is_pilot:
-            n_topics = 2
-            n_stingers = 2
-            n_gags = 2
-            min_splat_spacing_txt = "35 seconds"
+            n_topics = 4
+            n_stingers = 3
+            n_gags = 6
+            min_splat_spacing_txt = "20 seconds"
         else:
             n_topics = max(3, min(7, int(round(span / 120.0))))
             n_stingers = max(2, min(4, int(round(span / 170.0))))  # SPARSE: ~1 every 2.5-3 minutes!
-            n_gags = max(2, min(4, int(round(span / 180.0))))
-            min_splat_spacing_txt = "90 seconds"
+            n_gags = max(4, min(9, int(round(span / 80.0))))
+            min_splat_spacing_txt = "60 seconds"
 
         prompt = f"""You are the Autonomous Creative Director for "The Four-Color Vault" (V6 — The Gutter in Motion), crafting a living graphic-novel documentary from the exact podcast transcript below.
 
@@ -311,6 +337,8 @@ EPISODE: {show['code']} — {show['title']} (Chunk {ci+1}/{n_chunks}: {t_lo:.1f}
 ALREADY USED VISUAL SUBJECTS IN EARLIER CHUNKS (DO NOT REUSE ANY OF THESE!): {already_used_subjects}
 
 GROUNDING RULE (HIGHEST PRIORITY): Everything you plan MUST come from what the hosts ACTUALLY SAY in the transcript below. Do NOT import stories from the examples in this prompt (they are style examples ONLY, e.g. do not mention Superman, Siegel, Shuster, $130, $10 a page, Bill Finger unless those words are literally spoken in this transcript). Topic headlines/bullets/captions must paraphrase the spoken content. Every splat and gag `t_sec` must sit on a word that is really spoken at that timestamp, matching what is said (e.g. a joke, a shock, a named thing). A `crimson_x_erasure` may ONLY be used if the hosts explicitly say a person was erased/stolen from; otherwise do not use it. If the audio is about markets/math/the hosts' banter, use comic covers or portraits of things actually named (e.g. Wall Street, Rembrandt, photography, trading) and fun reactions like "WHAT?!", "ZOWIE!", "TOUCHE!", "KER-PLOP!".
+
+IMAGE RELEVANCE RULE (USER-MANDATED): every image must visibly illustrate the SPECIFIC thing the hosts are naming during that topic's time window (e.g. when they say "brush strokes of Rembrandt" show a Rembrandt painting; "1863 photography" -> a period photograph; "high-frequency trading" -> a trading floor/terminal; "conservation gloves" -> conservation work). NEVER show a generic stock photo (e.g. a Wall Street building) unless the hosts are literally talking about that building. Give `what_it_is` (a plain factual name of the picture, e.g. "Rembrandt, The Night Watch (1642)") and `spoken_anchor` (an EXACT 2-6 word phrase copied verbatim from the transcript that the image illustrates). Never claim a relationship the image does not show. Spread annotations (splats, gags, animations) EVENLY across the whole time window, roughly one every 12-20 seconds, and the LAST topic's end_sec MUST equal the window end. Use `comic_cover` ONLY when that specific comic is actually named in the window; otherwise use a real-world image. Disambiguate pop-culture references to the exact article (e.g. "The Matrix" the film, not the math concept, when they say matrix code falling). Do not use `data_chart` unless real numbers are spoken. Prefer SPECIFIC Wikipedia article titles of artworks, people, objects or events (e.g. "The Night Watch", "Rembrandt", "Timothy H. O'Sullivan", "New York Stock Exchange trading floor", "Black–Scholes model").
 
 DIRECTIVE 1 — {n_topics} STORY-PAIRED PING-PONG TOPICS (ZERO REPEATED IMAGES!):
 - Cover continuously from {t_lo:.1f}s to {t_hi:.1f}s with ZERO gaps.
@@ -329,14 +357,17 @@ DIRECTIVE 1 — {n_topics} STORY-PAIRED PING-PONG TOPICS (ZERO REPEATED IMAGES!)
 DIRECTIVE 2 — ONLY {n_stingers} SPARSE, SURGICAL 1966 BATMAN ONOMATOPOEIA SPLATS (NOT A BOUNCING FREE-FOR-ALL!):
 - Place ONLY on genuinely unbelievable, shocking, or hilarious jaw-drop punchlines!
 - Set `t_sec` to the EXACT second RIGHT AFTER the punchline word ends (from the word timestamps below!) so it hits ON BEAT / RIGHT AFTER THE BEAT!
-- Choose from our 1966 Batman Sitcom Onomatopoeia Library: "POW!", "BAM!", "WHAM!", "BIFF!", "ZAP!", "BOOM!", "CRACK!", "SOCK!", "THWACK!", "ZONK!", "KA-POW!", "CRASH!", "THUD!", "CLANG!", "THWIP!", "BAMF!", "ZOWIE!", "OUCH!", "WOW!", "WTF?!", "WHAT?!", "ROBBED!" (plus optional crisp 2-word `sub`, e.g. "" (leave empty unless a number/phrase is literally spoken)).
+- Choose from our 1966 Batman Sitcom Onomatopoeia Library (match the WORD to the moment: SWOOSH!/ZOOM! for speed, SPLAT! for something squashed, BOING! for bounce/jokes, KABOOM!/BOOM! for explosions, ZLONK!/KLONK! for dumb mistakes, GULP!/GASP! for dread): {", ".join(b66.BATMAN66_PRESETS.keys())} (leave `sub` empty unless a number/phrase is literally spoken).
 - Space splats at least {min_splat_spacing_txt} apart!
 
 DIRECTIVE 3 — {n_gags} FOURTH-WALL ANIMATED GAGS & DOCUMENTARY INK ANNOTATIONS (`gags`):
 Choose the exact best moments from the transcript for fourth-wall visual storytelling:
+- NOTE: grandma_smacks_thug / credit_hog_sneak are SLAPSTICK for robbery/credit-theft moments ONLY. Do NOT use them as filler; prefer the animation library below for everything else.
 - `type: "grandma_smacks_thug"` (duration ~3.8s, impact at `t_sec`): Use ONCE when a blatant creator robbery / $130 buyout / ripoff is exposed! (Grandma whacks masked mugger off screen + BAM! on impact!)
 - `type: "credit_hog_sneak"` (duration ~3.8s, starts at `t_sec`): Use when credit theft / Stan Lee taking Jack Kirby's credit / Lichtenstein lifting panels is exposed! (Smug promoter sneaks across stage carrying stolen art boards & a gold crown!)
 - `type: "crimson_x_erasure"` (duration ~4.5s, starts at `t_sec`, `target_half: "right" | "left" | "full"`): Use when someone was ERASED from history (especially **Bill Finger** on the Bob Kane vs. Bill Finger diptych -> `target_half: "right"` slashes a violent animated crimson `X` right across Bill Finger's face while the hosts explain how Kane erased him!).
+- ANIMATION LIBRARY (pick MANY of these, they are cheap and reusable; set `params` accordingly): {json.dumps(fwa.CATALOG)}
+  Emit them as gags with `type` = the animation name and a `params` object. `t_sec` = the second the trigger word is spoken (e.g. when the quant says "Greek letters" fire `greek_swarm`; when someone says "matrix code" fire `matrix_rain`; when numbers/odds are discussed fire `number_swarm` with mixed fat/skinny/red/black/green/sexy styles; when something collapses fire `ticker_crash`).
 - `type: "archival_stamp"` (duration ~2.6s, starts at `t_sec`, `stamp_text`: e.g. "ERASED UNTIL 2015", "SOLD FOR $130", "STOLEN CREDIT", "NO CAPES NEEDED", "99.9% DESTROYED", `color`: "crimson"|"gold"|"cerulean"): Heavy archival rubber stamp slamming onto the stage!
 
 CANON SPELLING: Gregory D. Goyins / Mr. Goyins / Goyins, Kal-El, Übermensch, Siegel & Shuster, Jack Kirby, Bill Finger, Steve Ditko, Panel Profits, The Comic Book Stock Exchange.
@@ -358,7 +389,7 @@ Return ONLY valid JSON:
       ],
       "exhibit_1": {{
         "visual_type": "comic_cover | archival_photo | split_versus | data_chart",
-        "visual_caption": "Crisp 1-line caption.",
+        "what_it_is": "plain factual name of the picture/object/person (max 60 chars)", "spoken_anchor": "an EXACT 2-6 word phrase copied verbatim from the transcript in this topic window that this image illustrates",
         "cover_file": "", "wiki_articles": [],
         "versus_title": "", "left_label": "", "left_sub": "", "left_wiki": [],
         "right_label": "", "right_sub": "", "right_wiki": [],
@@ -371,7 +402,7 @@ Return ONLY valid JSON:
     {{"t_sec": {t_lo + 60.0:.1f}, "word": "ONE WORD FROM LIBRARY", "sub": "", "color": "gold", "side": "right"}}
   ],
   "gags": [
-    {{"type": "grandma_smacks_thug | credit_hog_sneak | crimson_x_erasure | archival_stamp", "t_sec": {t_lo + 55.0:.1f}, "target_half": "right", "stamp_text": "SHORT PHRASE ACTUALLY SAID", "color": "crimson"}}
+    {{"type": "grandma_smacks_thug | credit_hog_sneak | crimson_x_erasure | archival_stamp | number_swarm | greek_swarm | matrix_rain | speed_whoosh | halftone_flash | ticker_crash | ticker_moon | balloon_pop", "t_sec": {t_lo + 55.0:.1f}, "target_half": "right", "stamp_text": "SHORT PHRASE ACTUALLY SAID", "color": "crimson", "params": {{}}}}
   ]
 }}
 
@@ -426,10 +457,28 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
                 return fp
         return None
 
+    def _img_ok(path) -> bool:
+        try:
+            im = Image.open(path).convert("L")
+            im.thumbnail((96, 96))
+            a = np.array(im, dtype=np.float32)
+            return a.mean() > 20.0 and a.std() > 10.0
+        except Exception:
+            return False
+
     def _resolve_ex_unique(ex: dict) -> dict:
         ex = dict(ex or {})
-        ex["visual_caption"] = v4.fix_v4_spelling(str(ex.get("visual_caption", "")).strip())[:135]
+        what = v4.fix_v4_spelling(str(ex.get("what_it_is") or ex.get("visual_caption") or "").strip())[:70]
+        anchor = str(ex.get("spoken_anchor", "")).strip().strip('"')
+        a_words = re.findall(r"[a-z0-9']+", anchor.lower())
+        spoken_w = set(re.findall(r"[a-z0-9']+", " ".join(str(w["word"]) for w in polished_words).lower()))
+        anchored = bool(a_words) and sum(1 for w in a_words if w in spoken_w) / len(a_words) >= 0.8
+        ex["visual_caption"] = (f'{what} — hosts: "{anchor}"' if (what and anchored) else what)[:135]
         vt = str(ex.get("visual_type", "archival_photo")).strip()
+        if not anchored and vt in ("comic_cover", "archival_photo", "split_versus"):
+            vt = "key_stat_panel"  # image not tied to a really-spoken phrase -> honest text panel
+            ex["visual_type"] = vt
+            ex["visual_caption"] = what or "Key number from this segment"
 
         if vt == "split_versus":
             pl, tl = v3.fetch_verified_wiki_image(ex.get("left_wiki") or [ex.get("left_label", "")])
@@ -479,21 +528,30 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
         if vt == "archival_photo":
             for cand in (ex.get("wiki_articles") or []):
                 img_p, wtitle = v3.fetch_verified_wiki_image([cand])
-                if img_p and str(img_p) not in used_img_paths:
+                if img_p and str(img_p) not in used_img_paths and _img_ok(img_p):
                     used_img_paths.add(str(img_p))
                     ex["resolved_image"] = str(img_p)
                     ex["wiki_title"] = wtitle
                     return ex
-            # No unique wiki image found -> use unused cover or stat panel instead of repeating!
-            uc = _pick_unused_cover()
-            if uc:
-                ex["visual_type"] = "comic_cover"
-                ex["resolved_image"] = uc
-            else:
-                ex["visual_type"] = "key_stat_panel"
+            # No relevant unique image found -> honest text stat panel (NEVER an unrelated cover!)
+            ex["visual_type"] = "key_stat_panel"
             return ex
 
         return ex
+
+    _orig_resolve = _resolve_ex_unique
+
+    def _resolve_ex_unique(ex: dict) -> dict:
+        r = _orig_resolve(ex)
+        vt = r.get("visual_type")
+        if vt == "key_stat_panel" or (vt == "data_chart" and not (r.get("bars") or r.get("rows"))):
+            a_w = re.findall(r"[a-z0-9']+", str(ex.get("spoken_anchor", "")).lower())
+            sp = set(re.findall(r"[a-z0-9']+", " ".join(str(w["word"]) for w in polished_words).lower()))
+            ok = bool(a_w) and sum(1 for w in a_w if w in sp) / len(a_w) >= 0.8
+            r["visual_type"] = "quote_card"
+            r["quote"] = str(ex.get("spoken_anchor", "")).strip() if ok else str(ex.get("what_it_is", ""))
+            r["visual_caption"] = f'Said on the mic: "{r["quote"]}"' if ok else r.get("visual_caption", "")
+        return r
 
     cleaned_topics = []
     for i, tp in enumerate(all_topics):
@@ -504,7 +562,8 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
 
         s0 = (4.0 if dur <= 190.0 else 8.0) if i == 0 else float(cleaned_topics[-1]["end_sec"])
         raw_e = float(tp.get("end_sec", s0 + (dur - 8.0) / max(1, len(all_topics))))
-        s1 = dur if i == len(all_topics) - 1 else max(s0 + 42.0, min(dur - 20.0, raw_e))
+        min_span = 26.0 if dur <= 190.0 else 42.0
+        s1 = dur if i == len(all_topics) - 1 else max(s0 + min_span, min(dur - min_span * 0.6, raw_e))
         tp["start_sec"] = round(s0, 2)
         tp["end_sec"] = round(s1, 2)
 
@@ -538,8 +597,8 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
                 and not (g.get("type") == "crimson_x_erasure" and not erase_said)]
 
     # Enforce SPARSE discipline on 1966 Batman stingers (>= 75s full / >= 32s in 2-min pilot!)
-    min_stinger_gap = 32.0 if dur <= 190.0 else 75.0
-    min_gag_gap = 26.0 if dur <= 190.0 else 38.0
+    min_stinger_gap = 20.0 if dur <= 190.0 else 60.0
+    min_gag_gap = 9.0 if dur <= 190.0 else 14.0
     cleaned_stingers = []
     for st in sorted(all_stingers, key=lambda x: float(x.get("t_sec", 0))):
         ts = float(st.get("t_sec", 0))
@@ -560,11 +619,16 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
     used_slapstick = set()
     for g in sorted(all_gags, key=lambda x: float(x.get("t_sec", 0))):
         gtype = str(g.get("type", "")).strip()
-        if gtype not in ("grandma_smacks_thug", "credit_hog_sneak", "crimson_x_erasure", "archival_stamp"):
+        if gtype not in ("grandma_smacks_thug", "credit_hog_sneak", "crimson_x_erasure", "archival_stamp") and gtype not in fwa.DURATIONS:
             continue
         ts = float(g.get("t_sec", 0))
-        if ts < 16.0 or ts > dur - 6.0:
+        if ts < 14.0 or ts > dur - 5.0:
             continue
+        if gtype == "balloon_pop":
+            bt_words = re.findall(r"[a-z0-9']+", str((g.get("params") or {}).get("text", "")).lower())
+            spoken_set = set(re.findall(r"[a-z0-9']+", spoken_all))
+            if not bt_words or sum(1 for w in bt_words if w in spoken_set) / len(bt_words) < 0.8:
+                continue
         if gtype in ("grandma_smacks_thug", "credit_hog_sneak"):
             if gtype in used_slapstick:
                 continue
@@ -575,6 +639,7 @@ WORD-TIMED TRANSCRIPT ({t_lo:.0f}s..{t_hi:.0f}s):
             "type": gtype,
             "t_sec": round(ts, 2),
             "target_half": g.get("target_half", "right") if g.get("target_half") in ("left", "right", "full") else "right",
+            "params": g.get("params") if isinstance(g.get("params"), dict) else {},
             "stamp_text": v4.fix_v4_spelling(str(g.get("stamp_text", "ERASED")).strip().upper())[:22],
             "color": g.get("color", "crimson") if g.get("color") in ("crimson", "gold", "cerulean") else "crimson",
         })
@@ -631,6 +696,8 @@ def render_v6_motion_top_stage(
         t_flip = max(s0 + 6.0, min(s1 - 6.0, float(buls[2]["t_sec"]) + time_offset))
 
         def _prep_ex(ex_obj, png_p):
+            if ex_obj.get("visual_type") == "quote_card":
+                return render_quote_card_png(ex_obj, png_p)
             if ex_obj.get("visual_type") == "split_versus":
                 return render_split_versus_exhibit_png(ex_obj, png_p)
             return v5.render_exhibit_chrome_card_png(ex_obj, png_p)
@@ -683,6 +750,12 @@ def render_v6_motion_top_stage(
         obj = dict(g, t_b=tb)
         if g["type"] == "archival_stamp":
             obj["stamp_rgba"] = render_archival_stamp_rgba(g.get("stamp_text", "VERIFIED"), g.get("color", "crimson"), assets_dir / f"stamp_{gi:02d}.png")
+        elif g["type"] in fwa.DURATIONS:
+            try:
+                obj["anim"] = fwa.make(g["type"], g.get("params") or {}, seed=1000 + gi * 17)
+            except Exception as e:
+                print(f"[V6 GAG] skipped {g['type']}: {e}", flush=True)
+                continue
         elif g["type"] == "grandma_smacks_thug":
             # Add BAM! stinger on the exact impact beat!
             stingers.append({"t0": tb, "dur": 1.30, "rgba": bam_rgba, "cx": int(W * 0.52), "cy": int(TOP_H * 0.48)})
@@ -822,6 +895,10 @@ def render_v6_motion_top_stage(
                     if 0.0 <= (t - tb) < 0.12 or 0.38 <= (t - tb) < 0.48:
                         frame_np = np.roll(frame_np, 5, axis=1)
 
+            elif gt in fwa.DURATIONS and g.get("anim") is not None:
+                if 0.0 <= (t - tb) <= g["anim"].dur:
+                    frame_np = g["anim"].render(frame_np, t - tb)
+
             elif gt == "archival_stamp" and cur_ph is not None:
                 dur_st = 2.6
                 if tb <= t <= tb + dur_st:
@@ -893,7 +970,7 @@ def render_v6_motion_top_stage(
 # ==============================================================================
 # 6. FULL UNCUT V6 PRODUCER
 # ==============================================================================
-def produce_v6_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Path, force_plan: bool = False, max_seconds: float = 0.0):
+def produce_v6_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Path, force_plan: bool = False, max_seconds: float = 0.0, script_path: str = ""):
     t_all = time.time()
     work_dir.mkdir(parents=True, exist_ok=True)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -948,7 +1025,8 @@ def produce_v6_episode(audio_src: Path, show: dict, out_mp4: Path, work_dir: Pat
 
     # 6. Autonomous Creative Director plan (zero-repeat visuals + sparse 1966 Batman splats + fourth-wall gags!)
     plan_cache = work_dir / (f"v6_director_plan_pilot_{int(max_seconds)}s.json" if max_seconds > 0 else "v6_director_plan.json")
-    plan_v6 = curate_autonomous_v6_plan(show, tx, polished_words, speech_dur, plan_cache, force=force_plan)
+    script_text = Path(script_path).read_text(encoding="utf8", errors="ignore") if script_path and Path(script_path).exists() else ""
+    plan_v6 = curate_autonomous_v6_plan(show, tx, polished_words, speech_dur, plan_cache, force=force_plan, script_text=script_text)
     title_png = work_dir / "title_top_v6.png"
     v3.render_v3_title_top_png(show, title_png)
 
@@ -1000,6 +1078,7 @@ def main():
     ap.add_argument("--book-credit", default="Panel Profits: The Architecture of Sequential Art Equities")
     ap.add_argument("--season", type=int, default=1)
     ap.add_argument("--max-seconds", type=float, default=0.0)
+    ap.add_argument("--script", default="")
     ap.add_argument("--force-plan", action="store_true")
     args = ap.parse_args()
 
@@ -1013,7 +1092,7 @@ def main():
         "book_credit": args.book_credit,
         "season": args.season,
     }
-    produce_v6_episode(Path(args.audio), show, Path(args.out), Path(args.work), force_plan=args.force_plan, max_seconds=args.max_seconds)
+    produce_v6_episode(Path(args.audio), show, Path(args.out), Path(args.work), force_plan=args.force_plan, max_seconds=args.max_seconds, script_path=args.script)
 
 
 if __name__ == "__main__":
