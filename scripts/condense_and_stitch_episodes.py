@@ -476,10 +476,13 @@ def main():
 
     condensed = {}
     for label, src, segs, dur in [("part1", p1_src, segs1, dur1), ("part2", p2_src, segs2, dur2)]:
-        scored = score_segments(segs, dur, target_sec)
         out_wav = CACHE_DIR / f"{ep_id}_{label}_condensed.wav"
         report_txt = OUTPUT_DIR / f"{ep_id}_{label}_cut_log.txt"
-        build_condensed_audio(src, scored, out_wav, report_txt)
+        if out_wav.exists() and report_txt.exists():
+            print(f"[CACHE] Reusing condensed audio: {out_wav.name}", flush=True)
+        else:
+            scored = score_segments(segs, dur, target_sec)
+            build_condensed_audio(src, scored, out_wav, report_txt)
         condensed[label] = out_wav
 
     final_mp4 = OUTPUT_DIR / f"{ep_id}_FINAL_1080p.mp4"

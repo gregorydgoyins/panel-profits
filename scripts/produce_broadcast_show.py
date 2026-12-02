@@ -18,6 +18,7 @@ Produces true Season 1-caliber 1080p HD documentary video & broadcast audio mast
   - Uploads master .m4a and 1080p .mp4 to Supabase Storage and verifies HTTP 206.
 """
 import base64
+import concurrent.futures
 import html as html_mod
 import io
 import json
@@ -1085,18 +1086,42 @@ def assemble_two_part_episode(
         dur_fmt = f"{int(total_sec // 60)}m {int(total_sec % 60):02d}s"
         print(f"  Master MP3 ready:  {out_mp3.name} ({dur_fmt}, {out_mp3.stat().st_size/1e6:.1f} MB)", flush=True)
 
-        # 6. RENDER ACT I & ACT II 1080p VIDEO WITH LIVE WAVEFORM + CONCAT WITH MIDPOINT COMMERCIAL
-        act1_bg = work / "desk_act1.png"
-        act2_bg = work / "desk_act2.png"
-        make_broadcast_desk_canvas(show, "ACT I  ·  THE FOUR-COLOR VAULT", act1_bg)
-        make_broadcast_desk_canvas(show, "ACT II  ·  THE FOUR-COLOR VAULT", act2_bg)
+        # 6. RENDER UPGRADED V2 ACT I & ACT II 1080p VIDEO:
+        #    - Intelligent PowerPoint-style slides (data charts, formulas, timelines, verified artifacts — ZERO random BS)
+        #    - Vertical behind-the-text illumination light gliding BP 1 -> BP 2 -> BP 3 -> BP 4
+        #    - Speaker-split live audio waveforms (Marcus left bay / Elena right bay)
+        #    - Pixel-locked fixed-position ASS color-light subtitles (words never move; Goyins always spelled right)
+        import broadcast_visual_engine as bve
+
+        cache_dir = CANON / "PODCAST_CONDENSED_PIPELINE" / "transcript_cache"
+        title_top = work / "top_title.png"
+        make_title_top_canvas(show, title_top)
+
+        print("  Extracting exact word timestamps & curating intelligent visual decks...", flush=True)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            f_tx1 = ex.submit(bve.transcribe_words_exact, part1_audio, cache_dir / f"{ep_id}_act1_words.json")
+            f_tx2 = ex.submit(bve.transcribe_words_exact, part2_audio, cache_dir / f"{ep_id}_act2_words.json")
+            tx1 = f_tx1.result()
+            tx2 = f_tx2.result()
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+            f_dk1 = ex.submit(bve.curate_intelligent_deck, show, "ACT I", tx1, cache_dir / f"{ep_id}_act1_deck.json")
+            f_dk2 = ex.submit(bve.curate_intelligent_deck, show, "ACT II", tx2, cache_dir / f"{ep_id}_act2_deck.json")
+            deck1 = f_dk1.result()
+            deck2 = f_dk2.result()
 
         act1_mp4 = work / "act1_1080p.mp4"
         act2_mp4 = work / "act2_1080p.mp4"
-        render_act_video_with_waveform(act1_bg, act1_wav, act1_mp4)
-        print(f"  Act I 1080p ready: {len(act1_arr)/sr:.1f}s ({act1_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
-        render_act_video_with_waveform(act2_bg, act2_wav, act2_mp4)
-        print(f"  Act II 1080p ready: {len(act2_arr)/sr:.1f}s ({act2_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
+        bve.render_upgraded_act_1080p(
+            show, "ACT I  ·  THE FOUR-COLOR VAULT", act1_arr, p1_norm, sr, intro_lead,
+            tx1, deck1, title_top, act1_mp4, work, build_mfcc_voiceprint_speakers, write_wav_f32,
+        )
+        print(f"  Act I V2 1080p ready: {len(act1_arr)/sr:.1f}s ({act1_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
+        bve.render_upgraded_act_1080p(
+            show, "ACT II  ·  THE FOUR-COLOR VAULT", act2_arr, p2_norm, sr, stinger_lead,
+            tx2, deck2, title_top, act2_mp4, work, build_mfcc_voiceprint_speakers, write_wav_f32,
+        )
+        print(f"  Act II V2 1080p ready: {len(act2_arr)/sr:.1f}s ({act2_mp4.stat().st_size/1e6:.1f} MB)", flush=True)
 
         concat_txt = work / "two_part_concat.txt"
         concat_txt.write_text(
