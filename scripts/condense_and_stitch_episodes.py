@@ -108,6 +108,20 @@ DEFAULT_EPISODES = {
         "video_obj": "s1-ep01.mp4",
         "audio_obj": "s1-ep01-from-newsprint-relics-to-the-room-test.mp3",
     },
+    "EP02_Ch01_The_Room_Test": {
+        "id": "EP02_Ch01_The_Room_Test",
+        "code": "S1 · EP 02",
+        "season": 1,
+        "kicker": "THE FOUR-COLOR VAULT  ·  SEASON 1  ·  EPISODE 02",
+        "top_right": "SEASON 1 · EPISODE 02 · THE ROOM TEST",
+        "title": "The Room Test: Twenty Lenses of Value",
+        "subtitle": "Book One Chapter 1 · The Hand-Turkey Problem, 20-Lens BDAI & Museum Parity",
+        "book_credit": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
+        "part1": Path("/Users/macuser/Downloads/A_Fine_Art_Framework_for_Comics.m4a"),
+        "part2": Path("/Users/macuser/Downloads/Why_Comic_Books_Belong_Beside_Rembrandt.m4a"),
+        "video_obj": "s1-ep02-room-test.mp4",
+        "audio_obj": "s1-ep02-room-test.mp3",
+    },
 }
 
 # Mandatory keywords/anchors that are NEVER cut
