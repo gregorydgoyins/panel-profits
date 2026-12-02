@@ -563,54 +563,113 @@ html, body {{ width: {PANE_W}px; height: {PANE_H}px; overflow: hidden; backgroun
 
 
 def render_comic_stinger_rgba(word: str, sub: str, color_key: str, out_png: Path) -> Image.Image:
-    """Render a razor-sharp graphic-novel onomatopoeia/impact starburst (BAM!, POW!, WHAM!, $15M!)
-    in our classy Four-Color Vault palette with crisp hard ink shadow (transparent RGBA PNG)."""
+    """Render an authentic inked comic-book onomatopoeia splat (modeled directly on the
+    hand-inked POW! / BOOM! jacket reference: explosive B&W radial speedlines + jagged
+    white/black impact burst + tight die-cut black-and-white contoured bold block lettering!)."""
     if out_png.exists() and out_png.stat().st_size > 4000:
         return Image.open(out_png).convert("RGBA")
     pal = {
-        "gold": ("#F4C44E", "#091121", "#E1495B", "#FFF5D6"),
-        "crimson": ("#E1495B", "#FFFFFF", "#F4C44E", "#FFE4E8"),
-        "cerulean": ("#38BDF8", "#07101F", "#F4C44E", "#E0F2FE"),
+        "crimson": ("#FF3B2F", "#FF6B5E", "#FFFFFF"),
+        "gold": ("#F5B82E", "#FFE074", "#FFFFFF"),
+        "cerulean": ("#29B6F6", "#7DD3FC", "#FFFFFF"),
     }[color_key]
-    fill_c, txt_c, rim_c, hi_c = pal
-    sw, sh = 560, 290
-    fsz = 68 if len(word) <= 6 else (54 if len(word) <= 10 else 44)
-    sub_html = f'<div class="sub">{html_mod.escape(sub)}</div>' if sub else ""
-    # Crisp angular 16-point Swiss-comic starburst polygon (classy Spider-Verse / Saul Bass graphic punch!)
+    fill_main, fill_hi, outline_white = pal
+    sw, sh = 640, 340
+    cx, cy = sw // 2, sh // 2
+    fsz = 86 if len(word) <= 5 else (70 if len(word) <= 8 else (56 if len(word) <= 12 else 46))
+
+    # Build 48 authentic hand-inked radial speedlines (alternating long/short sharp wedges)
+    rays = []
+    for k in range(48):
+        ang = (2.0 * math.pi * k) / 48.0
+        r_in = 58 + (k % 3) * 14
+        r_out = 152 + ((k * 37) % 135)
+        da = 0.022 if (k % 2 == 0) else 0.013
+        x1, y1 = cx + r_in * math.cos(ang - da), cy + r_in * math.sin(ang - da) * 0.62
+        x2, y2 = cx + r_out * math.cos(ang), cy + r_out * math.sin(ang) * 0.62
+        x3, y3 = cx + r_in * math.cos(ang + da), cy + r_in * math.sin(ang + da) * 0.62
+        col = "#06080F" if (k % 3 != 0) else "#F8FAFC"
+        rays.append(f'<polygon points="{x1:.1f},{y1:.1f} {x2:.1f},{y2:.1f} {x3:.1f},{y3:.1f}" fill="{col}" opacity="0.94"/>')
+
+    # Sharp jagged white-with-thick-black-ink comic explosion spikes behind the lettering
+    spikes = []
+    n_sp = 20
+    for k in range(n_sp * 2):
+        ang = (2.0 * math.pi * k) / (n_sp * 2)
+        if k % 2 == 0:
+            rx = 225 + ((k * 29) % 58)
+            ry = 112 + ((k * 19) % 36)
+        else:
+            rx = 118 + ((k * 13) % 24)
+            ry = 60 + ((k * 11) % 16)
+        px = cx + rx * math.cos(ang)
+        py = cy + ry * math.sin(ang)
+        spikes.append(f"{px:.1f},{py:.1f}")
+    spike_pts = " ".join(spikes)
+
+    sub_html = (
+        f'<div class="sub">{html_mod.escape(sub)}</div>' if sub else ""
+    )
     html_doc = f"""<!doctype html>
 <html><head><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{
   width: {sw}px; height: {sh}px; overflow: hidden; background: transparent;
   display: flex; align-items: center; justify-content: center;
-  font-family: "Helvetica Neue", Impact, "Arial Black", sans-serif;
+  font-family: "Impact", "Arial Black", "Helvetica Neue", sans-serif;
 }}
 .wrap {{ position: relative; width: {sw}px; height: {sh}px; display: flex; align-items: center; justify-content: center; }}
-svg {{ position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(8px 10px 0px rgba(4,7,15,0.95)); }}
-.txt-box {{
-  position: relative; z-index: 2; text-align: center; transform: skewX(-7deg);
-  padding: 0 36px;
+svg.burst {{
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: drop-shadow(7px 9px 0px rgba(4, 6, 12, 0.96));
 }}
-.word {{
-  font-size: {fsz}px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.0;
-  color: {txt_c};
-  text-shadow: 3px 4px 0px rgba(0,0,0,0.45);
+.letter-wrap {{
+  position: relative; z-index: 3; text-align: center;
+  transform: rotate(-6deg) skewX(-10deg);
+}}
+/* Layered SVG text gives exact die-cut thick black contour -> crisp white halo -> punchy comic-red/gold fill! */
+svg.word-svg {{
+  overflow: visible; display: block; margin: 0 auto;
+  filter: drop-shadow(6px 7px 0px #06080F);
 }}
 .sub {{
-  margin-top: 6px; display: inline-block; padding: 3px 12px; border-radius: 4px;
-  background: #070d1b; color: {hi_c}; font-size: 14px; font-weight: 800; letter-spacing: 0.16em;
-  border: 1.5px solid {rim_c};
+  margin-top: -6px; display: inline-block; padding: 3px 14px;
+  background: #06080F; color: #FFFFFF; font-family: "Helvetica Neue", sans-serif;
+  font-size: 14px; font-weight: 900; letter-spacing: 0.18em;
+  border: 2.5px solid {outline_white};
+  box-shadow: 4px 4px 0px #06080F;
 }}
 </style></head><body>
   <div class="wrap">
-    <svg viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="280,14 334,54 418,22 436,78 532,68 486,126 546,162 478,194 516,250 426,232 390,278 318,242 264,280 218,236 132,268 134,208 42,226 88,166 20,132 94,102 58,48 152,66 190,18 242,52"
-               fill="{fill_c}" stroke="#070d1b" stroke-width="8" stroke-linejoin="miter"/>
-      <polygon points="280,26 330,62 408,34 424,84 512,76 472,128 526,160 464,188 498,238 418,222 384,264 316,232 266,266 222,226 144,254 146,200 62,216 102,164 42,134 108,108 76,60 162,76 196,32 244,62"
-               fill="none" stroke="{rim_c}" stroke-width="3.5" stroke-linejoin="miter" opacity="0.92"/>
+    <svg class="burst" viewBox="0 0 {sw} {sh}" xmlns="http://www.w3.org/2000/svg">
+      <!-- B&W Hand-Inked Radial Speedlines -->
+      <g>{''.join(rays)}</g>
+      <!-- Sharp White-with-Black-Ink Jagged Impact Flash -->
+      <polygon points="{spike_pts}" fill="#FFFFFF" stroke="#06080F" stroke-width="9" stroke-linejoin="miter"/>
+      <polygon points="{spike_pts}" fill="none" stroke="#06080F" stroke-width="3" stroke-linejoin="miter" transform="translate({cx},{cy}) scale(0.84) translate({-cx},{-cy})" opacity="0.22"/>
     </svg>
-    <div class="txt-box">
-      <div class="word">{html_mod.escape(word)}</div>
+    <div class="letter-wrap">
+      <svg class="word-svg" width="540" height="{int(fsz*1.45)}" viewBox="0 0 540 {int(fsz*1.45)}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="{fill_hi}"/>
+            <stop offset="48%" stop-color="{fill_main}"/>
+            <stop offset="100%" stop-color="{fill_main}"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer thick black die-cut ink sticker edge -->
+        <text x="270" y="{int(fsz*1.08)}" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-weight="900" font-size="{fsz}" letter-spacing="2"
+              fill="#06080F" stroke="#06080F" stroke-width="26" stroke-linejoin="round">{html_mod.escape(word)}</text>
+        <!-- Crisp white inner contour ring (matches POW!/BOOM! jacket) -->
+        <text x="270" y="{int(fsz*1.08)}" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-weight="900" font-size="{fsz}" letter-spacing="2"
+              fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15" stroke-linejoin="round">{html_mod.escape(word)}</text>
+        <!-- Bold black letter keyline -->
+        <text x="270" y="{int(fsz*1.08)}" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-weight="900" font-size="{fsz}" letter-spacing="2"
+              fill="#06080F" stroke="#06080F" stroke-width="7" stroke-linejoin="round">{html_mod.escape(word)}</text>
+        <!-- Vivid comic-ink letter fill -->
+        <text x="270" y="{int(fsz*1.08)}" text-anchor="middle" font-family="Impact, 'Arial Black', 'Helvetica Neue', sans-serif" font-weight="900" font-size="{fsz}" letter-spacing="2"
+              fill="url(#gfill)">{html_mod.escape(word)}</text>
+      </svg>
       {sub_html}
     </div>
   </div>
@@ -922,8 +981,8 @@ def produce_v5_motion_episode(
     tx_src = norm_wav if max_seconds else audio_src
     tx = v3.transcribe_words_exact(tx_src, work_dir / "whisper_words_exact.json")
 
-    # 3. Bulletproof linear-autocorrelation + log-F0 + 13-MFCC diarization
-    turns, labeled_words = v3.diarize_words_and_turns(speech_arr, 44100, tx.get("segments") or [], tx.get("words") or [])
+    # 3. Sentence-boundary-aware linear-autocorrelation + log-F0 + 13-MFCC diarization (ZERO mid-sentence speaker cuts!)
+    turns, labeled_words = v4.diarize_sentences_clean(speech_arr, 44100, tx.get("segments") or [], tx.get("words") or [])
 
     # 4. OCD Broadcast Copy-Editor pass (100% punctuation, capitalization, grammar & spelling!)
     polished_words = v4.copy_edit_turns_ocd(turns, labeled_words, work_dir / "ocd_polished_words.json", force=force_deck)

@@ -168,6 +168,168 @@ def _align_edited_words_to_timestamps(raw_words: list[dict], edited_text: str) -
     return out
 
 
+def diarize_sentences_clean(raw_speech_arr: np.ndarray, sr: int, segments: list[dict], words: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Sentence-boundary-aware 13-MFCC + log-F0 vocal-tract diarization!
+    Aligns Whisper's punctuated segments[] to words[] FIRST so sentences are NEVER split mid-word
+    (no 'right | now' or '10. | Cent' speaker splits!), then classifies each complete sentence cleanly."""
+    # 1. Re-attach Whisper's original segment punctuation/hyphens onto words[] cleanly
+    seg_tokens = []
+    for s in segments:
+        txt = str(s.get("text", "")).strip()
+        if not txt:
+            continue
+        for tok in txt.split():
+            seg_tokens.append(tok)
+
+    raw_norms = [_norm_tok(w["word"]) for w in words]
+    seg_norms = [_norm_tok(t) for t in seg_tokens]
+    sm = difflib.SequenceMatcher(None, raw_norms, seg_norms, autojunk=False)
+    punct_words = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for k in range(i2 - i1):
+                w = dict(words[i1 + k])
+                w["word"] = seg_tokens[j1 + k]
+                punct_words.append(w)
+        elif tag == "replace" and (i2 > i1) and (j2 > j1):
+            span_s = float(words[i1]["start"])
+            span_e = max(span_s + 0.08, float(words[i2 - 1]["end"]))
+            cnt = j2 - j1
+            step = (span_e - span_s) / cnt
+            for k in range(cnt):
+                punct_words.append({
+                    "word": seg_tokens[j1 + k],
+                    "start": round(span_s + k * step, 3),
+                    "end": round(span_s + (k + 1) * step, 3),
+                })
+        elif tag == "delete":
+            for k in range(i1, i2):
+                punct_words.append(dict(words[k]))
+
+    if not punct_words:
+        punct_words = [dict(w) for w in words]
+
+    # 2. Split ONLY on true sentence boundaries (. ? !) OR clear pauses (> 0.28s) — NEVER mid-phrase!
+    sentences = []
+    cur = []
+    for wi, w in enumerate(punct_words):
+        if cur:
+            gap = float(w["start"]) - float(cur[-1]["end"])
+            prev_end_sent = bool(re.search(r"[.?!][\"']?$", cur[-1]["word"]))
+            if prev_end_sent or gap > 0.28:
+                sentences.append(cur)
+                cur = []
+        cur.append(dict(w, _idx=wi))
+    if cur:
+        sentences.append(cur)
+
+    # 3. Extract 13-MFCC + zero-padded linear-autocorrelation F0 per complete sentence
+    mono = raw_speech_arr.mean(axis=1)
+    step_ds = max(1, sr // 11025)
+    x = mono[::step_ds].astype(np.float32)
+    fs = sr // step_ds
+    nfft, win_n, hop = 1024, 440, 220
+    win = np.hanning(win_n).astype(np.float32)
+
+    n_mels = 26
+    f_lo, f_hi = 120.0, min(5000.0, fs / 2.0 - 100.0)
+    m_pts = np.linspace(2595.0 * np.log10(1.0 + f_lo / 700.0), 2595.0 * np.log10(1.0 + f_hi / 700.0), n_mels + 2)
+    hz_pts = 700.0 * (10.0 ** (m_pts / 2595.0) - 1.0)
+    bins = np.floor((nfft + 1) * hz_pts / fs).astype(int)
+    fb = np.zeros((n_mels, nfft // 2 + 1), dtype=np.float32)
+    for m in range(1, n_mels + 1):
+        b0, b1, b2 = bins[m - 1], bins[m], bins[m + 1]
+        if b1 > b0:
+            fb[m - 1, b0:b1] = (np.arange(b0, b1) - b0) / (b1 - b0)
+        if b2 > b1:
+            fb[m - 1, b1:b2] = (b2 - np.arange(b1, b2)) / (b2 - b1)
+    dct_mat = np.cos(np.pi / n_mels * (np.arange(n_mels) + 0.5)[None, :] * np.arange(1, 14)[:, None]).astype(np.float32)
+    min_lag, max_lag = fs // 300, fs // 68
+
+    s_vecs, s_f0s, valid_si = [], [], []
+    for si, sent in enumerate(sentences):
+        i0 = max(0, int(float(sent[0]["start"]) * fs))
+        i1 = min(len(x), int(float(sent[-1]["end"]) * fs))
+        if i1 - i0 < win_n:
+            continue
+        feats, f0s = [], []
+        for pos in range(i0, i1 - win_n + 1, hop):
+            frame = x[pos:pos + win_n]
+            if float(np.sqrt(np.mean(frame * frame))) < 240.0:
+                continue
+            f0_frame = frame - float(np.mean(frame))
+            spec_w = np.abs(np.fft.rfft(f0_frame * win, n=nfft)) ** 2
+            feats.append(dct_mat @ np.log(np.maximum(fb @ spec_w, 1e-8)))
+            spec_lin = np.abs(np.fft.rfft(f0_frame, n=nfft)) ** 2
+            ac = np.fft.irfft(spec_lin, n=nfft)[:max_lag + 1]
+            if ac[0] > 1e-6:
+                ac = ac / ac[0]
+                sub = ac[min_lag:max_lag + 1]
+                li = int(np.argmax(sub))
+                if float(sub[li]) > 0.34:
+                    f0s.append(fs / (min_lag + li))
+        if feats:
+            s_vecs.append(np.mean(feats, axis=0))
+            s_f0s.append(float(np.median(f0s)) if f0s else 0.0)
+            valid_si.append(si)
+
+    X = np.array(s_vecs, dtype=np.float32)
+    f0_arr = np.array(s_f0s, dtype=np.float32)
+    voiced = f0_arr > 60.0
+    med_g = float(np.median(f0_arr[voiced])) if np.any(voiced) else 135.0
+    f0_filled = np.where(voiced, np.log(np.maximum(f0_arr, 60.0)), np.log(med_g))
+    f0_z = (f0_filled - float(np.mean(f0_filled))) / (float(np.std(f0_filled)) + 1e-6)
+    Xn = np.hstack([(X - X.mean(axis=0)) / (X.std(axis=0) + 1e-6), (f0_z * 2.6)[:, None]]).astype(np.float32)
+
+    male_m = (f0_arr > 70.0) & (f0_arr < 126.0)
+    fem_m = f0_arr > 158.0
+    c0 = Xn[male_m].mean(axis=0) if np.any(male_m) else Xn[0]
+    c1 = Xn[fem_m].mean(axis=0) if np.any(fem_m) else Xn[-1]
+    for _ in range(24):
+        d0 = np.sum((Xn - c0) ** 2, axis=1)
+        d1 = np.sum((Xn - c1) ** 2, axis=1)
+        lbl = (d1 < d0).astype(int)
+        if np.any(lbl == 0):
+            c0 = Xn[lbl == 0].mean(axis=0)
+        if np.any(lbl == 1):
+            c1 = Xn[lbl == 1].mean(axis=0)
+
+    f0_c0 = f0_arr[(lbl == 0) & (f0_arr > 0)]
+    f0_c1 = f0_arr[(lbl == 1) & (f0_arr > 0)]
+    m0 = float(np.median(f0_c0)) if len(f0_c0) else 100.0
+    m1 = float(np.median(f0_c1)) if len(f0_c1) else 180.0
+    if m0 > m1:
+        lbl = 1 - lbl
+        m0, m1 = m1, m0
+
+    print(f"[DIARIZE-SENT] Marcus F0={m0:.1f}Hz ({int(np.sum(lbl==0))} sents) | Elena F0={m1:.1f}Hz ({int(np.sum(lbl==1))} sents)", flush=True)
+
+    s_spk = [-1] * len(sentences)
+    for k, si in enumerate(valid_si):
+        s_spk[si] = int(lbl[k])
+    last_s = 0
+    for si in range(len(sentences)):
+        if s_spk[si] == -1:
+            s_spk[si] = last_s
+        else:
+            last_s = s_spk[si]
+
+    labeled_words = [dict(w, spk=0) for w in punct_words]
+    turns = []
+    for si, sent in enumerate(sentences):
+        spk = s_spk[si]
+        for w in sent:
+            labeled_words[w["_idx"]]["spk"] = spk
+        t0, t1 = float(sent[0]["start"]), float(sent[-1]["end"])
+        if turns and turns[-1]["spk"] == spk and (t0 - turns[-1]["end"]) < 1.1:
+            turns[-1]["end"] = t1
+            turns[-1]["text"] += " " + " ".join(x["word"] for x in sent)
+        else:
+            turns.append({"start": t0, "end": t1, "spk": spk, "text": " ".join(x["word"] for x in sent)})
+    print(f"[DIARIZE-SENT] Built {len(turns)} clean sentence-aligned turns ({len(labeled_words)} words).", flush=True)
+    return turns, labeled_words
+
+
 def copy_edit_turns_ocd(turns: list[dict], labeled_words: list[dict], cache_path: Path, force: bool = False) -> list[dict]:
     """Run GPT-4o Broadcast Copy-Editor over every speaker turn so subtitles have:
     - 100% accurate punctuation (periods, commas, question marks, em-dashes, apostrophes)
@@ -264,6 +426,7 @@ def copy_edit_turns_ocd(turns: list[dict], labeled_words: list[dict], cache_path
             ed = ed[0].upper() + ed[1:]
         if ed and ed[-1] not in ".?!\"'—":
             ed += "."
+        # Re-align edited words onto Whisper timestamps WITHOUT dropping words or breaking hyphens
         aligned = _align_edited_words_to_timestamps(rws, ed)
         polished_words.extend(aligned)
 
@@ -276,9 +439,9 @@ def copy_edit_turns_ocd(turns: list[dict], labeled_words: list[dict], cache_path
 # 2. SINGLE SOURCE OF TRUTH: SUBTITLE BLOCKS DRIVE BOTH ASS & RIM-LIGHT STATES!
 # ==============================================================================
 def build_unified_subtitle_blocks(polished_words: list[dict], time_offset: float, max_dur: float) -> list[dict]:
-    """Build ONE canonical list of stationary 2-line subtitle blocks (<= 78 chars, <= 14 words).
-    BOTH the per-host ASS subtitles AND the host rim-light glow + 24-bar sound meters are driven
-    STRICTLY from these exact blocks so rim-lights NEVER jump the gun or light up an empty box!"""
+    """Build ONE canonical list of spacious 3-line stationary subtitle blocks (<= 118 chars, <= 21 words)
+    so FULL sentences fit comfortably inside Marcus's & Elena's caption boxes without missing words or rushing!
+    BOTH the ASS subtitles AND the rim-light glow + 24-bar sound meters are driven strictly from these blocks."""
     raw_blocks = []
     cur = []
     cur_len = 0
@@ -297,10 +460,10 @@ def build_unified_subtitle_blocks(polished_words: list[dict], time_offset: float
             prev_end_sent = bool(re.search(r"[.?!][\"']?$", cur[-1]["w"]))
             if (
                 (not same_spk)
-                or (cur_len + len(wt) + 1 > 76)
-                or len(cur) >= 14
-                or gap > 0.78
-                or (prev_end_sent and cur_len >= 34)
+                or (cur_len + len(wt) + 1 > 118)
+                or len(cur) >= 21
+                or gap > 0.90
+                or (prev_end_sent and cur_len >= 58)
             ):
                 raw_blocks.append(cur)
                 cur, cur_len = [], 0
@@ -309,22 +472,19 @@ def build_unified_subtitle_blocks(polished_words: list[dict], time_offset: float
     if cur:
         raw_blocks.append(cur)
 
-    # Compute exact display interval [disp_start, disp_end] per block with STRICT per-speaker non-overlap!
     blocks = []
     for bi, blk in enumerate(raw_blocks):
         spk = blk[0]["spk"]
-        t_start = blk[0]["t0"]
+        t_start = max(0.0, blk[0]["t0"] - 0.04)
         t_word_end = blk[-1]["t1"]
-        # Find next block of SAME speaker so we never overlap on the same ASS layer
         next_same_t = max_dur
         for bj in range(bi + 1, len(raw_blocks)):
             if raw_blocks[bj][0]["spk"] == spk:
                 next_same_t = raw_blocks[bj][0]["t0"]
                 break
-        # Hold briefly (+0.38s) for comfortable reading & rapid-exchange dual-lit clarity, clamped cleanly before next same-speaker block
-        disp_end = min(next_same_t - 0.02, t_word_end + 0.38, max_dur)
-        if disp_end <= t_start + 0.04:
-            disp_end = min(next_same_t, t_start + 0.08, max_dur)
+        disp_end = min(next_same_t - 0.02, t_word_end + 0.45, max_dur)
+        if disp_end <= t_start + 0.05:
+            disp_end = min(next_same_t, t_start + 0.10, max_dur)
         blocks.append({
             "spk": spk,
             "t_start": round(t_start, 3),
@@ -336,7 +496,8 @@ def build_unified_subtitle_blocks(polished_words: list[dict], time_offset: float
 
 
 def write_v4_per_host_ass(blocks: list[dict], out_ass: Path):
-    """Write strictly non-overlapping pixel-locked ASS subtitles from unified subtitle_blocks[]."""
+    """Write strictly non-overlapping 3-line spacious pixel-locked ASS subtitles from unified subtitle_blocks[]."""
+    # Fontsize 28px fits up to 3 clean spacious lines (~44 chars/line) cleanly inside the 128px caption well!
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -346,8 +507,8 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: MarcusSub,Helvetica Neue,32,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,90,1012,934,1
-Style: ElenaSub,Helvetica Neue,32,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.4,0,1,1.6,0.8,7,1020,82,934,1
+Style: MarcusSub,Helvetica Neue,28,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.3,0,1,1.5,0.7,7,88,1010,926,1
+Style: ElenaSub,Helvetica Neue,28,&H00DCE4F0,&H004EC4F4,&H00060B15,&H80000000,0,0,0,0,100,100,0.3,0,1,1.5,0.7,7,1018,80,926,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -361,20 +522,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         spk = blk_obj["spk"]
         style = "MarcusSub" if spk == 0 else "ElenaSub"
         blk = blk_obj["words"]
+        b_start = blk_obj["t_start"]
         b_end = blk_obj["t_end"]
 
-        # Stationary 2-line split once per block
-        line_break_after = -1
-        if sum(len(x["w"]) + 1 for x in blk) > 40:
-            acc = 0
-            for idx, x in enumerate(blk):
-                acc += len(x["w"]) + (1 if idx else 0)
-                if acc >= 37 and idx < len(blk) - 1:
-                    line_break_after = idx
-                    break
+        # Stationary up-to-3-line wrap (<= 43 chars per line) so word coordinates NEVER shift!
+        break_after = set()
+        line_len = 0
+        lines_made = 1
+        for idx, x in enumerate(blk):
+            wlen = len(x["w"]) + (1 if line_len > 0 else 0)
+            if line_len > 0 and line_len + wlen > 43 and lines_made < 3:
+                break_after.add(idx - 1)
+                line_len = len(x["w"])
+                lines_made += 1
+            else:
+                line_len += wlen
 
         for wi, wobj in enumerate(blk):
-            ev_s = wobj["t0"]
+            ev_s = b_start if wi == 0 else wobj["t0"]
             ev_e = min(b_end, blk[wi + 1]["t0"]) if wi + 1 < len(blk) else b_end
             if ev_e <= ev_s + 0.01:
                 ev_e = min(b_end, ev_s + 0.04)
@@ -383,7 +548,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 esc = v3._ass_esc(x["w"])
                 tok = (COL_DONE if j < wi else (COL_LIGHT if j == wi else COL_UNLIT)) + esc
                 if j > 0:
-                    pieces.append((r"\N" if j - 1 == line_break_after else " ") + tok)
+                    pieces.append((r"\N" if (j - 1) in break_after else " ") + tok)
                 else:
                     pieces.append(tok)
             by_layer[spk].append([spk, style, ev_s, ev_e, "".join(pieces)])
@@ -400,7 +565,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             final_lines.append(f"Dialogue: {lyr},{v3._ass_ts(s0)},{v3._ass_ts(e0)},{arr[idx][1]},,0,0,0,,{arr[idx][4]}")
 
     out_ass.write_text(header + "\n".join(final_lines) + "\n", encoding="utf8")
-    print(f"[SUBS] Wrote {len(final_lines)} OCD copy-edited ASS events from {len(blocks)} unified blocks.", flush=True)
+    print(f"[SUBS] Wrote {len(final_lines)} spacious 3-line OCD copy-edited ASS events ({len(blocks)} blocks).", flush=True)
 
 
 def render_v4_subtitle_locked_lower_bar(
