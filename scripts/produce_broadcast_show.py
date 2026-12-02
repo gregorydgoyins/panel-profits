@@ -1155,7 +1155,7 @@ SHOWS = [
         "title": "The Final Assertion: Measuring Comics Against Comics",
         "subtitle": "Chapter 24 · Autonomous Valuation, Six Native Laws & Bridge to Book Two",
         "book_credit": "Book One: Panel Profits — The Architecture of Sequential Art Equities",
-        "raw_src": Path("/Users/macuser/Downloads/How_Cheap_Comics_Become_Multi-Million_Assets.m4a"),
+        "raw_src": Path("/Users/macuser/Downloads/How_Vintage_Comics_Value_Themselves.m4a"),
         "chapter_html": None,
         "archive_m4a": S1_24_ARCHIVE / "The_Four_Color_Vault_S1_Ep24_The_Final_Assertion_Master.m4a",
         "archive_mp4": S1_24_ARCHIVE / "The_Four_Color_Vault_S1_Ep24_The_Final_Assertion_1080p.mp4",

@@ -1,9 +1,10 @@
 {
   "s1-ep24": {
     "id": "s1-ep24",
-    "duration": "44m 19s",
-    "audio_mb": 74.9,
-    "video_mb": 125.4
+    "duration": "43m 10s",
+    "audio_mb": 73.0,
+    "video_mb": 667.8,
+    "resolution": "1920x1080"
   },
   "s2-ep01": {
     "id": "s2-ep01",
