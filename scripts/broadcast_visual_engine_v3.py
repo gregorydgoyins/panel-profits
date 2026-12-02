@@ -523,7 +523,13 @@ def fetch_verified_wiki_image(article_titles: list[str]) -> tuple[Path | None, s
                         continue
                     tmp = cached.with_suffix(".tmp")
                     tmp.write_bytes(raw)
-                    im = Image.open(tmp).convert("RGB")
+                    im_raw = Image.open(tmp)
+                    if im_raw.mode in ("RGBA", "LA") or (im_raw.mode == "P" and "transparency" in im_raw.info):
+                        rgba = im_raw.convert("RGBA")
+                        bg = Image.new("RGBA", rgba.size, (246, 243, 236, 255))
+                        im = Image.alpha_composite(bg, rgba).convert("RGB")
+                    else:
+                        im = im_raw.convert("RGB")
                     if min(im.size) < 260:
                         tmp.unlink(missing_ok=True)
                         continue
