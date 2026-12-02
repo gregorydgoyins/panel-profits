@@ -208,6 +208,29 @@ html,body {{ width:{PANE_W}px; height:{PANE_H}px; overflow:hidden; background:li
     return Image.open(out_png).convert("RGB"), None, None
 
 
+def render_bumper_rgba(label: str, text: str, color_key: str, out_png: Path) -> Image.Image:
+    """Series-continuity banner: 'PREVIOUSLY ...' / 'UP NEXT ...' (transparent RGBA)."""
+    if out_png.exists() and out_png.stat().st_size > 3000:
+        return Image.open(out_png).convert("RGBA")
+    col = "#E1495B" if color_key == "crimson" else "#F4C44E"
+    bw, bh = 1560, 168
+    t_esc = html_mod.escape(text)
+    l_esc = html_mod.escape(label)
+    fs = 38 if len(text) <= 70 else 31
+    html_doc = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+* {{ box-sizing:border-box; margin:0; padding:0; }}
+html,body {{ width:{bw}px; height:{bh}px; background:transparent; overflow:hidden; display:flex; align-items:center; justify-content:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; }}
+.b {{ width:{bw-20}px; height:{bh-24}px; display:flex; align-items:center; gap:26px; padding:0 30px;
+  background:rgba(6,10,22,.93); border:3px solid {col}; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.65); }}
+.l {{ background:{col}; color:#0a0f1c; font-weight:900; font-size:30px; letter-spacing:.14em; padding:12px 22px; border-radius:8px;
+  transform:rotate(-2deg); white-space:nowrap; border:3px solid #060912; }}
+.t {{ color:#f4f7fc; font-size:{fs}px; font-weight:700; line-height:1.18; }}
+</style></head><body><div class="b"><div class="l">{l_esc}</div><div class="t">{t_esc}</div></div></body></html>"""
+    v5._chrome_rgba_png(html_doc, bw, bh, out_png)
+    return Image.open(out_png).convert("RGBA")
+
+
 # ==============================================================================
 # 3. ARCHIVAL RUBBER STAMP & HAND-DRAWN CRIMSON 'X' ERASURE OVERLAYS
 # ==============================================================================
@@ -684,6 +707,9 @@ def render_v6_motion_top_stage(
     thug_rgba = Image.open(FW_LIB / "thug_keyed.png").convert("RGBA") if (FW_LIB / "thug_keyed.png").exists() else None
     hog_rgba = Image.open(FW_LIB / "credit_hog_keyed.png").convert("RGBA") if (FW_LIB / "credit_hog_keyed.png").exists() else None
 
+    recap_rgba = render_bumper_rgba("PREVIOUSLY", show["recap_text"], "crimson", assets_dir / "bumper_recap.png") if show.get("recap_text") else None
+    next_rgba = render_bumper_rgba("UP NEXT", show["next_text"], "gold", assets_dir / "bumper_next.png") if show.get("next_text") else None
+
     topics = plan_v6["topics"]
     title_hold = time_offset + (4.0 if total_dur <= 190.0 else 8.0)
     phases = []
@@ -959,6 +985,24 @@ def render_v6_motion_top_stage(
                 frame_np = np.array(base_im, dtype=np.uint8)
                 break
 
+        # --- SERIES CONTINUITY BUMPERS (PREVIOUSLY / UP NEXT) ---
+        bump, b_al = None, 1.0
+        if recap_rgba is not None and t < title_hold - 0.2:
+            bump = recap_rgba
+            b_al = min(1.0, t / 0.6, max(0.0, (title_hold - 0.2 - t) / 0.5))
+        elif next_rgba is not None and t >= max(title_hold + 8.0, total_dur - 26.0):
+            bump = next_rgba
+            b_al = min(1.0, (t - max(title_hold + 8.0, total_dur - 26.0)) / 0.7, max(0.0, (total_dur - t) / 0.6))
+        if bump is not None and b_al > 0.02:
+            bb = bump
+            if b_al < 0.99:
+                ba = np.array(bb)
+                ba[:, :, 3] = (ba[:, :, 3].astype(np.float32) * b_al).astype(np.uint8)
+                bb = Image.fromarray(ba, "RGBA")
+            base_im = Image.fromarray(frame_np, "RGB")
+            base_im.paste(bb, ((W - bb.width) // 2, TOP_H - bb.height - 14), bb)
+            frame_np = np.array(base_im, dtype=np.uint8)
+
         proc.stdin.write(frame_np.tobytes())
 
     proc.stdin.close()
@@ -1079,6 +1123,8 @@ def main():
     ap.add_argument("--season", type=int, default=1)
     ap.add_argument("--max-seconds", type=float, default=0.0)
     ap.add_argument("--script", default="")
+    ap.add_argument("--recap", default="")
+    ap.add_argument("--next", dest="next_text", default="")
     ap.add_argument("--force-plan", action="store_true")
     args = ap.parse_args()
 
@@ -1091,6 +1137,8 @@ def main():
         "top_right": args.top_right,
         "book_credit": args.book_credit,
         "season": args.season,
+        "recap_text": args.recap,
+        "next_text": args.next_text,
     }
     produce_v6_episode(Path(args.audio), show, Path(args.out), Path(args.work), force_plan=args.force_plan, max_seconds=args.max_seconds, script_path=args.script)
 
