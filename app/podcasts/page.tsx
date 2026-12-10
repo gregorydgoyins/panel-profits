@@ -126,645 +126,14 @@ const driveViewUrl = (fileId: string) =>
 const driveDownloadUrl = (fileId: string) =>
   `https://drive.google.com/uc?export=download&id=${fileId}`;
 
-const EPISODES: Episode[] = [
-  // ── SEASON 1: THE FOUR-COLOR VAULT (CANONICAL BOOK ONE · 1080P HD MASTERS) ──
-  {
-    id: "ep-01",
-    number: 1,
-    code: "S1 · EP 01",
-    collection: "season-1",
-    title: "The Room Test: From Ten-Cent Newsprint to Fine Art",
-    subtitle: "Prologue & Chapter 1 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "53m 33s",
-    slug: "s1-ep01-from-newsprint-relics-to-the-room-test",
-    driveFileId: "1vn3oPIvINuNI9JFwvbhH0qe2IH_nbMXj",
-    videoFile: podcastVideoUrl("s1-ep01.mp4?v=6"),
-    audioFile: podcastAudioUrl("s1-ep01-from-newsprint-relics-to-the-room-test.m4a?v=6"),
-    status: "live",
-    description:
-      "Marcus Vance and Dr. Elena Rostovo open The Four-Color Vault with the Prologue and Chapter 1: why ten-cent disposable newsprint entered fine-art rooms, and how Panel Profits trains collectors in a 100% virtual-currency simulation with zero real money at risk.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-02",
-    number: 2,
-    code: "S1 · EP 02",
-    collection: "season-1",
-    title: "Genesis (1895–1955): Platinum, Golden & Atomic",
-    subtitle: "Chapter 2 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "47m 14s",
-    slug: "s1-ep02-genesis-1895-1955-platinum-golden-atomic",
-    driveFileId: "1ZEWj5FflpgDbwdjHJLfWghNK3Hkmqz0k",
-    videoFile: podcastVideoUrl("s1-ep02.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep02-genesis-1895-1955-platinum-golden-atomic.m4a?v=5"),
-    status: "live",
-    description:
-      "Marcus Vance and Dr. Elena Rostovo trace six foundational decades from Victorian newspaper strips and Platinum Age prototypes through Action Comics #1, wartime scrap drives, and the 1954 censorship crucible.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-03",
-    number: 3,
-    code: "S1 · EP 03",
-    collection: "season-1",
-    title: "The Other Precious Metals: Silver & Bronze",
-    subtitle: "Chapter 3 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "44m 24s",
-    slug: "s1-ep03-the-other-precious-metals",
-    driveFileId: "1z-Wvs-1ZwMJb4XJNMCv2iOSPkndutwhJ",
-    videoFile: podcastVideoUrl("s1-ep03.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep03-the-other-precious-metals.m4a?v=5"),
-    status: "live",
-    description:
-      "From Showcase #4 and the Marvel creative explosion to the 1970s Bronze Age, direct-market comic shops, and the emergence of the first institutional collector census and price-guide discipline.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-04",
-    number: 4,
-    code: "S1 · EP 04",
-    collection: "season-1",
-    title: "The Speculator Boom & Postmodern Reckoning (1985–Present)",
-    subtitle: "Chapter 4 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "42m 32s",
-    slug: "s1-ep04-the-modern-and-postmodern-ledger",
-    driveFileId: "12elXWBXJpdi1QyDiXawrs9AZ5fsAxQdo",
-    videoFile: podcastVideoUrl("s1-ep04.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep04-the-modern-and-postmodern-ledger.m4a?v=5"),
-    status: "live",
-    description:
-      "Dissecting the 1990s polybagged speculator bubble, the 1996 retail bust, third-party ultrasonic encapsulation in 2000, and how digital census ledgers reshaped modern sequential-art collecting.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-05",
-    number: 5,
-    code: "S1 · EP 05",
-    collection: "season-1",
-    title: "The Secular Temple: Inside the Virtual Trading Floor",
-    subtitle: "Chapter 5 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "19m 51s",
-    slug: "s1-ep05-the-secular-temple",
-    driveFileId: "1ZUh7-O6ofdiajSdokmsbf8h4j_JwYXdW",
-    videoFile: podcastVideoUrl("s1-ep05.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep05-the-secular-temple.m4a?v=5"),
-    status: "live",
-    description:
-      "How Panel Profits models a real financial exchange using 100% virtual game currency, simulated brokers, and simulated clients—so you practice reading market mechanics risk-free before ever buying real comics at auction.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-06",
-    number: 6,
-    code: "S1 · EP 06",
-    collection: "season-1",
-    title: "The CE70 Sovereign Index: Seventy Books That Move the Market",
-    subtitle: "Chapter 6 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "37m 22s",
-    slug: "s1-ep06-the-ce70-index-and-derivatives",
-    driveFileId: "16DXGIo_dTDmv4HGAl0VfR8rzvs5QHpKg",
-    videoFile: podcastVideoUrl("s1-ep06.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep06-the-ce70-index-and-derivatives.m4a?v=5"),
-    status: "live",
-    description:
-      "Inside the 70-comic CE70 benchmark and virtual-currency derivative contracts: how simulated options, futures, and index weighting mirror real institutional markets without a single real dollar changing hands.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-07",
-    number: 7,
-    code: "S1 · EP 07",
-    collection: "season-1",
-    title: "Thirty-Two Dimensions of Value: Non-Linear Price Curves",
-    subtitle: "Chapter 7 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "41m 03s",
-    slug: "s1-ep07-non-linear-progression",
-    driveFileId: "1XRLKmbQ_dCZXkenz519ieYccFOud8PrU",
-    videoFile: podcastVideoUrl("s1-ep07.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep07-non-linear-progression.m4a?v=5"),
-    status: "live",
-    description:
-      "Why real collectible markets move in sudden non-linear regime shifts rather than smooth straight lines—and how practicing inside a zero-real-money simulation builds composure for real auction rooms.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-08",
-    number: 8,
-    code: "S1 · EP 08",
-    collection: "season-1",
-    title: "Whitfield University & The Apprenticeship Desk",
-    subtitle: "Chapter 8 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "56m 08s",
-    slug: "s1-ep08-the-university-and-the-trading-desk",
-    driveFileId: "1FBqcCobmyluU4U3IDHjkrVOF3uF7xQ81",
-    videoFile: podcastVideoUrl("s1-ep08.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep08-the-university-and-the-trading-desk.m4a?v=5"),
-    status: "live",
-    description:
-      "Just as commercial pilots master emergencies inside a Boeing 777 flight simulator before touching real passengers, Panel Profits pairs structured curriculum with simulated order-book execution using strictly virtual game funds.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-09",
-    number: 9,
-    code: "S1 · EP 09",
-    collection: "season-1",
-    title: "Career Authority: Ticket Limits & Firewalled Ledgers",
-    subtitle: "Chapter 9 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "45m 30s",
-    slug: "s1-ep09-career-authority-and-segregated-sheets",
-    driveFileId: "1eomxrNcpdD1Fgfb5945G2VvvU_p-PelJ",
-    videoFile: podcastVideoUrl("s1-ep09.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep09-career-authority-and-segregated-sheets.m4a?v=5"),
-    status: "live",
-    description:
-      "How simulated institutional desks, fiduciary mandates, and segregated virtual balance sheets teach real-world position sizing and conflict-of-interest guardrails with zero real money changing hands.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-10",
-    number: 10,
-    code: "S1 · EP 10",
-    collection: "season-1",
-    title: "The Twenty-Five Houses: Medallion to Shadow Syndicate",
-    subtitle: "Chapter 10 · Semantic-Matched 1080p HD Broadcast Master",
-    duration: "43m 06s",
-    slug: "s1-ep10-the-twenty-five-firms",
-    driveFileId: "1X0FOH8WGOVCsc14f-hin0pz37HdDCn9x",
-    videoFile: podcastVideoUrl("s1-ep10.mp4?v=5"),
-    audioFile: podcastAudioUrl("s1-ep10-the-twenty-five-firms.m4a?v=5"),
-    status: "live",
-    description:
-      "Meet the twenty-five simulated market institutions—market makers, custodians, research desks, and clearing entities modeled as realistic simulants so traders learn how real financial ecosystems interact.",
-    tag: "1080P HD · LIVE",
-  },
-
-  // ── SEASON 1 · ACT II (CHAPTERS 11–24) ────────────────────────────────────
-  {
-    id: "ep-11",
-    number: 11,
-    code: "S1 · EP 11",
-    collection: "season-1",
-    title: "The Equation Desk: Replacement Cost & Scarcity Math",
-    subtitle: "Chapter 11 · 1080p HD Broadcast Master",
-    duration: "42m 49s",
-    slug: "s1-ep11-financial-formulas-and-comic-market-mathematics",
-    driveFileId: "1x9JemHMomspdpQCfAekqi4ATQNcuOftJ",
-    videoFile: podcastVideoUrl("s1-ep11.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 11 of The Four-Color Vault, covering Chapter 11: replacement cost equations, survival probabilities, and quantitative scarcity math.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-12",
-    number: 12,
-    code: "S1 · EP 12",
-    collection: "season-1",
-    title: "Anatomy of a Slab: Paper, Staple & Census Geometry",
-    subtitle: "Chapter 12 · 1080p HD Broadcast Master",
-    duration: "47m 20s",
-    slug: "s1-ep12-the-anatomy-of-sequential-assets",
-    driveFileId: "1ZRDyGUwlaTFHgl_MWQiiz833LzqvBEmU",
-    videoFile: podcastVideoUrl("s1-ep12.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 12 of The Four-Color Vault, covering Chapter 12: physical construction, grading bands, and census population geometry.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-13",
-    number: 13,
-    code: "S1 · EP 13",
-    collection: "season-1",
-    title: "The 1954 Bonfires: Censorship, Panic & Pre-Code Survival",
-    subtitle: "Chapter 13 · 1080p HD Broadcast Master",
-    duration: "44m 23s",
-    slug: "s1-ep13-the-censorship-bonfires-and-the-1954-crucible",
-    driveFileId: "1PgP8BGaNHcyko_b3TppYvVfcT-Zuxb84",
-    videoFile: podcastVideoUrl("s1-ep13.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 13 of The Four-Color Vault, covering Chapter 13: Senate hearings, comic burnings, and the creation of pre-Code scarcity.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-14",
-    number: 14,
-    code: "S1 · EP 14",
-    collection: "season-1",
-    title: "Work-for-Hire: The $130 Check & Creator Ownership Wars",
-    subtitle: "Chapter 14 · 1080p HD Broadcast Master",
-    duration: "42m 32s",
-    slug: "s1-ep14-work-for-hire-creator-labor-and-ownership",
-    driveFileId: "1pei4K0cTWP9eHhBj9TxUfQnu4n-Z8AZl",
-    videoFile: podcastVideoUrl("s1-ep14.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 14 of The Four-Color Vault, covering Chapter 14: studio sweatshops, Siegel & Shuster's $130 check, and the battle over creator rights.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-15",
-    number: 15,
-    code: "S1 · EP 15",
-    collection: "season-1",
-    title: "The 100-Year Lignin Bomb: Chemistry of Decay & Preservation",
-    subtitle: "Chapter 15 · 1080p HD Broadcast Master",
-    duration: "19m 50s",
-    slug: "s1-ep15-the-chemistry-of-decay",
-    driveFileId: "1SV_rINhWguN-TAIafM6Lt_O6Of672czq",
-    videoFile: podcastVideoUrl("s1-ep15.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 15 of The Four-Color Vault, covering Chapter 15: acidic wood-pulp paper, lignin oxidation, and archival preservation science.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-16",
-    number: 16,
-    code: "S1 · EP 16",
-    collection: "season-1",
-    title: "The Counterfeit Underworld & Forensic Authentication",
-    subtitle: "Chapter 16 · 1080p HD Broadcast Master",
-    duration: "37m 21s",
-    slug: "s1-ep16-the-counterfeit-underworld",
-    driveFileId: "1459ETMzvsriS4JJK-SQJqXC013WW6Tpv",
-    videoFile: podcastVideoUrl("s1-ep16.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 16 of The Four-Color Vault, covering Chapter 16: restoration detection, forged signatures, and forensic verification.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-17",
-    number: 17,
-    code: "S1 · EP 17",
-    collection: "season-1",
-    title: "The Direct Market Coup: Newsstands to Comic Shops",
-    subtitle: "Chapter 17 · 1080p HD Broadcast Master",
-    duration: "41m 02s",
-    slug: "s1-ep17-from-newsstand-to-direct-market",
-    driveFileId: "1nsvBxrP7ZGrknHLM3MGCGSgmYnHAP5Q9",
-    videoFile: podcastVideoUrl("s1-ep17.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 17 of The Four-Color Vault, covering Chapter 17: Phil Seuling's non-returnable direct market revolution and distribution cartels.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-18",
-    number: 18,
-    code: "S1 · EP 18",
-    collection: "season-1",
-    title: "The Name as Currency: Picasso, Duchamp & Magritte",
-    subtitle: "Chapter 18 · 1080p HD Broadcast Master",
-    duration: "56m 08s",
-    slug: "s1-ep18-the-name-as-currency",
-    driveFileId: "1w4XXUpLPgThvwoXdjtmn540X5zyiob5W",
-    videoFile: podcastVideoUrl("s1-ep18.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 18 of The Four-Color Vault, covering Chapter 18: signature provenance and how modern art turned authorship into legal tender.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-19",
-    number: 19,
-    code: "S1 · EP 19",
-    collection: "season-1",
-    title: "The Surrealist Convergence: Dalí & Destino",
-    subtitle: "Chapter 19 · 1080p HD Broadcast Master",
-    duration: "45m 29s",
-    slug: "s1-ep19-the-surrealist-convergence",
-    driveFileId: "1vGfQYIJeWxVkyx0qdLYldIl7eaXaXLdw",
-    videoFile: podcastVideoUrl("s1-ep19.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 19 of The Four-Color Vault, covering Chapter 19: Salvador Dalí, Disney's Destino, and authentication lessons from the surrealist market.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-20",
-    number: 20,
-    code: "S1 · EP 20",
-    collection: "season-1",
-    title: "The Ben-Day Mirage: Lichtenstein & Chuck Close",
-    subtitle: "Chapter 20 · 1080p HD Broadcast Master",
-    duration: "43m 06s",
-    slug: "s1-ep20-the-ben-day-mirage",
-    driveFileId: "1PpHmtgWwIn1v9xfM4CSSFn7wA6AJlqh2",
-    videoFile: podcastVideoUrl("s1-ep20.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 20 of The Four-Color Vault, covering Chapter 20: appropriated comic panels, Ben-Day grids, and museum valuation arbitrage.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-21",
-    number: 21,
-    code: "S1 · EP 21",
-    collection: "season-1",
-    title: "The Pop Vitrine: Andy Warhol’s Comic Machine",
-    subtitle: "Chapter 21 · 1080p HD Broadcast Master",
-    duration: "46m 15s",
-    slug: "s1-ep21-the-pop-vitrine-and-the-warhol-comic-machine",
-    driveFileId: "1TkKOhiMn_cJtiN0H2OpEscLsVLjPr1yD",
-    videoFile: podcastVideoUrl("s1-ep21.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 21 of The Four-Color Vault, covering Chapter 21: Andy Warhol's Superman and Dick Tracy paintings and the Factory assembly line.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-22",
-    number: 22,
-    code: "S1 · EP 22",
-    collection: "season-1",
-    title: "Cosmic Pop to Subway Chalk: Peter Max & Keith Haring",
-    subtitle: "Chapter 22 · 1080p HD Broadcast Master",
-    duration: "41m 50s",
-    slug: "s1-ep22-cosmic-pop-to-subway-chalk",
-    driveFileId: "1Wep-Sd0InE_OKmiaxdgeNXBRQWwdKdYa",
-    videoFile: podcastVideoUrl("s1-ep22.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 22 of The Four-Color Vault, covering Chapter 22: how Keith Haring beat art-market dilution while Peter Max flooded supply.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-23",
-    number: 23,
-    code: "S1 · EP 23",
-    collection: "season-1",
-    title: "This Is Not the Pipe: Banksy, Action #1 & the Gift Shop",
-    subtitle: "Chapter 23 · 1080p HD Broadcast Master",
-    duration: "56m 31s",
-    slug: "s1-ep23-this-is-not-the-pipe",
-    driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
-    videoFile: podcastVideoUrl("s1-ep23.mp4?v=5"),
-    status: "live",
-    description:
-      "Episode 23 of The Four-Color Vault, covering Chapter 23: shredded Sotheby's art, Nicolas Cage's stolen Action #1, and institutional mythmaking.",
-    tag: "1080P HD · LIVE",
-  },
-  {
-    id: "ep-24",
-    number: 24,
-    code: "S1 · EP 24",
-    collection: "season-1",
-    title: "The Final Assertion: Measuring Comics Against Comics",
-    subtitle: "Chapter 24 · Season 1 Finale · 1080p HD Broadcast Master + CTAs",
-    duration: "43m 10s",
-    slug: "s1-ep24-comics-to-comics-the-final-assertion",
-    driveFileId: "1PmS3hLfRFNvHHYbYtdvjnMivjU-KQOo8",
-    videoFile: podcastVideoUrl("s1-ep24.mp4?v=7"),
-    audioFile: podcastAudioUrl("s1-ep24-comics-to-comics-the-final-assertion.m4a?v=7"),
-    status: "live",
-    description:
-      "Marcus Vance and Dr. Elena Rostovo close Season 1 of The Architecture of Sequential Art Equities: measuring comics against comics, the six native laws, the CE70, PPiX 100, the Five-Pillar Final Assertion, and the bridge to Book Two.",
-    tag: "SEASON 1 FINALE · 1080P LIVE",
-  },
-
-  // ── SEASON 2: THE NECESSITY AND INVENTION OF A PERSISTENT FINANCIAL CIVILIZATION (BOOK TWO) ──
-  {
-    id: "s2-prologue",
-    number: 25,
-    code: "S2 · PROLOGUE",
-    collection: "season-2",
-    title: "The $6 Million Dime: Birth of Cultural Equity",
-    subtitle: "Book Two Prologue · 1080p HD Broadcast Master · The Four Market Diseases",
-    duration: "59m 07s",
-    slug: "s2-ep00-the-emergence-of-cultural-equity",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-prologue.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep00-the-emergence-of-cultural-equity.m4a?v=6"),
-    status: "live",
-    description:
-      "Opening Book Two — The Necessity and Invention of a Persistent Financial Civilization: why a ten-cent 1938 Action Comics #1 became a $6 million asset, the four structural pathologies that kept the legacy comic market primitive, and the persistent financial civilization required to cure them.",
-    tag: "SEASON 2 PROLOGUE · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-01",
-    number: 26,
-    code: "S2 · EP 01",
-    collection: "season-2",
-    title: "Inside the Vault: A Comic Book on a Corporate Balance Sheet",
-    subtitle: "Book Two Chapter 1 · 1080p HD Broadcast Master · Economic Ontology & Custody",
-    duration: "59m 50s",
-    slug: "s2-ep01-what-is-a-comic-book-on-a-balance-sheet",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep01.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep01-what-is-a-comic-book-on-a-balance-sheet.m4a?v=6"),
-    status: "live",
-    description:
-      "Marcus Vance and Dr. Elena Rostovo open Chapter 1 of Goyins' Book Two inside an underground climate-controlled vault: what makes a graded comic an asset on a corporate balance sheet, first sale doctrine, the artifact-IP boundary, capital adequacy, and Arrhenius paper preservation.",
-    tag: "SEASON 2 PREMIERE · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-02",
-    number: 27,
-    code: "S2 · EP 02",
-    collection: "season-2",
-    title: "Nine Ages & Gravity Wells: Financial Constellation Theory",
-    subtitle: "Book Two Chapter 2 · 1080p HD Broadcast Master · Survival Calendars & CE70",
-    duration: "51m 48s",
-    slug: "s2-ep02-the-asset-universe-nine-ages-and-constellation-theory",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep02.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep02-the-asset-universe-nine-ages-and-constellation-theory.m4a?v=6"),
-    status: "live",
-    description:
-      "Redrawing the comic calendar by manufacturing and survival rather than fandom lore: the nine publishing ages, census vs. tradable float, institutional hoards, Financial Constellation Theory, and how the CE70 turns benchmark books into a single market index.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-03",
-    number: 28,
-    code: "S2 · EP 03",
-    collection: "season-2",
-    title: "The 12% Graffiti Tax: Hedonic Surfaces & Matrix Pricing",
-    subtitle: "Book Two Chapter 3 · 1080p HD Broadcast Master · Grade Elasticity & Thin Markets",
-    duration: "55m 47s",
-    slug: "s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep03.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep03-empirical-valuation-hedonic-surfaces-and-matrix-pricing.m4a?v=6"),
-    status: "live",
-    description:
-      "Why an unverified signature acts like a 12% friction haircut, how prices curve nonlinearly near CGC 9.8, separating observed price from modeled value, and building hedonic matrix pricing for trophy books that trade once a decade.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-04",
-    number: 29,
-    code: "S2 · EP 04",
-    collection: "season-2",
-    title: "Locked in the Hoard: Thin Float, Order Books & Circuit Breakers",
-    subtitle: "Book Two Chapter 4 · 1080p HD Broadcast Master · Kyle's Lambda & Clearing",
-    duration: "57m 25s",
-    slug: "s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep04.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep04-scarcity-hoard-lockup-market-microstructure-and-order-books.m4a?v=6"),
-    status: "live",
-    description:
-      "Why the census total wildly overstates the copies that can actually trade, and how The Comic Book Stock Exchange platform inside Panel Profits turns ultra-thin float into orderly prices through Kyle's lambda, Glosten-Milgrom spreads, midpoint block crosses, circuit breakers, and multilateral clearing.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-05",
-    number: 30,
-    code: "S2 · EP 05",
-    collection: "season-2",
-    title: "Auction Fever & The $124 Trillion Supply Cliff",
-    subtitle: "Book Two Chapter 5 · 1080p HD Broadcast Master · Prospect Theory & Estates",
-    duration: "38m 36s",
-    slug: "s2-ep05-human-capital-and-behavioral-finance",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep05.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep05-human-capital-and-behavioral-finance.m4a?v=6"),
-    status: "live",
-    description:
-      "Marcus Vance and Dr. Elena Rostovo break down Herbert Simon's bounded rationality, Kahneman-Tversky prospect theory, the disposition effect, auction fever, dealer social trust, and the generational wealth transfer shaping the supply calendar.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-06",
-    number: 31,
-    code: "S2 · EP 06",
-    collection: "season-2",
-    title: "Whispers, Rumors & Shockwaves: News and Catalyst Physics",
-    subtitle: "Book Two Chapter 6 · 1080p HD Broadcast Master · Attention Decay & Overshoot",
-    duration: "40m 53s",
-    slug: "s2-ep06-whispers-rumors-and-shockwaves",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep06.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep06-whispers-rumors-and-shockwaves.m4a?v=6"),
-    status: "live",
-    description:
-      "How a dated catalyst turns belief into price across a thinly traded market: attention attenuation, epidemic collector contagion, damped-oscillator overshoot, rumor verification logs, and measuring informational efficiency.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-07",
-    number: 32,
-    code: "S2 · EP 07",
-    collection: "season-2",
-    title: "Hedging Nostalgia: Circuit Breakers, Tail Risk & The Waterfall",
-    subtitle: "Book Two Chapter 7 · 1080p HD Broadcast Master · EVT Tail Risk & Clearing",
-    duration: "1h 24m 11s",
-    slug: "s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep07.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep07-hedging-nostalgia-circuit-breakers-and-tail-risk.m4a?v=6"),
-    status: "live",
-    description:
-      "How an exchange of scarce artifacts survives market crashes: multi-tier circuit breakers, the falling-knife protocol, margin haircuts, Extreme Value Theory, Omega ratios, 1990s and 2008 stress tests, the clearinghouse default waterfall, and Kelly sizing.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-  {
-    id: "s2-ep-08",
-    number: 33,
-    code: "S2 · EP 08",
-    collection: "season-2",
-    title: "Inside the Machine: How Twenty-Five Firms Move a Crash",
-    subtitle: "Book Two Chapter 8 · 1080p HD Broadcast Master · Institutional Doctrines & Stress",
-    duration: "59m 11s",
-    slug: "s2-ep08-inside-the-machine-twenty-five-firms",
-    driveFileId: "1ujx5sZKMpl3e2N_NZBwT4FOrXfcw3_0x",
-    videoFile: podcastVideoUrl("s2-ep08.mp4?v=6"),
-    audioFile: podcastAudioUrl("s2-ep08-inside-the-machine-twenty-five-firms.m4a?v=6"),
-    status: "live",
-    description:
-      "Lifting the hood on the twenty-five institutional firms operating on The Comic Book Stock Exchange platform within Panel Profits: five functional groups, quantitative decision doctrines, syndicates and rivalries, crisis-day escalation chains, and Tier 1 capital adequacy under dual shocks.",
-    tag: "SEASON 2 · 1080P LIVE",
-  },
-
-  // ── SPECIAL BROADCASTS (5 FULL 1080P SPECIALS) ───────────────────────────
-  {
-    id: "special-01",
-    number: 34,
-    code: "SPECIAL 01",
-    collection: "specials",
-    title: "The Dentist’s Check: Marcel Duchamp’s Hand-Drawn Currency",
-    subtitle: "Tzanck Check, Conceptual Currency & Art as Legal Tender",
-    duration: "43m 11s",
-    slug: "how-duchamp-paid-his-dentist-with-art",
-    driveFileId: "1tADj6AzSjHyIIUWdrSSbqxR1EBKj3pjn",
-    status: "live",
-    description:
-      "In 1919 Marcel Duchamp hand-drew a bank check to settle his dentist's bill—and later bought it back for far more than face value. What the Tzanck Check reveals about scarcity, provenance, and cultural currency.",
-    tag: "ART CURRENCY",
-  },
-  {
-    id: "special-02",
-    number: 35,
-    code: "SPECIAL 02",
-    collection: "specials",
-    title: "The Ghost Draftsmen Behind Roy Lichtenstein’s $165M Empire",
-    subtitle: "Uncredited Comic Draftsmen vs. The $165 Million Pop Art Market",
-    duration: "42m 26s",
-    slug: "the-stolen-artists-behind-roy-lichtenstein",
-    driveFileId: "1fxwlgOBy02K3c5-zdw8gw0BAHdJ_HRQn",
-    status: "live",
-    description:
-      "A forensic reckoning with the Golden and Silver Age comic illustrators—Russ Heath, Tony Abruzzo, Irv Novick, and Jack Kirby—whose panels powered Roy Lichtenstein's museum empire.",
-    tag: "PROVENANCE AUDIT",
-  },
-  {
-    id: "special-03",
-    number: 36,
-    code: "SPECIAL 03",
-    collection: "specials",
-    title: "Pulped to Six Figures: How Wartime Scrap Drives Made Grails",
-    subtitle: "Supply Shock Mechanics, Paper Drives & Pre-Code Attrition",
-    duration: "53m 10s",
-    slug: "how-destroying-comics-created-680000-assets",
-    driveFileId: "1h5sOcUju4QS8YVx7YtNo6oOTZepXhTIC",
-    status: "live",
-    description:
-      "Tracing the exact census math of wartime scrap drives, newsstand returns, and 1950s bonfires—and why catastrophic physical destruction forged six-figure Golden Age survivors.",
-    tag: "ATTRITION MATH",
-  },
-  {
-    id: "special-04",
-    number: 37,
-    code: "SPECIAL 04",
-    collection: "specials",
-    title: "Underwriting a $3.6 Million Grail That Trades Once a Decade",
-    subtitle: "Ultra-Thin Trophy Markets & Top-Pop Convexity",
-    duration: "46m 34s",
-    slug: "pricing-a-3-6-million-comic-book",
-    driveFileId: "1PI0-Az4-5diTiAl1eZirGEeR6CydXYQC",
-    status: "live",
-    description:
-      "How analytical desks value a single-copy pedigree grail when comparable sales occur once per decade: census concentration, elastic grade spreads, and liquidity haircuts.",
-    tag: "TROPHY VALUATION",
-  },
-  {
-    id: "special-05",
-    number: 38,
-    code: "SPECIAL 05",
-    collection: "specials",
-    title: "The Raw-to-Slab Arb: Markov Grading Odds & Margin of Safety",
-    subtitle: "Replacement Cost Underwriting & CGC Census Transition Odds",
-    duration: "23m 12s",
-    slug: "wall-street-math-for-vintage-comics",
-    driveFileId: "1__dyCuqW60WBtodQkKD9H2SQXbFiK_Xs",
-    status: "live",
-    description:
-      "A quantitative walkthrough of raw-to-slab replacement cost underwriting, CGC census transition probabilities, and Benjamin Graham margin-of-safety thresholds applied to vintage comics.",
-    tag: "QUANT UNDERWRITING",
-  },
-];
+const EPISODES: Episode[] = [];
 
 export default function PodcastsPage() {
   const previewEligibleEpisodes = EPISODES.filter(
     (ep) => ep.status !== "refreshing" && Boolean(ep.audioFile)
   );
-  const [featuredEpisode, setFeaturedEpisode] = useState<Episode>(
-    previewEligibleEpisodes[0] || EPISODES[0]
+  const [featuredEpisode, setFeaturedEpisode] = useState<Episode | null>(
+    previewEligibleEpisodes[0] ?? EPISODES[0] ?? null
   );
   const [activeEpisode, setActiveEpisode] = useState<Episode | null>(null);
   const [selectedLockedId, setSelectedLockedId] = useState<string | null>(null);
@@ -823,7 +192,7 @@ export default function PodcastsPage() {
       setPreviewedIds(used);
       setQuotaExhausted(true);
     }
-    setSelectedLockedId(activeEpisode?.id ?? featuredEpisode.id);
+    setSelectedLockedId(activeEpisode?.id ?? featuredEpisode?.id ?? null);
     const el = document.getElementById("podcast-gate-wall");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -850,13 +219,13 @@ export default function PodcastsPage() {
       setPreviewExpired(true);
       setActiveEpisode(null);
       const randomIndex = Math.floor(Math.random() * pool.length);
-      setFeaturedEpisode(pool[randomIndex] || EPISODES[0]);
+      setFeaturedEpisode(pool[randomIndex] ?? EPISODES[0] ?? null);
     } else {
       // Prefer an episode the visitor hasn't previewed yet
       const freshPool = pool.filter((ep) => !usedIds.includes(ep.id));
       const pickFrom = freshPool.length > 0 ? freshPool : pool;
       const randomIndex = Math.floor(Math.random() * pickFrom.length);
-      setFeaturedEpisode(pickFrom[randomIndex] || EPISODES[0]);
+      setFeaturedEpisode(pickFrom[randomIndex] ?? EPISODES[0] ?? null);
     }
 
     // Pick a random snippet start offset between 30s and 270s for the 2-minute excerpt
@@ -958,7 +327,7 @@ export default function PodcastsPage() {
     surface: "banner" | "card"
   ) => {
     if (isUnlocked || previewExpired || quotaExhausted) return;
-    if (ep.id !== featuredEpisode.id || !ep.audioFile) return;
+    if (ep.id !== featuredEpisode?.id || !ep.audioFile) return;
 
     const allowed = recordPreviewUsage(ep.id);
     if (!allowed) return;
@@ -987,7 +356,7 @@ export default function PodcastsPage() {
       return;
     }
     if (!isUnlocked) {
-      if (quotaExhausted || previewExpired || ep.id !== featuredEpisode.id || !ep.audioFile) {
+      if (quotaExhausted || previewExpired || ep.id !== featuredEpisode?.id || !ep.audioFile) {
         // Hard gate after 3 free previews or on any locked episode — scroll straight to the icy-blue release-list signup
         setSelectedLockedId(ep.id);
         const el = document.getElementById("podcast-gate-wall");
@@ -1445,7 +814,7 @@ export default function PodcastsPage() {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : featuredEpisode ? (
             <div
               onMouseEnter={() =>
                 handleHoverLoadPreview(featuredEpisode, "banner")
@@ -1517,7 +886,7 @@ export default function PodcastsPage() {
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* Active Cinema / Audio Broadcast Player */}
           <div id="podcast-active-player" className="scroll-mt-20">
@@ -1887,11 +1256,21 @@ export default function PodcastsPage() {
               </div>
             </div>
 
+            {filteredEpisodes.length === 0 ? (
+              <div className="p-8 rounded-xl border border-emerald-500/30 bg-[#060b14]/70 text-center space-y-2">
+                <div className="text-xs font-mono uppercase tracking-widest text-emerald-400">
+                  NEW BROADCAST SEASON IN PRODUCTION
+                </div>
+                <p className="text-sm text-slate-300 font-light max-w-xl mx-auto">
+                  All previous broadcasts have been archived. Fresh episodes of The Four-Color Vault are currently being recorded from ground zero.
+                </p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredEpisodes.map((ep) => {
                 const isRefreshing = ep.status === "refreshing";
                 const isThisFeatured =
-                  !isRefreshing && !quotaExhausted && ep.id === featuredEpisode.id;
+                  !isRefreshing && !quotaExhausted && ep.id === featuredEpisode?.id;
                 const isThisActive = activeEpisode?.id === ep.id;
                 const isThisLocked =
                   !isRefreshing && !isUnlocked && (quotaExhausted || !isThisFeatured);
@@ -2171,6 +1550,7 @@ export default function PodcastsPage() {
                 );
               })}
             </div>
+            )}
           </div>
         </main>
 
