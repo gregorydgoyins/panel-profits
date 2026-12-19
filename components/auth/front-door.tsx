@@ -41,12 +41,12 @@ function MarketStatus() {
   return <div className="relative z-10 flex h-full w-full max-w-[245px] flex-col justify-center border-l border-cyan-300/65 bg-[#050b13]/65 px-4 py-3 shadow-[0_0_22px_rgba(34,211,238,.2)] backdrop-blur-md"><div className="flex items-center gap-2 text-[9px] uppercase tracking-[.2em] text-cyan-100/80"><Clock3 className="h-3.5 w-3.5" /> New York desk clock</div><div className="mt-1 font-mono text-3xl tracking-tight text-white/90">{clock}</div><div className="mt-1 flex items-center gap-2"><p className="text-[9px] font-semibold tracking-[.14em] text-emerald-300/85">{state.label}</p><span className="text-[9px] text-slate-400">· live status</span></div></div>;
 }
 
-export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
+export function AuthFrontDoor({ children, forceLogin = false }: { children: React.ReactNode; forceLogin?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showLogin, setShowLogin] = useState(
-    pathname === "/sign-in" || pathname === "/sign-up" || searchParams.get("panel") === "login",
+    forceLogin || pathname === "/sign-in" || pathname === "/sign-up" || searchParams.get("panel") === "login",
   );
   const openLogin = () => {
     if (pathname !== "/sign-in") {
@@ -71,7 +71,7 @@ export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
             <h1 className="font-sans text-2xl font-light uppercase leading-none tracking-[.16em] text-white/90 drop-shadow-[0_0_18px_rgba(255,255,255,.25)] lg:text-4xl">The Comic Book Stock Exchange</h1>
           </div>
           <div className={showLogin || authPage ? "flex h-full" : "flex h-full animate-[lead-in_900ms_ease-out_3.2s_both]"}>
-            {!showLogin && !authPage && (
+            {!showLogin && !authPage && !forceLogin && (
               <button type="button" onClick={openLogin} className="group flex h-full items-center gap-3 border-2 border-violet-100 bg-violet-500/90 px-9 py-4 font-sans text-base font-light uppercase tracking-[.24em] text-white transition hover:border-white hover:ring-2 hover:ring-violet-200 hover:ring-offset-0">
                 <LogIn className="h-5 w-5" /> Login <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
               </button>
@@ -79,9 +79,9 @@ export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="absolute inset-x-5 bottom-28 text-center md:hidden"><h1 className="font-sans text-xl font-light uppercase tracking-[.14em] text-white/90">The Comic Book Stock Exchange</h1></div>
-        {(showLogin || authPage) && (
+        {(showLogin || authPage || forceLogin) && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#030508]/85 p-4 backdrop-blur-sm sm:p-8">
-            {!authPage && <button type="button" aria-label="Close login" onClick={closeLogin} className="absolute right-4 top-4 text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>}
+            {!authPage && !forceLogin && <button type="button" aria-label="Close login" onClick={closeLogin} className="absolute right-4 top-4 text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>}
             {children}
           </div>
         )}
