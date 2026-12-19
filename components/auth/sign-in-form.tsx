@@ -35,12 +35,15 @@ export function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState(urlError || "");
+  const [statusMessage, setStatusMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [magicLinkLoading, setMagicLinkLoading] = useState(false);
 
   const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
+    setStatusMessage("");
     setLoading(true);
 
     try {
@@ -62,6 +65,7 @@ export function SignInForm() {
 
   const handleGoogleSignIn = async () => {
     setErrorMessage("");
+    setStatusMessage("");
     setOauthLoading(true);
 
     try {
@@ -91,6 +95,38 @@ export function SignInForm() {
     }
   };
 
+  const handleMagicLink = async () => {
+    setErrorMessage("");
+    setStatusMessage("");
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setErrorMessage("Enter your email address first.");
+      return;
+    }
+
+    setMagicLinkLoading(true);
+    try {
+      const supabase = createClient();
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const redirectTo = `${origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: normalizedEmail,
+        options: { emailRedirectTo: redirectTo, shouldCreateUser: true },
+      });
+
+      if (error) {
+        setErrorMessage(normalizeAuthProviderError(error.message));
+      } else {
+        setStatusMessage("Sign-in link sent. Check your email and open the link to continue.");
+      }
+    } catch (err: unknown) {
+      const e = err as Error;
+      setErrorMessage(normalizeAuthProviderError(e.message || "Failed to send sign-in link"));
+    } finally {
+      setMagicLinkLoading(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-md rounded-lg border border-purple-500/40 bg-[#0E1017] p-6 shadow-2xl dashboard-rimlight-hover">
       <div className="mb-6 text-center">
@@ -106,6 +142,12 @@ export function SignInForm() {
         <div className="mb-4 flex items-start gap-2.5 rounded border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-300">
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {statusMessage && (
+        <div className="mb-4 rounded border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-300">
+          {statusMessage}
         </div>
       )}
 
@@ -179,7 +221,7 @@ export function SignInForm() {
 
         <Button
           type="submit"
-          disabled={loading || oauthLoading}
+          disabled={loading || oauthLoading || magicLinkLoading}
           className="w-full bg-purple-600 hover:bg-purple-500 text-white text-xs py-2 transition-colors"
         >
           {loading ? (
@@ -192,6 +234,16 @@ export function SignInForm() {
           )}
         </Button>
       </form>
+
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={handleMagicLink}
+        disabled={loading || oauthLoading || magicLinkLoading}
+        className="mt-3 w-full text-xs text-cyan-300 hover:bg-cyan-950/30 hover:text-cyan-200"
+      >
+        {magicLinkLoading ? "Sending sign-in link..." : "Email me a sign-in link"}
+      </Button>
 
       <div className="mt-6 text-center text-xs text-slate-400">
         Don&apos;t have an account?{" "}
