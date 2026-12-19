@@ -22,7 +22,7 @@ describe("members-only gate", () => {
   });
 
   it("turns anonymous page requests away to /sign-in without touching Supabase", async () => {
-    for (const p of ["/", "/wiki", "/wiki/abc", "/comics/1", "/equities", "/market", "/account"]) {
+    for (const p of ["/wiki", "/wiki/abc", "/comics/1", "/equities", "/market", "/account"]) {
       const res = await proxy(req(p));
       expect(res.status, p).toBe(307);
       expect(new URL(res.headers.get("location")!).pathname, p).toBe("/sign-in");
@@ -38,7 +38,7 @@ describe("members-only gate", () => {
   });
 
   it("keeps the public surface open with no session work", async () => {
-    for (const p of ["/beta", "/book", "/book/ch-4", "/podcasts", "/donate", "/sign-in", "/sign-up", "/auth/callback", "/robots.txt",
+    for (const p of ["/", "/beta", "/book", "/book/ch-4", "/podcasts", "/donate", "/sign-in", "/sign-up", "/auth/callback", "/robots.txt",
       "/api/leads/submit", "/api/checkout/create-session"]) {
       const res = await proxy(req(p));
       expect(res.status, p).toBe(200);

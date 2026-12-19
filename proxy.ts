@@ -8,6 +8,7 @@ import { isAdminEmail } from "@/lib/auth/admin";
  */
 const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images"];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
+const PUBLIC_LEAD = ["/"];
 const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest"]; // sitemap.xml is members-only too (it lists private pages)
 // Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
 const PUBLIC_API = ["/api/leads/submit", "/api/checkout/create-session"];
@@ -28,7 +29,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Public marketing surface: no session work at all.
-  if (under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || PUBLIC_API.includes(path)) {
+  if (PUBLIC_LEAD.includes(path) || under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || PUBLIC_API.includes(path)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
