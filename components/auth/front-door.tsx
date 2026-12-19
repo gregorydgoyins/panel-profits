@@ -60,6 +60,7 @@ export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
     setShowLogin(false);
     router.replace("/sign-in", { scroll: false });
   };
+  const authPage = pathname === "/sign-in" || pathname === "/sign-up";
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#030508] text-slate-100">
       <FloorMotion />
@@ -70,13 +71,13 @@ export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
             <h1 className="font-sans text-2xl font-light uppercase leading-none tracking-[.16em] text-white/90 drop-shadow-[0_0_18px_rgba(255,255,255,.25)] lg:text-4xl">The Comic Book Stock Exchange</h1>
           </div>
           <div className="flex h-full animate-[lead-in_900ms_ease-out_3.2s_both]">
-            {!showLogin ? (
+            {!showLogin && !authPage ? (
               <button type="button" onClick={openLogin} className="group flex h-full items-center gap-3 border-2 border-violet-100 bg-violet-500/90 px-9 py-4 font-sans text-base font-light uppercase tracking-[.24em] text-white transition hover:border-white hover:ring-2 hover:ring-violet-200 hover:ring-offset-0">
                 <LogIn className="h-5 w-5" /> Login <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
               </button>
             ) : (
               <div className="fixed inset-0 z-30 overflow-y-auto bg-black/35 p-4 sm:p-8">
-                <button type="button" aria-label="Close login" onClick={closeLogin} className="absolute right-4 top-4 text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>
+                {!authPage && <button type="button" aria-label="Close login" onClick={closeLogin} className="absolute right-4 top-4 text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>}
                 {children}
               </div>
             )}
