@@ -45,7 +45,9 @@ export function AuthFrontDoor({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [showLogin, setShowLogin] = useState(searchParams.get("panel") === "login");
+  const [showLogin, setShowLogin] = useState(
+    pathname === "/sign-in" || pathname === "/sign-up" || searchParams.get("panel") === "login",
+  );
   const openLogin = () => {
     if (pathname !== "/sign-in") {
       router.push("/sign-in?panel=login");
