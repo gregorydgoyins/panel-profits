@@ -1,8 +1,7 @@
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/account/queries';
 import { getGpaMatches } from './actions';
 import { GpaMatchReviewManager } from '@/components/admin/gpa-match-review';
 import { ShieldCheck } from 'lucide-react';
+import { requireAdmin } from '@/lib/auth/require-admin';
 
 export const metadata = {
   title: 'GPA Match Review | Panel Profits Admin',
@@ -10,11 +9,7 @@ export const metadata = {
 };
 
 export default async function GpaMatchesAdminPage() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    redirect('/sign-in?returnTo=/admin/gpa-matches');
-  }
+  await requireAdmin('/admin/gpa-matches');
 
   const matches = await getGpaMatches('PENDING_REVIEW');
 

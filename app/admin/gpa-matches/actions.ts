@@ -1,8 +1,8 @@
 'use server';
 
 import { createServerClient } from '@/lib/supabase/server';
-import { getCurrentUser } from '@/lib/account/queries';
 import { revalidatePath } from 'next/cache';
+import { requireAdmin } from '@/lib/auth/require-admin';
 
 export interface GpaMatchViewItem {
   id: string;
@@ -33,10 +33,7 @@ export interface GpaMatchViewItem {
 }
 
 export async function getGpaMatches(statusFilter?: string): Promise<GpaMatchViewItem[]> {
-  const user = await getCurrentUser();
-  if (!user) {
-    return [];
-  }
+  await requireAdmin('/admin/gpa-matches');
 
   const supabase = await createServerClient();
 
@@ -90,10 +87,7 @@ export async function updateGpaMatchStatus(
   status: 'CONFIRMED' | 'REJECTED' | 'PENDING_REVIEW',
   notes?: string
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    throw new Error('Unauthorized. User session required.');
-  }
+  await requireAdmin('/admin/gpa-matches');
 
   const supabase = await createServerClient();
 

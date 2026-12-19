@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionUser, refreshSupabaseSession } from "@/lib/supabase/proxy";
+import { isAdminEmail } from "@/lib/auth/admin";
 
 /**
  * The product is members-only. Everything requires a verified account EXCEPT the marketing/public surface below.
@@ -59,6 +60,17 @@ export async function proxy(request: NextRequest) {
 
   const { response, user } = await getSessionUser(request, requestHeaders);
   if (!user) return turnAway();
+
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    if (!isAdminEmail(user.email)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/sign-in";
+      url.search = "";
+      url.searchParams.set("error", "Admin access is not enabled for this account.");
+      return NextResponse.redirect(url);
+    }
+  }
+
   return response;
 }
 
