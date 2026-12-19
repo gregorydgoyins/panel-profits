@@ -2,22 +2,35 @@ import { createServerClient } from "@/lib/supabase/server";
 import { getPlayerEntryPath } from "@/lib/account/queries";
 import { NextResponse } from "next/server";
 
+function getPublicOrigin(request: Request) {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const host = forwardedHost || request.headers.get("host");
+
+  if (host) {
+    return `${forwardedProto || "https"}://${host}`;
+  }
+
+  return new URL(request.url).origin;
+}
+
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const returnTo = requestUrl.searchParams.get("returnTo") || "";
+  const publicOrigin = getPublicOrigin(request);
 
   if (code) {
     const supabase = await createServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       console.error("Auth callback error:", error);
-      return NextResponse.redirect(new URL(`/sign-in?error=${encodeURIComponent(error.message)}`, request.url));
+      return NextResponse.redirect(new URL(`/sign-in?error=${encodeURIComponent(error.message)}`, publicOrigin));
     }
   }
 
   const entryPath = returnTo.startsWith("/") && !returnTo.startsWith("//")
     ? returnTo
     : await getPlayerEntryPath();
-  return NextResponse.redirect(new URL(entryPath, request.url));
+  return NextResponse.redirect(new URL(entryPath, publicOrigin));
 }

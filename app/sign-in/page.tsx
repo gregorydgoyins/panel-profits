@@ -11,13 +11,13 @@ export const metadata = {
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnTo?: string; error?: string }>;
+  searchParams: Promise<{ returnTo?: string; next?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const user = await getCurrentUser();
 
   if (user) {
-    const returnTo = params.returnTo || await getPlayerEntryPath();
+    const returnTo = params.returnTo || params.next || await getPlayerEntryPath();
     const safeReturn = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : await getPlayerEntryPath();
     redirect(safeReturn);
   }

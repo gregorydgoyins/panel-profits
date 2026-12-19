@@ -29,7 +29,7 @@ function normalizeAuthProviderError(message?: string | null): string {
 
 export function SignInForm() {
   const searchParams = useSearchParams();
-  const returnTo = searchParams.get("returnTo") || "";
+  const returnTo = searchParams.get("returnTo") || searchParams.get("next") || "";
   const urlError = searchParams.get("error");
 
   const [email, setEmail] = useState("");
