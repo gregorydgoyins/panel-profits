@@ -11,7 +11,13 @@ const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
 const PUBLIC_LEAD = ["/"];
 const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest"]; // sitemap.xml is members-only too (it lists private pages)
 // Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
-const PUBLIC_API = ["/api/leads/submit", "/api/checkout/create-session"];
+const PUBLIC_API = [
+  "/api/leads/submit",
+  "/api/checkout/create-session",
+  // The public homepage's asset-market rail is read-only and must hydrate
+  // for anonymous visitors. Mutating asset routes remain protected below.
+  "/api/asset/ticker",
+];
 
 const under = (path: string, bases: string[]) => bases.some((b) => path === b || path.startsWith(b + "/"));
 
