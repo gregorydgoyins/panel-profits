@@ -759,6 +759,14 @@ const EPISODES: Episode[] = [
   },
 ];
 
+// The production `podcasts` bucket currently contains the verified MP4 masters
+// but no separate audio objects. Reuse each master for audio-only playback so
+// the audio control remains functional without inventing or silently linking to
+// missing `.m4a` files. The browser reads the audio track from the MP4.
+for (const episode of EPISODES) {
+  if (episode.videoFile) episode.audioFile = episode.videoFile;
+}
+
 export default function PodcastsPage() {
   const previewEligibleEpisodes = EPISODES.filter(
     (ep) => ep.status !== "refreshing" && Boolean(ep.audioFile)
