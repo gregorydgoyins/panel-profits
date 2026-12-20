@@ -69,7 +69,10 @@ export function NewsBriefing({
     <div className="mt-8 space-y-6 border-l-2 border-cyan-500/60 bg-cyan-950/15 px-5 py-6 sm:px-7 rounded-r">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 text-[10px] uppercase tracking-[0.14em] text-cyan-300 font-mono">
         <div>
-          <p>{source}{author ? ` · ${author}` : ""}</p>
+          <p>CBSE DESK BRIEF{author ? ` · ${author}` : ""}</p>
+          <p className="mt-1 text-slate-400 font-sans normal-case tracking-normal">
+            Original reporting: <span className="text-slate-200">{source}</span>
+          </p>
           <p className="mt-1 text-slate-500 font-sans">
             {dateLabel(publishedAt)} ·{" "}
             <span className="text-cyan-400 font-mono text-[9px] uppercase tracking-wider">
