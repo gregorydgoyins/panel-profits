@@ -36,6 +36,8 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState(urlError || "");
   const [confirmationMessage, setConfirmationMessage] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -97,6 +99,37 @@ export function SignInForm() {
     }
   };
 
+  const handlePasswordReset = async () => {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setErrorMessage("Enter your email address first.");
+      return;
+    }
+
+    setErrorMessage("");
+    setResetMessage("");
+    setResetLoading(true);
+
+    try {
+      const supabase = createClient();
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${origin}/auth/update-password`,
+      });
+
+      if (error) {
+        setErrorMessage(normalizeAuthProviderError(error.message));
+      } else {
+        setResetMessage("Password reset email sent. Check your inbox, Spam, and Promotions folders.");
+      }
+    } catch (err: unknown) {
+      const e = err as Error;
+      setErrorMessage(e.message || "Could not send the password reset email.");
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMessage("");
     setOauthLoading(true);
@@ -152,6 +185,12 @@ export function SignInForm() {
         </div>
       )}
 
+      {resetMessage && (
+        <div className="mb-4 rounded border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-300">
+          {resetMessage}
+        </div>
+      )}
+
       {/* Google OAuth Button */}
       <Button
         type="button"
@@ -184,6 +223,15 @@ export function SignInForm() {
         )}
         <span className="leading-5">Continue with Google</span>
       </Button>
+
+      <button
+        type="button"
+        onClick={handlePasswordReset}
+        disabled={resetLoading || loading || oauthLoading || resendLoading}
+        className="mt-3 w-full text-center text-xs text-slate-400 underline decoration-slate-600 underline-offset-4 hover:text-purple-300 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {resetLoading ? "Sending password reset..." : "Forgot password? Send me a reset link"}
+      </button>
 
       <div className="relative my-4">
         <div className="absolute inset-0 flex items-center">
