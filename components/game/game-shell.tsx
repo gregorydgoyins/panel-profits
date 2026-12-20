@@ -4,6 +4,9 @@ import { Profile } from "@/lib/account/types";
 import { PlayerFirmContext } from "@/lib/game/player-state";
 import { SignOutButton } from "@/components/shell/sign-out-button";
 
+const usd = (value: number | null) => value == null ? "—" : `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+const shortDate = (value: string | null) => value ? new Date(value).toLocaleDateString() : "—";
+
 export function GameShell({ profile, firmContext }: { profile: Profile; firmContext: PlayerFirmContext }) {
   const cards = [
     {
@@ -16,14 +19,14 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
     {
       icon: DollarSign,
       label: "Capital & Liquid Reserves",
-      value: firmContext.cashUsd == null ? "Unavailable" : `$${firmContext.cashUsd.toLocaleString()}`,
-      subtitle: `Total AUM: ${firmContext.totalAumUsd == null ? "Unavailable" : `$${firmContext.totalAumUsd.toLocaleString()}`}`,
-      copy: `Liquid balance allocated for sovereign comic equity acquisitions and block trades.`,
+      value: usd(firmContext.cashUsd),
+      subtitle: `Total AUM: ${usd(firmContext.totalAumUsd)}`,
+      copy: `Liquid balance plus marked positions. Every position is represented as individual units with a recorded cost basis.`,
     },
     {
       icon: TrendingUp,
       label: "Portfolio PnL / Yield",
-      value: firmContext.totalPnlUsd == null ? "Unavailable" : `${firmContext.totalPnlUsd >= 0 ? "+" : ""}$${firmContext.totalPnlUsd.toLocaleString()}`,
+      value: firmContext.totalPnlUsd == null ? "Unavailable" : `${firmContext.totalPnlUsd >= 0 ? "+" : ""}${usd(firmContext.totalPnlUsd)}`,
       subtitle: `${firmContext.positions.length} Active Sovereign Positions`,
       copy: `Real-time yield tracked against clean historical reference benchmarks.`,
     },
@@ -135,13 +138,13 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
                   </td>
                   <td className="py-3 text-cyan-300 font-semibold">{pos.grade}</td>
                   <td className="py-3 text-slate-300">{pos.quantity}</td>
-                  <td className="py-3 text-slate-400">{pos.entryPriceUsd == null ? "Not tracked" : `$${pos.entryPriceUsd.toLocaleString()}`}</td>
-                  <td className="py-3 text-emerald-300 font-semibold">{pos.currentFmvUsd == null ? "Unpriced" : `$${pos.currentFmvUsd.toLocaleString()}`}</td>
-                  <td className="py-3 text-slate-100 font-bold">{pos.totalMarketValue == null ? "—" : `$${pos.totalMarketValue.toLocaleString()}`}</td>
+                  <td className="py-3 text-slate-400">{usd(pos.entryPriceUsd)} <span className="text-[10px] text-slate-600">+ {usd(pos.entryFeeUsd)} fee</span></td>
+                  <td className="py-3 text-emerald-300 font-semibold">{usd(pos.currentFmvUsd)}<span className="block text-[9px] font-normal text-slate-600">{shortDate(pos.priceAsOf)}</span></td>
+                  <td className="py-3 text-slate-100 font-bold">{usd(pos.totalMarketValue)}</td>
                   <td className={`py-3 text-right font-bold ${pos.unrealizedPnlUsd == null ? "text-slate-500" : pos.unrealizedPnlUsd >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                     {pos.unrealizedPnlUsd == null || pos.unrealizedPnlPercent == null
                       ? "Not tracked"
-                      : `${pos.unrealizedPnlUsd >= 0 ? "+" : ""}$${pos.unrealizedPnlUsd.toLocaleString()} (${pos.unrealizedPnlPercent >= 0 ? "+" : ""}${pos.unrealizedPnlPercent}%)`}
+                      : `${pos.unrealizedPnlUsd >= 0 ? "+" : ""}${usd(pos.unrealizedPnlUsd)} (${pos.unrealizedPnlPercent >= 0 ? "+" : ""}${pos.unrealizedPnlPercent}%)`}
                   </td>
                 </tr>
               ))}
@@ -182,13 +185,67 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
                 </span>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-300">{client.mandate}</p>
-              {client.notes && <p className="mt-2 border-t border-slate-800/60 pt-2 text-[11px] leading-5 text-slate-500">{client.notes}</p>}
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-800/60 pt-3 text-[10px] font-mono text-slate-500">
+                <span>Mandate limit <b className="text-slate-300">{usd(client.mandateLimitUsd)}</b></span>
+                <span>Commission <b className="text-emerald-300">{usd(client.commissionEarnedUsd)}</b></span>
+                <span>Trades <b className="text-slate-300">{client.tradesCompleted}</b></span>
+                <span>Calls <b className="text-slate-300">{client.callsCompleted}</b></span>
+                <span>Last contact <b className="text-slate-300">{shortDate(client.lastContactAt)}</b></span>
+                <span>Next review <b className="text-slate-300">{shortDate(client.nextReviewAt)}</b></span>
+              </div>
+              {client.notes && <p className="mt-2 text-[11px] leading-5 text-slate-500">{client.notes}</p>}
             </article>
           ))}
           {firmContext.clientBook.length === 0 && (
             <p className="py-4 text-sm text-slate-500">No client mandates assigned yet.</p>
           )}
         </div>
+      </section>
+
+      {/* Granular execution and relationship activity */}
+      <section className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="border border-slate-800 bg-[#0d1118] p-6 rounded-lg">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-100">Trade Ledger</h2>
+              <p className="mt-1 text-xs text-slate-400">Individual executions, not synthetic block placeholders.</p>
+            </div>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{firmContext.trades.length} executions</span>
+          </div>
+          <div className="mt-3 space-y-2">
+            {firmContext.trades.slice(0, 8).map((trade) => (
+              <div key={trade.id} className="flex items-center justify-between gap-3 border-b border-slate-800/50 pb-2 text-xs">
+                <div>
+                  <span className={trade.side === "BUY" ? "text-emerald-300" : "text-rose-300"}>{trade.side}</span>
+                  <span className="ml-2 text-slate-300">{trade.quantity} × {usd(trade.executionPriceUsd)}</span>
+                  <span className="ml-2 text-slate-600">{shortDate(trade.executedAt)}</span>
+                </div>
+                <span className="font-mono text-amber-300">fee {usd(trade.commissionUsd)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="border border-slate-800 bg-[#0d1118] p-6 rounded-lg">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <h2 className="text-base font-semibold text-slate-100">Client Activity</h2>
+              <p className="mt-1 text-xs text-slate-400">Calls, meetings, and follow-up commitments attached to the book.</p>
+            </div>
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{firmContext.clientActivity.length} logged</span>
+          </div>
+          <div className="mt-3 space-y-3">
+            {firmContext.clientActivity.map((activity) => (
+              <div key={activity.id} className="border-b border-slate-800/50 pb-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-violet-300">{activity.activityType.replaceAll("_", " ")}</span>
+                  <span className="text-[10px] text-slate-600">{shortDate(activity.occurredAt)}</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-200">{activity.subject}</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-500">{activity.outcome}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </section>
 
       {/* Primary Workspace Navigation */}

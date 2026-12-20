@@ -7,14 +7,39 @@ export interface PlayerPosition {
   issueNumber: string | null;
   grade: string;
   quantity: number;
-  // No real per-position cost-basis or live-price join exists in the schema
-  // yet (player_holdings stores no price at all). These stay null rather
-  // than a fabricated number until a real pricing join is built.
   entryPriceUsd: number | null;
+  entryFeeUsd: number;
   currentFmvUsd: number | null;
   totalMarketValue: number | null;
   unrealizedPnlUsd: number | null;
   unrealizedPnlPercent: number | null;
+  priceAsOf: string | null;
+  priceSource: string | null;
+}
+
+export interface PlayerTrade {
+  id: string;
+  clientId: string | null;
+  instrumentId: string;
+  side: string;
+  quantity: number;
+  executionPriceUsd: number;
+  grossNotionalUsd: number;
+  commissionRate: number;
+  commissionUsd: number;
+  executedAt: string;
+  notes: string | null;
+}
+
+export interface PlayerClientActivity {
+  id: string;
+  clientId: string;
+  activityType: string;
+  subject: string;
+  durationMinutes: number | null;
+  outcome: string | null;
+  occurredAt: string;
+  nextActionAt: string | null;
 }
 
 export interface PlayerClientMandate {
@@ -26,6 +51,13 @@ export interface PlayerClientMandate {
   mandate: string;
   reviewCadence: string;
   notes: string | null;
+  mandateLimitUsd: number | null;
+  commissionRate: number;
+  callsCompleted: number;
+  tradesCompleted: number;
+  commissionEarnedUsd: number;
+  lastContactAt: string | null;
+  nextReviewAt: string | null;
 }
 
 export interface PlayerFirmContext {
@@ -43,6 +75,8 @@ export interface PlayerFirmContext {
   reputationScore: number | null;
   positions: PlayerPosition[];
   clientBook: PlayerClientMandate[];
+  trades: PlayerTrade[];
+  clientActivity: PlayerClientActivity[];
 }
 
 const EMPTY_CONTEXT: PlayerFirmContext = {
@@ -60,6 +94,8 @@ const EMPTY_CONTEXT: PlayerFirmContext = {
   reputationScore: null,
   positions: [],
   clientBook: [],
+  trades: [],
+  clientActivity: [],
 };
 
 export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmContext> {
@@ -87,7 +123,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
     // portfolio is a legitimate, honest state.
     const { data: holdingRows } = await db
       .from("player_holdings")
-      .select("id, instrument_id, quantity, grade")
+      .select("id, instrument_id, quantity, grade, entry_price_usd, entry_fee_usd, price_pp_id, price_snapshot_date, price_source")
       .eq("player_id", userId);
 
     const instrumentIds = (holdingRows || []).map((h) => h.instrument_id);
@@ -99,6 +135,25 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       : { data: [] };
     const catalogById = new Map((catalogRows || []).map((row) => [row.ppcf_id, row]));
 
+    const priceIds = (holdingRows || []).map((h) => h.price_pp_id).filter(Boolean);
+    const { data: priceRows } = priceIds.length
+      ? await db
+          .from("pp_price_history")
+          .select("id, pp_id, snapshot_date, pp_price_raw, pp_price_9_4, pp_price_9_6, pp_price_9_8")
+          .in("pp_id", priceIds)
+          .order("snapshot_date", { ascending: false })
+          .order("id", { ascending: false })
+      : { data: [] };
+    const priceById = new Map<string, any>();
+    for (const row of priceRows || []) if (!priceById.has(row.pp_id)) priceById.set(row.pp_id, row);
+    const priceForGrade = (row: any, grade: string | null) => {
+      if (!row) return null;
+      if (grade?.includes("9.8")) return row.pp_price_9_8;
+      if (grade?.includes("9.6")) return row.pp_price_9_6;
+      if (grade?.includes("9.4")) return row.pp_price_9_4;
+      return row.pp_price_raw;
+    };
+
     const positions: PlayerPosition[] = (holdingRows || []).map((h) => ({
       id: h.id,
       instrumentId: h.instrument_id,
@@ -106,17 +161,54 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       issueNumber: catalogById.get(h.instrument_id)?.issue_number || null,
       grade: h.grade || "Unpriced",
       quantity: Number(h.quantity ?? 0),
-      // Unpriced until a verified live-price join for player_holdings exists.
-      entryPriceUsd: null,
-      currentFmvUsd: null,
-      totalMarketValue: null,
-      unrealizedPnlUsd: null,
-      unrealizedPnlPercent: null,
+      entryPriceUsd: h.entry_price_usd == null ? null : Number(h.entry_price_usd),
+      entryFeeUsd: Number(h.entry_fee_usd ?? 0),
+      currentFmvUsd: priceForGrade(priceById.get(h.price_pp_id), h.grade),
+      totalMarketValue: priceForGrade(priceById.get(h.price_pp_id), h.grade) == null ? null : Number(priceForGrade(priceById.get(h.price_pp_id), h.grade)) * Number(h.quantity ?? 0),
+      unrealizedPnlUsd: priceForGrade(priceById.get(h.price_pp_id), h.grade) == null || h.entry_price_usd == null ? null : Number(priceForGrade(priceById.get(h.price_pp_id), h.grade)) * Number(h.quantity ?? 0) - (Number(h.entry_price_usd) * Number(h.quantity ?? 0) + Number(h.entry_fee_usd ?? 0)),
+      unrealizedPnlPercent: priceForGrade(priceById.get(h.price_pp_id), h.grade) == null || h.entry_price_usd == null ? null : Number((((Number(priceForGrade(priceById.get(h.price_pp_id), h.grade)) * Number(h.quantity ?? 0)) / (Number(h.entry_price_usd) * Number(h.quantity ?? 0) + Number(h.entry_fee_usd ?? 0)) - 1) * 100).toFixed(2)),
+      priceAsOf: priceById.get(h.price_pp_id)?.snapshot_date || h.price_snapshot_date || null,
+      priceSource: h.price_source || null,
+    }));
+
+    const { data: tradeRows } = await db
+      .from("player_trade_ledger")
+      .select("id, client_id, instrument_id, side, quantity, execution_price_usd, gross_notional_usd, commission_rate, commission_usd, executed_at, notes")
+      .eq("player_id", userId)
+      .order("executed_at", { ascending: false });
+    const trades: PlayerTrade[] = (tradeRows || []).map((row) => ({
+      id: row.id,
+      clientId: row.client_id,
+      instrumentId: row.instrument_id,
+      side: row.side,
+      quantity: Number(row.quantity),
+      executionPriceUsd: Number(row.execution_price_usd),
+      grossNotionalUsd: Number(row.gross_notional_usd),
+      commissionRate: Number(row.commission_rate),
+      commissionUsd: Number(row.commission_usd),
+      executedAt: row.executed_at,
+      notes: row.notes,
+    }));
+
+    const { data: activityRows } = await db
+      .from("player_client_activity")
+      .select("id, client_id, activity_type, subject, duration_minutes, outcome, occurred_at, next_action_at")
+      .eq("player_id", userId)
+      .order("occurred_at", { ascending: false });
+    const clientActivity: PlayerClientActivity[] = (activityRows || []).map((row) => ({
+      id: row.id,
+      clientId: row.client_id,
+      activityType: row.activity_type,
+      subject: row.subject,
+      durationMinutes: row.duration_minutes == null ? null : Number(row.duration_minutes),
+      outcome: row.outcome,
+      occurredAt: row.occurred_at,
+      nextActionAt: row.next_action_at,
     }));
 
     const { data: clientBookRows } = await db
       .from("player_client_book")
-      .select("id, client_id, coverage_role, priority, mandate, review_cadence, notes")
+      .select("id, client_id, coverage_role, priority, mandate, review_cadence, notes, mandate_limit_usd, commission_rate, calls_completed, trades_completed, commission_earned_usd, last_contact_at, next_review_at")
       .eq("player_id", userId)
       .order("priority", { ascending: true });
     const clientIds = (clientBookRows || []).map((row) => row.client_id);
@@ -136,14 +228,23 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       mandate: row.mandate,
       reviewCadence: row.review_cadence,
       notes: row.notes,
+      mandateLimitUsd: row.mandate_limit_usd == null ? null : Number(row.mandate_limit_usd),
+      commissionRate: Number(row.commission_rate ?? 0),
+      callsCompleted: Number(row.calls_completed ?? 0),
+      tradesCompleted: Number(row.trades_completed ?? 0),
+      commissionEarnedUsd: Number(row.commission_earned_usd ?? 0),
+      lastContactAt: row.last_contact_at,
+      nextReviewAt: row.next_review_at,
     }));
 
     const cash = careerRow?.cash_usd == null ? null : Number(careerRow.cash_usd);
-    // Portfolio/AUM totals require real per-position market values, which are
-    // not available yet (see PlayerPosition above), so they stay unavailable
-    // rather than summing to a fabricated total.
-    const portfolioVal: number | null = null;
-    const totalPnl: number | null = null;
+    const pricedPositions = positions.filter((position) => position.totalMarketValue != null);
+    const portfolioVal: number | null = pricedPositions.length === positions.length
+      ? Number(pricedPositions.reduce((sum, position) => sum + (position.totalMarketValue || 0), 0).toFixed(2))
+      : null;
+    const totalPnl: number | null = positions.every((position) => position.unrealizedPnlUsd != null)
+      ? Number(positions.reduce((sum, position) => sum + (position.unrealizedPnlUsd || 0), 0).toFixed(2))
+      : null;
 
     return {
       firmId: careerRow?.firm_id ?? null,
@@ -160,6 +261,8 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       reputationScore: careerRow?.visible_reputation == null ? null : Number(careerRow.visible_reputation),
       positions,
       clientBook,
+      trades,
+      clientActivity,
     };
   } catch (err) {
     console.error("Error retrieving player firm context:", err);
