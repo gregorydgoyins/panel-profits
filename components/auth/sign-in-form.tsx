@@ -35,12 +35,15 @@ export function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState(urlError || "");
+  const [confirmationMessage, setConfirmationMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
   const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
+    setConfirmationMessage("");
     setLoading(true);
 
     try {
@@ -57,6 +60,40 @@ export function SignInForm() {
     } catch {
       // If Next.js redirect threw, let it navigate
       setLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setErrorMessage("Enter your email address first.");
+      return;
+    }
+
+    setErrorMessage("");
+    setConfirmationMessage("");
+    setResendLoading(true);
+
+    try {
+      const supabase = createClient();
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const redirectTo = `${origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: normalizedEmail,
+        options: { emailRedirectTo: redirectTo },
+      });
+
+      if (error) {
+        setErrorMessage(normalizeAuthProviderError(error.message));
+      } else {
+        setConfirmationMessage("Confirmation email sent. Check your inbox, Spam, and Promotions folders.");
+      }
+    } catch (err: unknown) {
+      const e = err as Error;
+      setErrorMessage(e.message || "Could not resend the confirmation email.");
+    } finally {
+      setResendLoading(false);
     }
   };
 
@@ -107,6 +144,24 @@ export function SignInForm() {
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
           <span>{errorMessage}</span>
         </div>
+      )}
+
+      {confirmationMessage && (
+        <div className="mb-4 rounded border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-300">
+          {confirmationMessage}
+        </div>
+      )}
+
+      {/email not confirmed/i.test(errorMessage) && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleResendConfirmation}
+          disabled={resendLoading || loading || oauthLoading}
+          className="mb-4 w-full border-amber-500/40 bg-amber-950/20 text-xs text-amber-200 hover:bg-amber-950/40"
+        >
+          {resendLoading ? "Sending confirmation..." : "Resend confirmation email"}
+        </Button>
       )}
 
       {/* Google OAuth Button */}
