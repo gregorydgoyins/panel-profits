@@ -119,7 +119,7 @@ function LexiconTermPill({ term }: { term: RelatedLexiconTerm }) {
 }
 
 /**
- * "Related Dossiers" -- news rail v2. Surfaces the real characters, teams, locations, items,
+ * "CBSE Research Expansion" -- news rail v2. Surfaces the real characters, teams, locations, items,
  * and financial-lexicon terms matched in a specific news story, grouped by universe, each
  * linking to its real wiki/lexicon dossier page with real debut/creator/summary data pulled
  * through from public.ppcf_wiki_pages and lib/lexicon/cbr_market_lexicon.json. Distinct from
@@ -138,7 +138,7 @@ export function RelatedDossiersRail({ data }: RelatedDossiersRailProps) {
         <div className="flex items-center gap-2">
           <span className="flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300 font-semibold">
-            Related Dossiers
+            CBSE Research Expansion
           </span>
         </div>
         <span className="rounded bg-slate-800/80 px-2 py-0.5 text-[10px] font-mono text-slate-300 uppercase tracking-wider">
@@ -149,8 +149,8 @@ export function RelatedDossiersRail({ data }: RelatedDossiersRailProps) {
 
       {!hasAnything && (
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          No characters, teams, locations, or market-lexicon terms were matched against this
-          story's headline and summary in the wiki and lexicon indexes.
+          No characters, teams, locations, issues, tickers, or market-lexicon terms were matched
+          against this story&apos;s headline and summary in the investor-wiki and lexicon indexes.
         </p>
       )}
 
