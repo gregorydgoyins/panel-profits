@@ -17,6 +17,8 @@ const PUBLIC_API = [
   // The public homepage's asset-market rail is read-only and must hydrate
   // for anonymous visitors. Mutating asset routes remain protected below.
   "/api/asset/ticker",
+  // The public homepage's equity rail is also a read-only catalog surface.
+  "/api/equity/ticker",
 ];
 
 const under = (path: string, bases: string[]) => bases.some((b) => path === b || path.startsWith(b + "/"));
