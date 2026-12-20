@@ -40,6 +40,11 @@ export interface PlayerClientActivity {
   outcome: string | null;
   occurredAt: string;
   nextActionAt: string | null;
+  instrumentId: string | null;
+  quotedPriceUsd: number | null;
+  quotedGrade: string | null;
+  thesis: string | null;
+  talkingPoints: string | null;
 }
 
 export interface PlayerClientMandate {
@@ -192,7 +197,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
 
     const { data: activityRows } = await db
       .from("player_client_activity")
-      .select("id, client_id, activity_type, subject, duration_minutes, outcome, occurred_at, next_action_at")
+      .select("id, client_id, activity_type, subject, duration_minutes, outcome, occurred_at, next_action_at, instrument_id, quoted_price_usd, quoted_grade, thesis, talking_points")
       .eq("player_id", userId)
       .order("occurred_at", { ascending: false });
     const clientActivity: PlayerClientActivity[] = (activityRows || []).map((row) => ({
@@ -204,6 +209,11 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       outcome: row.outcome,
       occurredAt: row.occurred_at,
       nextActionAt: row.next_action_at,
+      instrumentId: row.instrument_id,
+      quotedPriceUsd: row.quoted_price_usd == null ? null : Number(row.quoted_price_usd),
+      quotedGrade: row.quoted_grade,
+      thesis: row.thesis,
+      talkingPoints: row.talking_points,
     }));
 
     const { data: clientBookRows } = await db

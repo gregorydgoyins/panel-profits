@@ -228,8 +228,8 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
         <section className="border border-slate-800 bg-[#0d1118] p-6 rounded-lg">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-100">Client Activity</h2>
-              <p className="mt-1 text-xs text-slate-400">Calls, meetings, and follow-up commitments attached to the book.</p>
+              <h2 className="text-base font-semibold text-slate-100">Broker Diary</h2>
+              <p className="mt-1 text-xs text-slate-400">Client calls, executable quotes, thesis notes, and follow-up commitments.</p>
             </div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{firmContext.clientActivity.length} logged</span>
           </div>
@@ -242,6 +242,14 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
                 </div>
                 <p className="mt-1 text-xs text-slate-200">{activity.subject}</p>
                 <p className="mt-1 text-[11px] leading-5 text-slate-500">{activity.outcome}</p>
+                {activity.quotedPriceUsd != null && (
+                  <p className="mt-2 text-[11px] font-mono text-amber-300">
+                    Quote: {usd(activity.quotedPriceUsd)} {activity.quotedGrade ? `· ${activity.quotedGrade}` : ""}
+                  </p>
+                )}
+                {activity.thesis && <p className="mt-2 text-[11px] leading-5 text-slate-300"><span className="text-cyan-300">Thesis:</span> {activity.thesis}</p>}
+                {activity.talkingPoints && <p className="mt-2 text-[11px] leading-5 text-slate-500"><span className="text-violet-300">Talking points:</span> {activity.talkingPoints}</p>}
+                {activity.nextActionAt && <p className="mt-2 text-[10px] font-mono text-slate-600">Next action {shortDate(activity.nextActionAt)}</p>}
               </div>
             ))}
           </div>
