@@ -5,7 +5,7 @@ import Link from "next/link";
 import { type EntityWikiDef } from "@/lib/news/entities";
 import { LinkedBriefing } from "@/components/news/linked-briefing";
 import { parseAndSynthesizeArticle, type SynthesizedArticle } from "@/lib/news/article-parser";
-import { Activity, BookOpen, ShieldAlert, Sparkles } from "lucide-react";
+import { Activity, BookOpen, ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
 
 function dateLabel(value: string | null) {
   if (!value) return "Publication date unavailable";
@@ -77,10 +77,48 @@ export function NewsBriefing({
             </span>
           </p>
         </div>
-        <div className="text-right font-mono text-[10px] text-cyan-400/90 font-medium">
-          {article.readingTimeMinutes} MIN READ · {article.wordCount} WORDS
+        <div className="flex flex-wrap items-center justify-end gap-3 text-right">
+          <span className="font-mono text-[10px] text-cyan-400/90 font-medium">
+            {article.readingTimeMinutes} MIN READ · {article.wordCount} WORDS
+          </span>
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1.5 border border-cyan-500/40 px-3 py-2 text-[10px] font-mono font-medium uppercase tracking-[0.12em] text-cyan-200 transition hover:border-cyan-300 hover:bg-cyan-500/10"
+          >
+            Read original <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
         </div>
       </div>
+
+      <details className="group border border-slate-800 bg-[#070a10]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[10px] font-mono font-medium uppercase tracking-[0.14em] text-slate-300 marker:hidden">
+          <span>Open source article inside the dossier</span>
+          <span className="text-cyan-400 transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="border-t border-slate-800 p-3">
+          <p className="mb-3 text-xs leading-5 text-slate-500">
+            Full attribution: {source}. Some publishers block embedded pages; if that happens, use the
+            original-article link above.
+          </p>
+          <iframe
+            src={sourceUrl}
+            title={`Original article from ${source}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-[720px] w-full border border-slate-800 bg-white"
+          />
+        </div>
+      </details>
+
+      {article.wordCount < 80 && (
+        <div className="border border-amber-500/25 bg-amber-950/15 px-4 py-3 text-sm leading-6 text-slate-300">
+          This publisher supplied a short feed synopsis. The dossier below adds CBSE entity links,
+          market context, and related issue intelligence; the full report remains available from the
+          original publisher above.
+        </div>
+      )}
 
       {/* --- AUTHENTIC REPORTING BODY WITH LIVE TOKENIZATION --- */}
       <section className="space-y-4">
