@@ -7,7 +7,10 @@ import { ComicRecord } from "@/lib/comics/types";
 export const getCurrentUser = cache(async function getCurrentUser() {
   const cookieStore = await cookies();
   const allCookies = cookieStore.getAll();
-  const hasAuthCookie = allCookies.some((c) => c.name.startsWith("sb-") && c.name.endsWith("-auth-token"));
+  // Supabase SSR may split the auth token across cookies named
+  // `sb-<project>-auth-token.0`, `.1`, etc. Accept the base token and its
+  // chunks; requiring an exact suffix makes a valid session look anonymous.
+  const hasAuthCookie = allCookies.some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
   if (!hasAuthCookie) return null;
 
   const supabase = await createServerClient();
