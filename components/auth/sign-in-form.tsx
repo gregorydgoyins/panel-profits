@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { signInWithEmail } from "@/lib/account/actions";
+import { getAuthRedirectUrl } from "@/lib/auth/origin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -79,7 +80,10 @@ export function SignInForm() {
     try {
       const supabase = createClient();
       const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const redirectTo = `${origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
+      const redirectTo = getAuthRedirectUrl(
+        `/auth/callback?returnTo=${encodeURIComponent(returnTo)}`,
+        origin,
+      );
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: normalizedEmail,
@@ -112,9 +116,11 @@ export function SignInForm() {
 
     try {
       const supabase = createClient();
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-        redirectTo: `${origin}/auth/update-password`,
+        redirectTo: getAuthRedirectUrl(
+          "/auth/update-password",
+          typeof window !== "undefined" ? window.location.origin : "",
+        ),
       });
 
       if (error) {
@@ -137,7 +143,10 @@ export function SignInForm() {
     try {
       const supabase = createClient();
       const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const redirectTo = `${origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
+      const redirectTo = getAuthRedirectUrl(
+        `/auth/callback?returnTo=${encodeURIComponent(returnTo)}`,
+        origin,
+      );
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",

@@ -1,5 +1,6 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { getPlayerEntryPath } from "@/lib/account/queries";
+import { getAuthOrigin } from "@/lib/auth/origin";
 import { NextResponse } from "next/server";
 
 function getPublicOrigin(request: Request) {
@@ -7,11 +8,11 @@ function getPublicOrigin(request: Request) {
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
   const host = forwardedHost || request.headers.get("host");
 
-  if (host) {
+  if (host && /(^|\.)onrender\.com$/i.test(host.split(":")[0])) {
     return `${forwardedProto || "https"}://${host}`;
   }
 
-  return new URL(request.url).origin;
+  return getAuthOrigin(new URL(request.url).origin);
 }
 
 export async function GET(request: Request) {

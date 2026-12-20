@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { signUpWithEmail } from "@/lib/account/actions";
+import { getAuthRedirectUrl } from "@/lib/auth/origin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
@@ -53,8 +54,10 @@ export function SignUpForm() {
 
     try {
       const supabase = createClient();
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
-      const redirectTo = `${origin}/auth/callback?returnTo=${encodeURIComponent(returnTo)}`;
+      const redirectTo = getAuthRedirectUrl(
+        `/auth/callback?returnTo=${encodeURIComponent(returnTo)}`,
+        typeof window !== "undefined" ? window.location.origin : "",
+      );
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
