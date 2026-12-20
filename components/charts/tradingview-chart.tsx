@@ -37,6 +37,7 @@ interface TradingViewChartProps {
   areaData: TradingViewPoint[];
   candlestickData: TradingViewCandle[];
   volumeData: Array<{ time: string; value: number; color: string }>;
+  movingAverageData?: TradingViewPoint[];
   pricecharting?: PriceChartingBenchmarks;
   cgcSales?: CgcSaleObservation[];
   height?: number;
@@ -53,6 +54,7 @@ export function TradingViewChart({
   areaData,
   candlestickData,
   volumeData,
+  movingAverageData = [],
   pricecharting,
   cgcSales = [],
   height = 380,
@@ -90,6 +92,12 @@ export function TradingViewChart({
     if (timeframe !== "ALL") return volumeData.filter(p => Date.parse(p.time) >= Date.now() - (timeframe === "30D" ? 30 : timeframe === "90D" ? 90 : 365) * 86400000);
     return volumeData;
   }, [volumeData, timeframe]);
+
+  const filteredMovingAverage = React.useMemo(() => {
+    if (!movingAverageData || movingAverageData.length === 0) return [];
+    if (timeframe !== "ALL") return movingAverageData.filter(p => Date.parse(p.time) >= Date.now() - (timeframe === "30D" ? 30 : timeframe === "90D" ? 90 : 365) * 86400000);
+    return movingAverageData;
+  }, [movingAverageData, timeframe]);
 
   // Initialize and update Lightweight Charts canvas
   React.useEffect(() => {
@@ -223,6 +231,19 @@ export function TradingViewChart({
       activeSeriesRef.current = areaSeries;
     }
 
+    // Technical overlay from the same dated, grade-specific observations.
+    // It is intentionally absent when fewer than nine observed days exist.
+    if (filteredMovingAverage.length > 0) {
+      const sma9 = chart.addSeries(LineSeries, {
+        color: "#fbbf24",
+        lineWidth: 2,
+        title: "9D SMA",
+        priceLineVisible: false,
+        crosshairMarkerVisible: false,
+      });
+      sma9.setData(filteredMovingAverage as any);
+    }
+
     // Subscribe to crosshair move for interactive tooltips
     chart.subscribeCrosshairMove((param) => {
       if (param.time && param.seriesData && activeSeriesRef.current) {
@@ -256,7 +277,7 @@ export function TradingViewChart({
         chartRef.current = null;
       }
     };
-  }, [chartType, filteredArea, filteredCandles, filteredVolume, trendColor, height, pricecharting]);
+  }, [chartType, filteredArea, filteredCandles, filteredVolume, filteredMovingAverage, trendColor, height, pricecharting]);
 
   return (
     <div className="rounded-xl border border-slate-800 bg-[#070A11] p-5 shadow-2xl overflow-hidden select-none">
@@ -388,6 +409,11 @@ export function TradingViewChart({
             <ShieldCheck className="h-3 w-3 text-emerald-400" />
             {dataLabel === "DATED GUIDE" ? "Stored guide observations" : completedSalesOnly ? "Recorded completed sales" : "Exchange Secondary Benchmark"}
           </span>
+          {movingAverageData.length > 0 && (
+            <span className="inline-flex items-center rounded border border-amber-500/40 bg-amber-950/30 px-1.5 py-0.2 text-[9px] font-mono text-amber-300">
+              9D SMA
+            </span>
+          )}
           <span className="flex items-center gap-1.5 rounded bg-cyan-950/40 border border-cyan-500/30 px-2 py-0.5 text-cyan-300 font-medium">
             <Layers className="h-3 w-3 text-cyan-400" />
             {dataLabel === "DATED GUIDE" ? "PriceCharting · exact edition" : completedSalesOnly ? "Source records linked below" : "CGC Universal Census & Completed Sales"}

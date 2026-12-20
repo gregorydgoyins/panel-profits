@@ -82,6 +82,24 @@ export function dailyLastPoints(points: PricePoint[]): PricePoint[] {
   return [...m.values()];
 }
 
+/**
+ * Simple moving average over distinct observed UTC days.
+ * The first `window - 1` observations are omitted: no padding, interpolation,
+ * or repeated last-price values are introduced.
+ */
+export function simpleMovingAverage(points: PricePoint[], window = 9): PricePoint[] {
+  if (!Number.isInteger(window) || window < 2) return [];
+  const sorted = dailyLastPoints(points).sort((a, b) => a[0] - b[0]);
+  if (sorted.length < window) return [];
+  const out: PricePoint[] = [];
+  for (let i = window - 1; i < sorted.length; i++) {
+    const slice = sorted.slice(i - window + 1, i + 1);
+    const mean = slice.reduce((sum, [, price]) => sum + price, 0) / window;
+    out.push([sorted[i][0], mean]);
+  }
+  return out;
+}
+
 /** Return the newest observation at least `days` calendar days before the latest one,
  *  provided an observation actually exists near that window (never reusing a multi-year-old
  *  comp as a "30d" return). */

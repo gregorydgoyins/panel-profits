@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { CatalystAnalysis } from "@/lib/news/catalyst";
 import { EvidenceStrip, useBookEvidence } from "@/components/news/use-book-evidence";
+import { NewsMarketChart } from "@/components/news/NewsMarketChart";
 
 interface MarketReactionCardProps {
   catalyst: CatalystAnalysis;
@@ -87,65 +88,68 @@ export function MarketReactionCard({ catalyst, storyTitle }: MarketReactionCardP
           return (
             <div
               key={comic.title}
-              className="group flex flex-col gap-3 py-3 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
+              className="group py-3 first:pt-1 last:pb-1"
             >
-              {/* Left Column: Ticker & Significance */}
-              <div className="flex items-start gap-3">
-                <div className="flex flex-col items-center justify-center rounded-lg border border-cyan-500/30 bg-[#0B101E] px-2.5 py-1.5 shadow-sm">
-                  <span className="font-mono text-xs font-black tracking-wider text-cyan-300">
-                    {comic.ticker}
-                  </span>
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors">
-                      {comic.title}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                {/* Left Column: Ticker & Significance */}
+                <div className="flex items-start gap-3">
+                  <div className="flex flex-col items-center justify-center rounded-lg border border-cyan-500/30 bg-[#0B101E] px-2.5 py-1.5 shadow-sm">
+                    <span className="font-mono text-xs font-black tracking-wider text-cyan-300">
+                      {comic.ticker}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-400 line-clamp-1">
-                    {comic.keySignificance}
-                  </p>
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors">
+                        {comic.title}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-400 line-clamp-1">
+                      {comic.keySignificance}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right Column: Pricing & Quick Actions */}
+                <div className="flex items-center justify-between gap-4 border-t border-slate-800/40 pt-2 sm:border-t-0 sm:pt-0">
+                  <div className="text-left sm:text-right">
+                    <EvidenceStrip evidence={evidence[comic.title]} />
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => toggleWatchlist(comic.ticker)}
+                      className={`flex items-center gap-1 rounded px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors ${
+                        isSaved
+                          ? "border border-emerald-500/50 bg-emerald-950/40 text-emerald-300"
+                          : "border border-slate-800 bg-[#0A0E17] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      }`}
+                      title={isSaved ? "Saved to Vault Watchlist" : "Track this sovereign ticker"}
+                    >
+                      {isSaved ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-400" /> Tracked
+                        </>
+                      ) : (
+                        <>
+                          <Bookmark className="h-3 w-3" /> Track
+                        </>
+                      )}
+                    </button>
+
+                    <Link
+                      href={`/comics?q=${encodeURIComponent(comic.catalogQuery)}`}
+                      className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-cyan-300 hover:bg-cyan-900/50 hover:text-cyan-100 transition-colors"
+                      title="Inspect live certified listings and market depth"
+                    >
+                      <span>Valuation</span>
+                      <ArrowUpRight className="h-3 w-3 text-cyan-400" />
+                    </Link>
+                  </div>
                 </div>
               </div>
-
-              {/* Right Column: Pricing & Quick Actions */}
-              <div className="flex items-center justify-between gap-4 border-t border-slate-800/40 pt-2 sm:border-t-0 sm:pt-0">
-                <div className="text-left sm:text-right">
-                  <EvidenceStrip evidence={evidence[comic.title]} />
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => toggleWatchlist(comic.ticker)}
-                    className={`flex items-center gap-1 rounded px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors ${
-                      isSaved
-                        ? "border border-emerald-500/50 bg-emerald-950/40 text-emerald-300"
-                        : "border border-slate-800 bg-[#0A0E17] text-slate-400 hover:border-slate-700 hover:text-slate-200"
-                    }`}
-                    title={isSaved ? "Saved to Vault Watchlist" : "Track this sovereign ticker"}
-                  >
-                    {isSaved ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-400" /> Tracked
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark className="h-3 w-3" /> Track
-                      </>
-                    )}
-                  </button>
-
-                  <Link
-                    href={`/comics?q=${encodeURIComponent(comic.catalogQuery)}`}
-                    className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-cyan-300 hover:bg-cyan-900/50 hover:text-cyan-100 transition-colors"
-                    title="Inspect live certified listings and market depth"
-                  >
-                    <span>Valuation</span>
-                    <ArrowUpRight className="h-3 w-3 text-cyan-400" />
-                  </Link>
-                </div>
-              </div>
+              <NewsMarketChart title={comic.title} ticker={comic.ticker} />
             </div>
           );
         })}

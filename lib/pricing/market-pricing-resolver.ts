@@ -78,12 +78,13 @@ export function resolveMarketPricing(
     const cleanSeries = seriesOrTicker
       .replace(/\.(SOV|SIG|PED|RAW|VAR|NEW|PRV|RAT)$/i, "")
       .replace(/\./g, " ")
+      .replace(/^the\s+/i, "")
       .trim()
       .toLowerCase();
 
     // Scan for exact matching series name and issue number
     for (const [k, v] of Object.entries(BENCHMARKS_DATA)) {
-      const vSeriesClean = v.series.toLowerCase().trim();
+      const vSeriesClean = v.series.replace(/^the\s+/i, "").toLowerCase().trim();
       const kLower = k.toLowerCase().trim();
       if (
         (vSeriesClean === cleanSeries || kLower === `${cleanSeries} #${issueNum}`) &&
