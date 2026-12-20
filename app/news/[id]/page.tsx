@@ -15,13 +15,10 @@ import { MarketReactionCard } from "@/components/news/MarketReactionCard";
 import { AudioBriefingPlayer } from "@/components/news/AudioBriefingPlayer";
 import { parseAndSynthesizeArticle } from "@/lib/news/article-parser";
 
-export const revalidate = 300;
-
-// News pages build on first request and retain the five-minute ISR cache.
-// External article enrichment must not block unrelated production deployments.
-export async function generateStaticParams() {
-  return [];
-}
+// Story dossiers query live news, video, wiki, and related-market data. They
+// must render per request; attempting to prerender an empty params list causes
+// Render to surface NEXT_DYNAMIC_SERVER_USAGE instead of the story page.
+export const dynamic = "force-dynamic";
 
 export default async function NewsStoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
