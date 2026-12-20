@@ -10,21 +10,11 @@ import { PlatformProvenance } from "@/components/dashboard/platform-provenance";
 import { AuthenticatedSnapshot } from "@/components/dashboard/authenticated-snapshot";
 import { getPpcfCoverage } from "@/lib/ppcf/queries";
 import { calculateMarketIndices } from "@/lib/market/indices";
-import { AuthFrontDoor } from "@/components/auth/front-door";
-import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const revalidate = 60;
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
-
-  if (!user) {
-    return (
-      <AuthFrontDoor forceLogin>
-        <SignInForm />
-      </AuthFrontDoor>
-    );
-  }
 
   const [featuredComics, ppcfCoverage, marketIndices] = await Promise.all([
     getFeaturedUniverseComics(18),
