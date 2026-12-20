@@ -53,6 +53,7 @@ export interface PlayerClientMandate {
   clientName: string;
   coverageRole: string;
   clientSegment: string | null;
+  clientBehaviorArchetype: string | null;
   priority: number;
   mandate: string;
   reviewCadence: string;
@@ -236,23 +237,31 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
 
     const { data: clientBookRows } = await db
       .from("player_client_book")
-      .select("id, client_id, coverage_role, client_segment, priority, mandate, review_cadence, notes, mandate_limit_usd, commission_rate, calls_completed, trades_completed, commission_earned_usd, last_contact_at, next_review_at")
+      .select("id, client_id, coverage_role, client_segment, client_behavior_archetype, priority, mandate, review_cadence, notes, mandate_limit_usd, commission_rate, calls_completed, trades_completed, commission_earned_usd, last_contact_at, next_review_at")
       .eq("player_id", userId)
       .order("priority", { ascending: true });
     const clientIds = (clientBookRows || []).map((row) => row.client_id);
-    const { data: clientRows } = clientIds.length
-      ? await db
-          .from("arnveld_client_identity")
-          .select("legacy_client_id, arnveld_client_human_name")
-          .in("legacy_client_id", clientIds)
-      : { data: [] };
-    const clientById = new Map((clientRows || []).map((row) => [row.legacy_client_id, row.arnveld_client_human_name]));
+    // Resolve names from the player's actual firm namespace. Arnveld is one
+    // firm, not the global client model; other firms have their own identity
+    // tables and can carry different client populations and book sizes.
+    const firmSlug = typeof careerRow?.firm_id === "string" && /^[a-z0-9_]+$/.test(careerRow.firm_id)
+      ? careerRow.firm_id
+      : null;
+    const clientRows = clientIds.length && firmSlug
+      ? (await db
+          .from(`${firmSlug}_client_identity`)
+          .select("*")
+          .in("legacy_client_id", clientIds)).data
+      : [];
+    const clientNameColumn = firmSlug ? `${firmSlug}_client_human_name` : "client_human_name";
+    const clientById = new Map((clientRows || []).map((row: any) => [row.legacy_client_id, row[clientNameColumn] || row.client_human_name || row.legacy_client_id]));
     const clientBook: PlayerClientMandate[] = (clientBookRows || []).map((row) => ({
       id: row.id,
       clientId: row.client_id,
       clientName: clientById.get(row.client_id) || row.client_id,
       coverageRole: row.coverage_role,
       clientSegment: row.client_segment,
+      clientBehaviorArchetype: row.client_behavior_archetype,
       priority: Number(row.priority),
       mandate: row.mandate,
       reviewCadence: row.review_cadence,

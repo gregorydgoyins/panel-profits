@@ -9,6 +9,15 @@ const shortDate = (value: string | null) => value ? new Date(value).toLocaleDate
 const clientSegmentLabel = (segment: string | null) => {
   switch (segment) {
     case "institutional": return "Institutional";
+    case "sovereign": return "Sovereign";
+    case "pension": return "Pension";
+    case "endowment": return "Endowment";
+    case "hedge_fund": return "Hedge Fund";
+    case "family_office": return "Family Office";
+    case "retail_vip": return "Retail VIP";
+    case "strategic": return "Strategic";
+    case "network": return "Network";
+    case "shadow": return "Shadow";
     case "family_office_vhnw": return "Family Office / VHNW";
     case "hnw": return "HNW Private";
     case "wealthy_private": return "Wealthy Private";
@@ -168,7 +177,7 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
           <div>
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-violet-300" />
-              <h2 className="text-base font-semibold text-slate-100">Arnveld Client Coverage Book</h2>
+              <h2 className="text-base font-semibold text-slate-100">{firmContext.firmName ?? "Firm"} Client Coverage Book</h2>
             </div>
             <p className="mt-1 text-xs text-slate-400">
               Your assigned simulated client mandates. Shared Arnveld records remain unchanged.
@@ -191,6 +200,11 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
                   <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-cyan-300">
                     {clientSegmentLabel(client.clientSegment)}
                   </p>
+                  {client.clientBehaviorArchetype && (
+                    <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-amber-300">
+                      {client.clientBehaviorArchetype.replaceAll("_", " ")}
+                    </p>
+                  )}
                 </div>
                 <span className="rounded border border-violet-400/30 px-2 py-1 text-[10px] font-mono text-violet-200">
                   {client.coverageRole.replaceAll("_", " ")}
@@ -219,7 +233,7 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div>
             <h2 className="text-base font-semibold text-slate-100">Client Asset Allocations</h2>
-            <p className="mt-1 text-xs text-slate-400">Granular catalog-linked positions inside the five mandates. AUM is capacity; these are the current tracked assets.</p>
+            <p className="mt-1 text-xs text-slate-400">Granular catalog-linked positions inside the assigned mandates. AUM is capacity; these are the current tracked assets.</p>
           </div>
           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{firmContext.clientPositions.length} positions</span>
         </div>
