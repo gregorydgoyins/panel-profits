@@ -152,18 +152,6 @@ export function SignInForm() {
         </div>
       )}
 
-      {/email not confirmed/i.test(errorMessage) && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleResendConfirmation}
-          disabled={resendLoading || loading || oauthLoading}
-          className="mb-4 w-full border-amber-500/40 bg-amber-950/20 text-xs text-amber-200 hover:bg-amber-950/40"
-        >
-          {resendLoading ? "Sending confirmation..." : "Resend confirmation email"}
-        </Button>
-      )}
-
       {/* Google OAuth Button */}
       <Button
         type="button"
@@ -247,6 +235,16 @@ export function SignInForm() {
           )}
         </Button>
       </form>
+
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleResendConfirmation}
+        disabled={resendLoading || loading || oauthLoading}
+        className="mt-3 w-full border-amber-500/40 bg-amber-950/20 text-xs text-amber-200 hover:bg-amber-950/40"
+      >
+        {resendLoading ? "Sending confirmation..." : "Resend confirmation email"}
+      </Button>
 
       <div className="mt-6 text-center text-xs text-slate-400">
         Don&apos;t have an account?{" "}
