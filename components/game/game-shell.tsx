@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, CircleUserRound, Layers3, Radar, Settings2, ShieldCheck, TrendingUp, DollarSign, Briefcase, Zap, Swords } from "lucide-react";
+import { ArrowUpRight, BookOpen, CircleUserRound, Radar, ShieldCheck, TrendingUp, DollarSign, Briefcase, Swords, Users } from "lucide-react";
 import { Profile } from "@/lib/account/types";
 import { PlayerFirmContext } from "@/lib/game/player-state";
 import { SignOutButton } from "@/components/shell/sign-out-button";
@@ -147,6 +147,47 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Player-owned client coverage book */}
+      <section className="mt-6 border border-slate-800 bg-[#0d1118] p-6 rounded-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-violet-300" />
+              <h2 className="text-base font-semibold text-slate-100">Arnveld Client Coverage Book</h2>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              Your assigned simulated client mandates. Shared Arnveld records remain unchanged.
+            </p>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+            {firmContext.clientBook.length} active mandates
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {firmContext.clientBook.map((client) => (
+            <article key={client.id} className="rounded border border-slate-800/80 bg-slate-950/30 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-slate-100">{client.clientName}</p>
+                  <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-violet-300">
+                    Priority {client.priority} · {client.reviewCadence} review
+                  </p>
+                </div>
+                <span className="rounded border border-violet-400/30 px-2 py-1 text-[10px] font-mono text-violet-200">
+                  {client.coverageRole.replaceAll("_", " ")}
+                </span>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-slate-300">{client.mandate}</p>
+              {client.notes && <p className="mt-2 border-t border-slate-800/60 pt-2 text-[11px] leading-5 text-slate-500">{client.notes}</p>}
+            </article>
+          ))}
+          {firmContext.clientBook.length === 0 && (
+            <p className="py-4 text-sm text-slate-500">No client mandates assigned yet.</p>
+          )}
         </div>
       </section>
 

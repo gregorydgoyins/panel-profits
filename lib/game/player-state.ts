@@ -17,6 +17,17 @@ export interface PlayerPosition {
   unrealizedPnlPercent: number | null;
 }
 
+export interface PlayerClientMandate {
+  id: string;
+  clientId: string;
+  clientName: string;
+  coverageRole: string;
+  priority: number;
+  mandate: string;
+  reviewCadence: string;
+  notes: string | null;
+}
+
 export interface PlayerFirmContext {
   firmId: string | null;
   firmName: string | null;
@@ -31,6 +42,7 @@ export interface PlayerFirmContext {
   stressLevel: string | null;
   reputationScore: number | null;
   positions: PlayerPosition[];
+  clientBook: PlayerClientMandate[];
 }
 
 const EMPTY_CONTEXT: PlayerFirmContext = {
@@ -47,6 +59,7 @@ const EMPTY_CONTEXT: PlayerFirmContext = {
   stressLevel: null,
   reputationScore: null,
   positions: [],
+  clientBook: [],
 };
 
 export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmContext> {
@@ -77,11 +90,20 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       .select("id, instrument_id, quantity, grade")
       .eq("player_id", userId);
 
+    const instrumentIds = (holdingRows || []).map((h) => h.instrument_id);
+    const { data: catalogRows } = instrumentIds.length
+      ? await db
+          .from("ppcf_canonical_comics")
+          .select("ppcf_id, series_name, issue_number")
+          .in("ppcf_id", instrumentIds)
+      : { data: [] };
+    const catalogById = new Map((catalogRows || []).map((row) => [row.ppcf_id, row]));
+
     const positions: PlayerPosition[] = (holdingRows || []).map((h) => ({
       id: h.id,
       instrumentId: h.instrument_id,
-      series: h.instrument_id,
-      issueNumber: null,
+      series: catalogById.get(h.instrument_id)?.series_name || h.instrument_id,
+      issueNumber: catalogById.get(h.instrument_id)?.issue_number || null,
       grade: h.grade || "Unpriced",
       quantity: Number(h.quantity ?? 0),
       // Unpriced until a verified live-price join for player_holdings exists.
@@ -90,6 +112,30 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       totalMarketValue: null,
       unrealizedPnlUsd: null,
       unrealizedPnlPercent: null,
+    }));
+
+    const { data: clientBookRows } = await db
+      .from("player_client_book")
+      .select("id, client_id, coverage_role, priority, mandate, review_cadence, notes")
+      .eq("player_id", userId)
+      .order("priority", { ascending: true });
+    const clientIds = (clientBookRows || []).map((row) => row.client_id);
+    const { data: clientRows } = clientIds.length
+      ? await db
+          .from("arnveld_client_identity")
+          .select("legacy_client_id, arnveld_client_human_name")
+          .in("legacy_client_id", clientIds)
+      : { data: [] };
+    const clientById = new Map((clientRows || []).map((row) => [row.legacy_client_id, row.arnveld_client_human_name]));
+    const clientBook: PlayerClientMandate[] = (clientBookRows || []).map((row) => ({
+      id: row.id,
+      clientId: row.client_id,
+      clientName: clientById.get(row.client_id) || row.client_id,
+      coverageRole: row.coverage_role,
+      priority: Number(row.priority),
+      mandate: row.mandate,
+      reviewCadence: row.review_cadence,
+      notes: row.notes,
     }));
 
     const cash = careerRow?.cash_usd == null ? null : Number(careerRow.cash_usd);
@@ -113,6 +159,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       stressLevel: null,
       reputationScore: careerRow?.visible_reputation == null ? null : Number(careerRow.visible_reputation),
       positions,
+      clientBook,
     };
   } catch (err) {
     console.error("Error retrieving player firm context:", err);
