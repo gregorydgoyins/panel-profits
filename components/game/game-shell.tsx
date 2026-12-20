@@ -202,6 +202,44 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
         </div>
       </section>
 
+      {/* Client asset allocations */}
+      <section className="mt-6 border border-slate-800 bg-[#0d1118] p-6 rounded-lg">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-100">Client Asset Allocations</h2>
+            <p className="mt-1 text-xs text-slate-400">Granular catalog-linked positions inside the five mandates. AUM is capacity; these are the current tracked assets.</p>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">{firmContext.clientPositions.length} positions</span>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {firmContext.clientBook.map((client) => {
+            const positions = firmContext.clientPositions.filter((position) => position.clientId === client.clientId);
+            return (
+              <article key={client.id} className="rounded border border-slate-800/80 bg-slate-950/30 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-slate-100">{client.clientName}</h3>
+                  <span className="text-[10px] font-mono text-violet-300">{positions.length} assets</span>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {positions.map((position) => (
+                    <div key={position.id} className="border-b border-slate-800/50 pb-2 text-[11px]">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-slate-200">{position.series} {position.issueNumber ? `#${position.issueNumber}` : ""}</span>
+                        <span className="font-mono text-emerald-300">{usd(position.marketValueUsd)}</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-x-3 text-slate-500">
+                        <span>{position.quantity} units</span><span>{position.grade}</span><span>{position.targetWeightPct}% target</span><span>basis {usd(position.entryPriceUsd)}</span>
+                      </div>
+                      {position.rationale && <p className="mt-1 leading-4 text-slate-600">{position.rationale}</p>}
+                    </div>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Granular execution and relationship activity */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="border border-slate-800 bg-[#0d1118] p-6 rounded-lg">

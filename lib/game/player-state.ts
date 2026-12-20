@@ -65,6 +65,21 @@ export interface PlayerClientMandate {
   nextReviewAt: string | null;
 }
 
+export interface PlayerClientPosition {
+  id: string;
+  clientId: string;
+  clientName: string;
+  instrumentId: string;
+  series: string;
+  issueNumber: string | null;
+  quantity: number;
+  grade: string;
+  entryPriceUsd: number;
+  marketValueUsd: number;
+  targetWeightPct: number;
+  rationale: string | null;
+}
+
 export interface PlayerFirmContext {
   firmId: string | null;
   firmName: string | null;
@@ -82,6 +97,7 @@ export interface PlayerFirmContext {
   clientBook: PlayerClientMandate[];
   trades: PlayerTrade[];
   clientActivity: PlayerClientActivity[];
+  clientPositions: PlayerClientPosition[];
 }
 
 const EMPTY_CONTEXT: PlayerFirmContext = {
@@ -101,6 +117,7 @@ const EMPTY_CONTEXT: PlayerFirmContext = {
   clientBook: [],
   trades: [],
   clientActivity: [],
+  clientPositions: [],
 };
 
 export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmContext> {
@@ -247,6 +264,34 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       nextReviewAt: row.next_review_at,
     }));
 
+    const { data: clientPositionRows } = clientIds.length
+      ? await db
+          .from("player_client_positions")
+          .select("id, client_id, instrument_id, quantity, grade, entry_price_usd, market_value_usd, target_weight_pct, rationale")
+          .eq("player_id", userId)
+          .in("client_id", clientIds)
+          .order("client_id", { ascending: true })
+      : { data: [] };
+    const clientPositionInstrumentIds = (clientPositionRows || []).map((row) => row.instrument_id);
+    const { data: clientPositionCatalogRows } = clientPositionInstrumentIds.length
+      ? await db.from("ppcf_canonical_comics").select("ppcf_id, series_name, issue_number").in("ppcf_id", clientPositionInstrumentIds)
+      : { data: [] };
+    const clientPositionCatalogById = new Map((clientPositionCatalogRows || []).map((row) => [row.ppcf_id, row]));
+    const clientPositions: PlayerClientPosition[] = (clientPositionRows || []).map((row) => ({
+      id: row.id,
+      clientId: row.client_id,
+      clientName: clientById.get(row.client_id) || row.client_id,
+      instrumentId: row.instrument_id,
+      series: clientPositionCatalogById.get(row.instrument_id)?.series_name || row.instrument_id,
+      issueNumber: clientPositionCatalogById.get(row.instrument_id)?.issue_number || null,
+      quantity: Number(row.quantity),
+      grade: row.grade,
+      entryPriceUsd: Number(row.entry_price_usd),
+      marketValueUsd: Number(row.market_value_usd),
+      targetWeightPct: Number(row.target_weight_pct),
+      rationale: row.rationale,
+    }));
+
     const cash = careerRow?.cash_usd == null ? null : Number(careerRow.cash_usd);
     const pricedPositions = positions.filter((position) => position.totalMarketValue != null);
     const portfolioVal: number | null = pricedPositions.length === positions.length
@@ -273,6 +318,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       clientBook,
       trades,
       clientActivity,
+      clientPositions,
     };
   } catch (err) {
     console.error("Error retrieving player firm context:", err);
