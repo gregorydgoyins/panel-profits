@@ -6,6 +6,15 @@ import { SignOutButton } from "@/components/shell/sign-out-button";
 
 const usd = (value: number | null) => value == null ? "—" : `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 const shortDate = (value: string | null) => value ? new Date(value).toLocaleDateString() : "—";
+const clientSegmentLabel = (segment: string | null) => {
+  switch (segment) {
+    case "institutional": return "Institutional";
+    case "family_office_vhnw": return "Family Office / VHNW";
+    case "hnw": return "HNW Private";
+    case "wealthy_private": return "Wealthy Private";
+    default: return "Unclassified";
+  }
+};
 
 export function GameShell({ profile, firmContext }: { profile: Profile; firmContext: PlayerFirmContext }) {
   const cards = [
@@ -178,6 +187,9 @@ export function GameShell({ profile, firmContext }: { profile: Profile; firmCont
                   <p className="text-sm font-semibold text-slate-100">{client.clientName}</p>
                   <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-violet-300">
                     Priority {client.priority} · {client.reviewCadence} review
+                  </p>
+                  <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+                    {clientSegmentLabel(client.clientSegment)}
                   </p>
                 </div>
                 <span className="rounded border border-violet-400/30 px-2 py-1 text-[10px] font-mono text-violet-200">

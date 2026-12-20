@@ -52,6 +52,7 @@ export interface PlayerClientMandate {
   clientId: string;
   clientName: string;
   coverageRole: string;
+  clientSegment: string | null;
   priority: number;
   mandate: string;
   reviewCadence: string;
@@ -235,7 +236,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
 
     const { data: clientBookRows } = await db
       .from("player_client_book")
-      .select("id, client_id, coverage_role, priority, mandate, review_cadence, notes, mandate_limit_usd, commission_rate, calls_completed, trades_completed, commission_earned_usd, last_contact_at, next_review_at")
+      .select("id, client_id, coverage_role, client_segment, priority, mandate, review_cadence, notes, mandate_limit_usd, commission_rate, calls_completed, trades_completed, commission_earned_usd, last_contact_at, next_review_at")
       .eq("player_id", userId)
       .order("priority", { ascending: true });
     const clientIds = (clientBookRows || []).map((row) => row.client_id);
@@ -251,6 +252,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
       clientId: row.client_id,
       clientName: clientById.get(row.client_id) || row.client_id,
       coverageRole: row.coverage_role,
+      clientSegment: row.client_segment,
       priority: Number(row.priority),
       mandate: row.mandate,
       reviewCadence: row.review_cadence,
