@@ -42,7 +42,9 @@ export async function GET(req: NextRequest) {
             count: topStories.length,
             stories: topStories,
           });
-          controller.enqueue(encoder.encode(`event: stories\ndata: ${snapshotEvent}\n\n`));
+          // Use the same event name as live polling so the client can merge
+          // the initial snapshot and later arrivals through one code path.
+          controller.enqueue(encoder.encode(`event: news\ndata: ${snapshotEvent}\n\n`));
         }
       } catch (err) {
         console.error("[SSE Wire] Initial snapshot fetch error:", err);

@@ -249,7 +249,7 @@ export function Newsroom({ stories: initialStories }: NewsroomProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [filteredStories, activeStoryId, activeStory, router, searchQuery]);
 
-  if (!stories.length || !activeStory) {
+  if (!stories.length) {
     return (
       <div className="border border-slate-800 bg-[#0A0D14] p-12 text-center text-sm text-slate-500 rounded-lg">
         <span className="font-mono text-xs text-cyan-400 uppercase tracking-widest flex items-center justify-center gap-2">
@@ -289,7 +289,7 @@ export function Newsroom({ stories: initialStories }: NewsroomProps) {
       <BreakingTickerRibbon stories={stories} onSelectStory={setActiveStoryId} />
 
       {/* Live Ticker Wire at Top */}
-      <TopTicker stories={filteredStories} activeId={activeStory.id} onSelect={setActiveStoryId} />
+      <TopTicker stories={filteredStories} activeId={activeStory?.id || ""} onSelect={setActiveStoryId} />
 
       {/* Today on the Floor Showcase Broadcast Hero (Shown when on "all" channel without search query) */}
       {activeAngle === "all" && !searchQuery.trim() && leadStory && (
@@ -415,7 +415,15 @@ export function Newsroom({ stories: initialStories }: NewsroomProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Active Story Full View */}
         <div className="lg:col-span-8 min-w-0">
-          <StoryPanel story={activeStory} />
+          {activeStory ? (
+            <StoryPanel story={activeStory} />
+          ) : (
+            <div className="border border-slate-800 bg-[#0A0D14] p-12 text-center rounded-lg">
+              <Search className="mx-auto h-5 w-5 text-cyan-400" />
+              <p className="mt-3 text-sm text-slate-200">No bulletins match this channel.</p>
+              <p className="mt-1 text-xs text-slate-500">Clear the search or choose All Channels to restore the wire.</p>
+            </div>
+          )}
         </div>
 
         {/* Right: Live Wire List (Terminal vs Feed mode) */}
@@ -433,7 +441,7 @@ export function Newsroom({ stories: initialStories }: NewsroomProps) {
 
             <div className="space-y-2 max-h-[760px] overflow-y-auto pr-1 no-scrollbar">
               {filteredStories.map((story) => {
-                const isSelected = story.id === activeStory.id;
+                const isSelected = story.id === activeStory?.id;
                 const catalyst = analyzeStoryCatalyst(story.headline, story.summary || "");
 
                 if (viewMode === "terminal") {
