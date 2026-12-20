@@ -6,9 +6,12 @@ describe("Anonymous Row-Level Security Boundary", () => {
   const supabaseAnonKey =
     process.env.SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    (process.env.SUPABASE_SERVICE_ROLE_KEY || "");
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    "";
+  const skipLiveRlsTests =
+    process.env.SKIP_LIVE_TESTS === "true" || !supabaseAnonKey;
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to private profiles", async () => {
+  it.skipIf(skipLiveRlsTests)("denies anonymous access to private profiles", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -27,7 +30,7 @@ describe("Anonymous Row-Level Security Boundary", () => {
     }
   });
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to private player alerts", async () => {
+  it.skipIf(skipLiveRlsTests)("denies anonymous access to private player alerts", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -46,7 +49,7 @@ describe("Anonymous Row-Level Security Boundary", () => {
     }
   });
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to private player holdings", async () => {
+  it.skipIf(skipLiveRlsTests)("denies anonymous access to private player holdings", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -65,7 +68,7 @@ describe("Anonymous Row-Level Security Boundary", () => {
     }
   });
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to private player points", async () => {
+  it.skipIf(skipLiveRlsTests)("denies anonymous access to private player points", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -84,7 +87,7 @@ describe("Anonymous Row-Level Security Boundary", () => {
     }
   });
 
-  it.skipIf(process.env.SKIP_LIVE_TESTS === "true")("denies anonymous access to the catalog (members only)", async () => {
+  it.skipIf(skipLiveRlsTests)("denies anonymous access to the catalog (members only)", async () => {
     const anonClient = createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
