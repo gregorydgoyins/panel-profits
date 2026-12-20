@@ -30,4 +30,4 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_EMAILS
-        value: developer@comicbookstockexchange.com
+        value: developer@comicbookstockexchange.com,gregorydgoyins@gmail.com
