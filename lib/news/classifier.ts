@@ -304,6 +304,7 @@ export const COMPREHENSIVE_COMIC_SIGNALS = new RegExp(
       // Major Characters & Franchises (Marvel, DC, Indie)
       "spider-?man",
       "spiderman",
+      "spider-?verse",
       "peter\\s+parker",
       "miles\\s+morales",
       "gwen\\s+stacy",
@@ -483,6 +484,13 @@ export const COMPREHENSIVE_COMIC_SIGNALS = new RegExp(
 
 export const CORE_COMIC_SIGNALS = COMPREHENSIVE_COMIC_SIGNALS;
 
+// A source being comic-focused is not enough to admit every item it publishes.
+// CBR and similar outlets also publish broad film, television, anime, and
+// celebrity pieces. Those stories need an explicit comic/market signal in the
+// item itself before they enter the market wire.
+const ISSUE_OR_RELEASE_SIGNAL = /(?:#\s*\d+|\b(?:issue|series|volume|omnibus|graphic novel|comic book|comic|manga|webtoon|variant cover|solicit|publisher|creator|writer|artist|auction|grading|cgc|cbcs|key issue)\b)/i;
+const ADAPTATION_SIGNAL = /(?:adaptation|cast|casting|film|movie|series|television|tv|streaming|trailer|premiere|release|marvel|dc|superhero|supervillain)/i;
+
 // 5. Studio Corporate Equities & Financial Metrics
 const COMPANY_TERMS = /disney|warner bros|warner discovery|wbd|sony pictures|universal|paramount|skydance|marvel entertainment/i;
 const FINANCIAL_TERMS = /earnings|revenue|profit|loss|shares|stock|investor|acquisition|merger|deal|buyout|results|box office/i;
@@ -526,22 +534,23 @@ export function isRelevantComicStory(
     return false;
   }
 
-  // 2. Dedicated Comic Sources Auto-Admit (unless disqualified by negative gate)
+  const headlineHasComicSignal = COMPREHENSIVE_COMIC_SIGNALS.test(headline) || ISSUE_OR_RELEASE_SIGNAL.test(headline);
+  const bodyHasComicSignal = COMPREHENSIVE_COMIC_SIGNALS.test(text) || ISSUE_OR_RELEASE_SIGNAL.test(text);
+
+  // 2. Dedicated sources still need an explicit comic or market angle. The
+  // source name alone must never turn unrelated entertainment into comic news.
   if (isDedicatedComicSource || DEDICATED_COMIC_SOURCES_REGEX.test(source)) {
+    return headlineHasComicSignal || (bodyHasComicSignal && ADAPTATION_SIGNAL.test(headline));
+  }
+
+  // 3. Comic Lore, Character, Creator, Market or Format Match. Prefer a
+  // headline signal so a passing celebrity mention in a summary cannot qualify
+  // an unrelated article.
+  if (headlineHasComicSignal || (bodyHasComicSignal && ADAPTATION_SIGNAL.test(headline))) {
     return true;
   }
 
-  // 3. Comic Lore, Character, Creator, Market or Format Match
-  if (COMPREHENSIVE_COMIC_SIGNALS.test(text)) {
-    return true;
-  }
-
-  // 4. Adaptation Actor / Franchise Match
-  if (ADAPTATION_ACTOR_REGEX.test(text)) {
-    return true;
-  }
-
-  // 5. Media Conglomerate M&A / Financial Equity Match
+  // 4. Media Conglomerate M&A / Financial Equity Match
   if (COMPANY_TERMS.test(text) && FINANCIAL_TERMS.test(text)) {
     return true;
   }
@@ -573,14 +582,11 @@ export function evaluateArticleQuality(
   }
 
   // Verified dedicated comic outlet
-  if (isDedicatedComicSource) {
-    return { admit: true, reason: "Verified dedicated comic outlet" };
-  }
-
   // Substantive signal check
   const hasSignal =
-    COMPREHENSIVE_COMIC_SIGNALS.test(combined) ||
-    ADAPTATION_ACTOR_REGEX.test(combined) ||
+    COMPREHENSIVE_COMIC_SIGNALS.test(headline) ||
+    ISSUE_OR_RELEASE_SIGNAL.test(headline) ||
+    (COMPREHENSIVE_COMIC_SIGNALS.test(combined) && ADAPTATION_SIGNAL.test(headline)) ||
     (COMPANY_TERMS.test(combined) && FINANCIAL_TERMS.test(combined));
 
   if (!hasSignal) {

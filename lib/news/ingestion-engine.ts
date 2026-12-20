@@ -133,9 +133,10 @@ async function fetchChannelFeed(channel: ActiveFeedChannel): Promise<{ drafts: I
       }
 
       const pubDateStr = tagValue(block, "pubDate") || tagValue(block, "published") || tagValue(block, "updated");
-      const publishedAt = pubDateStr && !Number.isNaN(Date.parse(pubDateStr))
-        ? new Date(pubDateStr).toISOString()
-        : new Date().toISOString();
+      // Missing dates are not “fresh.” Do not manufacture a current timestamp;
+      // that makes stale or malformed feed items look like breaking news.
+      if (!pubDateStr || Number.isNaN(Date.parse(pubDateStr))) continue;
+      const publishedAt = new Date(pubDateStr).toISOString();
 
       // Freshness Gate: strictly reject stories older than 45 days
       if (!isFreshArticle(publishedAt, 45)) {

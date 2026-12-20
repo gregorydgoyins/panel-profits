@@ -505,7 +505,9 @@ async function fetchNewsStoriesRaw(limit = 24, includeArchive = false): Promise<
   if (!data) return [];
   const stories = data.map(mapStory);
   // Guarantee only verified relevant sequential art & market stories pass through
-  const relevantStories = stories.filter((s) => isRelevantComicStory(s.source, s.headline, s.summary));
+  const relevantStories = stories.filter(
+    (s) => isRelevantComicStory(s.source, s.headline, s.summary) && evaluateArticleQuality(s.headline, s.summary).admit
+  );
   // Deduplicate syndicated duplicate reporting across outlets
   return deduplicateNewsStories(relevantStories).slice(0, limit);
 }
@@ -530,7 +532,7 @@ async function fetchNewsStoryRaw(id: string): Promise<NewsStory | null> {
 
   const story = mapStory(data);
   // If story is disqualified by negative filters (e.g. legacy AC/DC or non-comic noise), reject it
-  if (!isRelevantComicStory(story.source, story.headline, story.summary)) {
+  if (!isRelevantComicStory(story.source, story.headline, story.summary) || !evaluateArticleQuality(story.headline, story.summary).admit) {
     return null;
   }
 
