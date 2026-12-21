@@ -42,7 +42,7 @@ export interface CensusBannerProps {
   issueNumber?: string;
   sovereignGrade?: string | null;
   /** Edition-specific census status. Shared base-issue census data is not valid for a newsstand edition. */
-  editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED' | 'SHARED_ISSUE';
+  editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED' | 'SHARED_ISSUE' | 'VARIANT_MODELED';
   editionPopulationModel?: {
     edition: string;
     grade: string;
@@ -100,12 +100,12 @@ export default function CensusBanner({
   // banner just because no copies have yet been graded for this issue.
   if (!censusSummary) return null;
 
-  if (editionCensusStatus === 'NOT_VERIFIED') {
+  if (editionCensusStatus === 'NOT_VERIFIED' || editionCensusStatus === 'VARIANT_MODELED') {
     return (
       <div className="mb-6 rounded-xl p-4 sm:p-5 w-full relative overflow-hidden bg-[#0a0f1d]/85 backdrop-blur-md border border-amber-500/30 shadow-lg">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3 flex-wrap">
           <span className="text-xs uppercase tracking-widest font-semibold text-slate-200">
-            📊 Edition-Specific CGC Census
+            📊 {editionCensusStatus === 'VARIANT_MODELED' ? 'Newsstand Population Model' : 'Edition-Specific CGC Census'}
           </span>
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300">
             NOT VERIFIED
@@ -140,8 +140,8 @@ export default function CensusBanner({
           </>
         ) : (
           <p className="text-sm leading-6 text-slate-300">
-            Panel Profits has no edition-specific census record or source-backed edition model for this edition.
-            The base issue census and derived copy count remain suppressed.
+            Panel Profits has no edition-specific CGC census record or source-backed edition model for this edition.
+            The Direct census is not treated as Newsstand inventory.
           </p>
         )}
       </div>

@@ -1017,7 +1017,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   const hasEditionSpecificCensus = !isNewsstandCatalogEdition || Boolean(
     censusDossier?.snapshot?.variant_name && /newsstand/i.test(String(censusDossier.snapshot.variant_name))
   );
-  const canUseIssueWideCensus = !isNewsstandCatalogEdition || Boolean(censusDossier);
+  const canUseCensusForEdition = hasEditionSpecificCensus;
   const editionPopulationModel: EditionPopulationModel | null = isNewsstandCatalogEdition
     ? await loadEditionPopulationModel({
         catalogId: cleanSourceId || String(comic.id),
@@ -1157,7 +1157,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
       : totalGradedCount;
   const runtimeSupply = deriveSupplyFloat({
     distribution: verifiedPrintRunTotal ?? supplyEstimate?.printRun ?? supplyEstimate?.comichronUnits ?? null,
-    cgcCensusTotal: !canUseIssueWideCensus
+    cgcCensusTotal: !canUseCensusForEdition
       ? null
       : totalAllCgcGraded > 0
       ? totalAllCgcGraded
@@ -1166,7 +1166,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     publicationYear: Number(comic.publication_year) || null,
     method: supplyEstimate?.method,
   });
-  const rawCopiesEstimated: number | null = canUseIssueWideCensus ? runtimeSupply.possibleUngradedCopies : null;
+  const rawCopiesEstimated: number | null = canUseCensusForEdition ? runtimeSupply.possibleUngradedCopies : null;
 
   // Merge PriceCharting longitudinal timeline observations (64 monthly points across all grades)
   // directly into allSnapshotObservations — strictly stripping phantom 9.8/9.9/10.0 tracks when
@@ -1828,9 +1828,9 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     : null;
 
   const fullCensusSummary: DetailResponse["censusSummary"] = {
-    totalGraded: canUseIssueWideCensus ? censusSummary.totalGraded : 0,
-    highGradeCount: canUseIssueWideCensus ? highGradeCount : 0,
-    census98Count: canUseIssueWideCensus ? (census98CountOnly > 0 ? census98CountOnly : raw98Census) : null,
+    totalGraded: canUseCensusForEdition ? censusSummary.totalGraded : 0,
+    highGradeCount: canUseCensusForEdition ? highGradeCount : 0,
+    census98Count: canUseCensusForEdition ? (census98CountOnly > 0 ? census98CountOnly : raw98Census) : null,
     floatConcentration: bookFloat?.active_float_pct != null ? Number(bookFloat.active_float_pct) : null,
     snapshotDate: censusSummary.snapshotDate,
     histogram: censusSummary.histogram,
@@ -1843,12 +1843,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     labelBreakdown: censusDossier?.labelBreakdown ?? null,
     printBasis: resolvedPrintBasis || supplyEstimate?.method || null,
     floatConfidence: supplyEstimate?.confidence || (hasDocumentedPrintRun ? (bookFloat?.confidence ?? null) : null),
-    survivors: canUseIssueWideCensus ? (runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate) : null,
-    survivorsLow: canUseIssueWideCensus ? runtimeSupply.supplyLow : null,
-    survivorsHigh: canUseIssueWideCensus ? runtimeSupply.supplyHigh : null,
-    knownGradedCopies: canUseIssueWideCensus ? (runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null)) : null,
-    possibleUngradedCopies: canUseIssueWideCensus ? runtimeSupply.possibleUngradedCopies : null,
-    supplyCalculationBasis: canUseIssueWideCensus ? runtimeSupply.method : 'EDITION_CENSUS_NOT_VERIFIED',
+    survivors: canUseCensusForEdition ? (runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate) : null,
+    survivorsLow: canUseCensusForEdition ? runtimeSupply.supplyLow : null,
+    survivorsHigh: canUseCensusForEdition ? runtimeSupply.supplyHigh : null,
+    knownGradedCopies: canUseCensusForEdition ? (runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null)) : null,
+    possibleUngradedCopies: canUseCensusForEdition ? runtimeSupply.possibleUngradedCopies : null,
+    supplyCalculationBasis: canUseCensusForEdition ? runtimeSupply.method : 'EDITION_CENSUS_NOT_VERIFIED',
     activeFloat: null,
     vaultHoard: null,
     sales12m: bookFloat?.sales_12m ?? null,
@@ -2642,7 +2642,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   seriesName={comic.series}
                   issueNumber={String(comic.issue_number)}
                   sovereignGrade={sovGrade}
-                  editionCensusStatus={isNewsstandCatalogEdition ? "SHARED_ISSUE" : (hasEditionSpecificCensus ? "VERIFIED" : "NOT_VERIFIED")}
+                  editionCensusStatus={isNewsstandCatalogEdition ? "VARIANT_MODELED" : (hasEditionSpecificCensus ? "VERIFIED" : "NOT_VERIFIED")}
                   editionPopulationModel={editionPopulationModel}
                 />
 
