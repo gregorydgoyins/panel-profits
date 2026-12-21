@@ -4,14 +4,16 @@ import { calculateMarketIndices } from "@/lib/market/indices";
 import { EquitiesTradingFloor } from "@/components/equity/equities-trading-floor";
 import { CandlestickChart } from "lucide-react";
 import ConstellationExchangeBanner from "@/components/constellation/ConstellationExchangeBanner";
+import { getVaultSnapshot } from "@/lib/equity/vault";
 
 export const revalidate = 120;
 
 export default async function EquitiesPage() {
-  const [contracts, equities, indices] = await Promise.all([
+  const [contracts, equities, indices, vault] = await Promise.all([
     getEquityContracts(),
     getSovereignEquities(120),
     calculateMarketIndices(),
+    getVaultSnapshot(),
   ]);
 
   return (
@@ -31,6 +33,29 @@ export default async function EquitiesPage() {
 
       {/* Constellation Macro Radar Bridge */}
       <ConstellationExchangeBanner />
+
+      <section className="rounded-xl border border-cyan-500/30 bg-[#070A11] p-5 shadow-lg">
+        <div className="flex flex-col gap-2 border-b border-slate-800 pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-cyan-400">CBSE IMF / Central Vault</p>
+            <h2 className="mt-2 text-xl font-semibold text-slate-100">Issue custody and firm inventory</h2>
+            <p className="mt-1 max-w-3xl text-xs leading-6 text-slate-400">
+              {vault.registryRows.toLocaleString()} issues are registered from the Supabase comic universe. Firm reserve and client-custody rows are modeled from each firm&apos;s stored AUM and specialty profile; physical custody remains {vault.physicalCustodyStatus.toLowerCase()} until evidence is loaded.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-5 text-right text-xs">
+            <div><span className="block text-slate-500">Firms</span><span className="text-slate-100">{vault.modeledFirmCount}</span></div>
+            <div><span className="block text-slate-500">Modeled comic vault</span><span className="text-slate-100">${(vault.modeledComicVaultUsd / 1e9).toFixed(1)}B</span></div>
+            <div><span className="block text-slate-500">Modeled lots</span><span className="text-slate-100">{vault.modeledPositionRows.toLocaleString()}</span></div>
+          </div>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <table className="min-w-full text-left text-xs">
+            <thead className="border-b border-slate-800 text-[10px] uppercase tracking-widest text-slate-500"><tr><th className="px-3 py-2">Firm</th><th className="px-3 py-2 text-right">AUM</th><th className="px-3 py-2 text-right">Comic allocation</th><th className="px-3 py-2">Specialization</th></tr></thead>
+            <tbody>{vault.firmPolicies.map((policy) => <tr key={policy.firmId} className="border-b border-slate-900 last:border-0"><td className="px-3 py-2 font-mono text-cyan-300">{policy.firmId}</td><td className="px-3 py-2 text-right text-slate-300">${(policy.targetAumUsd / 1e9).toFixed(1)}B</td><td className="px-3 py-2 text-right text-slate-300">{policy.comicAllocationPct.toFixed(0)}%</td><td className="px-3 py-2 text-slate-400">{policy.specialization || "Profile not specified"}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Trading Floor Component */}
       <EquitiesTradingFloor

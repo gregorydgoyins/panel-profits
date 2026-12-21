@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Boxes, ShieldCheck, Sparkles, Layers, SlidersHorizontal, ArrowUpRight } from "lucide-react";
 import ConstellationExchangeBanner from "@/components/constellation/ConstellationExchangeBanner";
+import { getVaultSnapshot } from "@/lib/equity/vault";
 import {
   CANONICAL_16_ASSET_FAMILIES,
   getCanonicalAssetSurfaces,
@@ -10,7 +11,7 @@ import {
 export const revalidate = 300;
 
 export default async function AssetsPage() {
-  const seats = await getCanonicalAssetSurfaces(70);
+  const [seats, vault] = await Promise.all([getCanonicalAssetSurfaces(70), getVaultSnapshot()]);
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-12">
@@ -29,6 +30,20 @@ export default async function AssetsPage() {
 
       {/* Constellation Macro Radar Bridge */}
       <ConstellationExchangeBanner />
+
+      <section className="rounded-xl border border-purple-500/30 bg-[#070A11] p-5 shadow-lg">
+        <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-purple-300">Firm asset-class matrix</p>
+        <h2 className="mt-2 text-xl font-semibold text-slate-100">Every firm has a different edge</h2>
+        <p className="mt-1 text-xs leading-6 text-slate-400">The matrix is loaded from each firm&apos;s Supabase profile. Ratings are not interchangeable: ELITE and STRONG are positive authorities; WEAK and AVOID are explicit limits.</p>
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {vault.firmPolicies.map((policy) => {
+            const ratings = Object.entries(policy.assetClassRatings);
+            const strong = ratings.filter(([, rating]) => rating === "ELITE" || rating === "STRONG").slice(0, 3).map(([name]) => name).join(", ");
+            const weak = ratings.filter(([, rating]) => rating === "WEAK" || rating === "AVOID").slice(0, 2).map(([name]) => name).join(", ");
+            return <div key={policy.firmId} className="rounded border border-slate-800 bg-slate-950/50 px-3 py-3 text-xs"><div className="font-mono text-cyan-300">{policy.firmId}</div><div className="mt-1 text-emerald-300">Strong: {strong || "Not specified"}</div><div className="mt-1 text-rose-300">Weak/avoid: {weak || "Not specified"}</div></div>;
+          })}
+        </div>
+      </section>
 
       {/* 16 Canonical Collectible Asset Families */}
       <section>
