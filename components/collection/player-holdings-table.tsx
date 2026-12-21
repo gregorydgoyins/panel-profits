@@ -34,6 +34,7 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
           <thead className="border-b border-slate-800 text-[10px] uppercase tracking-widest text-slate-500">
             <tr>
               <th className="px-5 py-3 font-normal">Instrument</th>
+              <th className="px-5 py-3 font-normal">Type</th>
               <th className="px-5 py-3 font-normal">Grade</th>
               <th className="px-5 py-3 text-right font-normal">Qty</th>
               <th className="px-5 py-3 text-right font-normal">Entry</th>
@@ -45,6 +46,7 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
             {positions.map((position) => (
               <tr key={position.id} className="border-b border-slate-900/80 last:border-0">
                 <td className="px-5 py-3 text-slate-200">{position.series}{position.issueNumber ? ` #${position.issueNumber}` : ""}</td>
+                <td className="px-5 py-3 uppercase tracking-widest text-cyan-400">{position.instrumentType}</td>
                 <td className="px-5 py-3 text-slate-400">{position.grade}</td>
                 <td className="px-5 py-3 text-right text-slate-300">{position.quantity}</td>
                 <td className="px-5 py-3 text-right text-slate-300">{money(position.entryPriceUsd)}</td>

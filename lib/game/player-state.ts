@@ -2,6 +2,7 @@ import { createCleanReadOnlyServerClient } from "@/lib/supabase/admin";
 
 export interface PlayerPosition {
   id: string;
+  instrumentType: "equity" | "asset";
   instrumentId: string;
   series: string;
   issueNumber: string | null;
@@ -69,6 +70,7 @@ export interface PlayerClientMandate {
 
 export interface PlayerClientPosition {
   id: string;
+  instrumentType: "equity" | "asset";
   clientId: string;
   clientName: string;
   instrumentId: string;
@@ -147,7 +149,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
     // portfolio is a legitimate, honest state.
     const { data: holdingRows } = await db
       .from("player_holdings")
-      .select("id, instrument_id, quantity, grade, entry_price_usd, entry_fee_usd, price_pp_id, price_snapshot_date, price_source")
+      .select("id, instrument_type, instrument_id, quantity, grade, entry_price_usd, entry_fee_usd, price_pp_id, price_snapshot_date, price_source")
       .eq("player_id", userId);
 
     const instrumentIds = (holdingRows || []).map((h) => h.instrument_id);
@@ -180,6 +182,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
 
     const positions: PlayerPosition[] = (holdingRows || []).map((h) => ({
       id: h.id,
+      instrumentType: h.instrument_type === "asset" ? "asset" : "equity",
       instrumentId: h.instrument_id,
       series: catalogById.get(h.instrument_id)?.series_name || h.instrument_id,
       issueNumber: catalogById.get(h.instrument_id)?.issue_number || null,
@@ -278,7 +281,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
     const { data: clientPositionRows } = clientIds.length
       ? await db
           .from("player_client_positions")
-          .select("id, client_id, instrument_id, quantity, grade, entry_price_usd, market_value_usd, target_weight_pct, rationale")
+          .select("id, client_id, instrument_type, instrument_id, quantity, grade, entry_price_usd, market_value_usd, target_weight_pct, rationale")
           .eq("player_id", userId)
           .in("client_id", clientIds)
           .order("client_id", { ascending: true })
@@ -290,6 +293,7 @@ export async function getPlayerFirmContext(userId: string): Promise<PlayerFirmCo
     const clientPositionCatalogById = new Map((clientPositionCatalogRows || []).map((row) => [row.ppcf_id, row]));
     const clientPositions: PlayerClientPosition[] = (clientPositionRows || []).map((row) => ({
       id: row.id,
+      instrumentType: row.instrument_type === "asset" ? "asset" : "equity",
       clientId: row.client_id,
       clientName: clientById.get(row.client_id) || row.client_id,
       instrumentId: row.instrument_id,
