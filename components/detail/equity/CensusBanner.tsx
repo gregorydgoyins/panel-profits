@@ -43,6 +43,18 @@ export interface CensusBannerProps {
   sovereignGrade?: string | null;
   /** Edition-specific census status. Shared base-issue census data is not valid for a newsstand edition. */
   editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED';
+  editionPopulationModel?: {
+    edition: string;
+    grade: string;
+    estimatedCount: number;
+    baseCensusCount: number;
+    censusShare: number;
+    confidence: string;
+    sourceName: string;
+    sourceUrl: string;
+    sourceClaim: string;
+    method: string;
+  } | null;
 }
 
 function formatSnapshotDate(dateStr?: string | null): string {
@@ -77,6 +89,7 @@ export default function CensusBanner({
   issueNumber = '',
   sovereignGrade = null,
   editionCensusStatus = 'VERIFIED',
+  editionPopulationModel = null,
 }: CensusBannerProps) {
   const [activeDrilldown, setActiveDrilldown] = useState<DrilldownBoxKey | null>(null);
 
@@ -98,14 +111,39 @@ export default function CensusBanner({
             NOT VERIFIED
           </span>
         </div>
-        <p className="text-sm leading-6 text-slate-300">
-          Panel Profits has no edition-specific CGC population record for this edition. The base issue census,
-          grade counts, 9.8 share, and derived copy count are intentionally not displayed here.
-        </p>
-        <p className="mt-2 text-xs leading-5 text-slate-500">
-          A shared direct-edition census cannot be used as a Newsstand census. This remains unavailable until CGC
-          supplies a distinct edition row.
-        </p>
+        {editionPopulationModel ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
+                <div className="text-[10px] uppercase tracking-wider text-slate-500">Modeled {editionPopulationModel.edition} {editionPopulationModel.grade}</div>
+                <div className="mt-1 text-xl font-mono font-bold text-cyan-200">~{editionPopulationModel.estimatedCount.toLocaleString()}</div>
+                <div className="text-[10px] text-cyan-300">SOURCE-BACKED MODEL</div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                <div className="text-[10px] uppercase tracking-wider text-slate-500">Base CGC {editionPopulationModel.grade}</div>
+                <div className="mt-1 text-xl font-mono font-bold text-slate-200">{editionPopulationModel.baseCensusCount.toLocaleString()}</div>
+                <div className="text-[10px] text-slate-500">DIRECT CENSUS INPUT</div>
+              </div>
+              <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
+                <div className="text-[10px] uppercase tracking-wider text-slate-500">Edition share</div>
+                <div className="mt-1 text-xl font-mono font-bold text-slate-200">{(editionPopulationModel.censusShare * 100).toFixed(1)}%</div>
+                <div className="text-[10px] text-slate-500">{editionPopulationModel.confidence} CONFIDENCE</div>
+              </div>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-slate-400">
+              Formula: {editionPopulationModel.censusShare * 100}% × {editionPopulationModel.baseCensusCount.toLocaleString()} verified base-edition CGC {editionPopulationModel.grade} census = approximately {editionPopulationModel.estimatedCount.toLocaleString()} {editionPopulationModel.edition} copies.
+            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              {editionPopulationModel.sourceClaim} This is a modeled edition population, not a separate CGC row.
+              {' '}<a href={editionPopulationModel.sourceUrl} target="_blank" rel="noreferrer" className="text-cyan-300 underline">Source: {editionPopulationModel.sourceName}</a>
+            </p>
+          </>
+        ) : (
+          <p className="text-sm leading-6 text-slate-300">
+            Panel Profits has no edition-specific census record or source-backed edition model for this edition.
+            The base issue census and derived copy count remain suppressed.
+          </p>
+        )}
       </div>
     );
   }

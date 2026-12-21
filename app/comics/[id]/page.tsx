@@ -65,6 +65,7 @@ const FundamentalValuationHub = dynamicImport(() => import("@/components/detail/
 });
 
 import CensusBanner from "@/components/detail/equity/CensusBanner";
+import { loadEditionPopulationModel, type EditionPopulationModel } from "@/lib/market-evidence/edition-population";
 import TradingTriGlyph from "@/components/detail/equity/TradingTriGlyph";
 import { getShocks } from "@/lib/assets/shocks";
 import { comicNewsPressure } from "@/lib/assets/comic-pressure";
@@ -1012,6 +1013,16 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   const hasEditionSpecificCensus = !isNewsstandCatalogEdition || Boolean(
     censusDossier?.snapshot?.variant_name && /newsstand/i.test(String(censusDossier.snapshot.variant_name))
   );
+  const editionPopulationModel: EditionPopulationModel | null = isNewsstandCatalogEdition
+    ? await loadEditionPopulationModel({
+        catalogId: cleanSourceId || String(comic.id),
+        edition: 'newsstand',
+        grade: '9.8',
+        series: comic.series,
+        issueNumber: String(comic.issue_number),
+        publicationYear: comic.publication_year,
+      }).catch(() => null)
+    : null;
   // Newsstand is a variant/distribution label, never the direct-edition flag.
   const isDirectBook = !isVariantEdition && ((comic as any).direct === 'direct' || isDirectEdition(comic.direct_or_variant));
 
@@ -2627,6 +2638,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   issueNumber={String(comic.issue_number)}
                   sovereignGrade={sovGrade}
                   editionCensusStatus={hasEditionSpecificCensus ? "VERIFIED" : "NOT_VERIFIED"}
+                  editionPopulationModel={editionPopulationModel}
                 />
 
                 {/* Primary Chart Terminal (with Key Prices, Grade Spread, Census Snapshot boxes and 82-Month Chart) */}
