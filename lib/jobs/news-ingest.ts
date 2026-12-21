@@ -14,6 +14,7 @@ import { SOURCES, fetchFeedSource, deduplicateNewsStories, type NewsStory } from
 import { fetchAllWireStories } from "@/lib/news/wire-apis";
 import { isRelevantComicStory, evaluateArticleQuality } from "@/lib/news/self-healing";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { runNewsDossiers } from "@/lib/jobs/news-dossiers";
 
 async function mapConcurrent<T, R>(
   items: T[],
@@ -218,11 +219,20 @@ export async function runFullNewsIngest() {
   }
 
   const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
+  // Every ingest pass advances the dossier queue. The queue is deliberately
+  // bounded so a large feed refresh cannot monopolize the worker or Gemini
+  // quota; later passes continue from the oldest pending stories.
+  let dossierSummary: Record<string, unknown> = { queued: 0, ready: 0, partial: 0, failed: 0 };
+  try {
+    dossierSummary = await runNewsDossiers({ limit: 6 });
+  } catch (error) {
+    console.warn("[News Dossiers] Queue pass skipped:", (error as Error).message);
+  }
   console.log("\n=== COMPREHENSIVE INGESTION COMPLETE ===");
   console.log(`Elapsed time: ${durationSec}s`);
   console.log(`RSS items: ${rssRows.length}`);
   console.log(`Upserted stories: newly inserted ${inserted}, updated ${updated} (errors: ${errorCount})`);
   console.log(`Total active stories in pp_news_stories: ${finalTotal}`);
-  return { rss: rssRows.length, wire: wireRows.length, inserted, updated, errors: errorCount, totalActive: finalTotal, seconds: Number(durationSec) };
+  return { rss: rssRows.length, wire: wireRows.length, inserted, updated, errors: errorCount, totalActive: finalTotal, seconds: Number(durationSec), dossiers: dossierSummary };
 }
 

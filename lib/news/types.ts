@@ -10,6 +10,14 @@ export interface NewsStory {
   author: string | null;
   summary: string | null;
   editorialBody?: string | null;
+  sourceText?: string | null;
+  sourceFetchedAt?: string | null;
+  sourceFetchStatus?: string | null;
+  sourceWordCount?: number;
+  dossierStatus?: string | null;
+  dossierVersion?: string | null;
+  dossierGeneratedAt?: string | null;
+  dossierSources?: Array<Record<string, unknown>>;
   url: string;
   imageUrl: string | null;
   publishedAt: string | null;

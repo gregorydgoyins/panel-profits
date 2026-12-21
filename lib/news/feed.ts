@@ -384,6 +384,14 @@ function mapStory(row: Record<string, unknown>): NewsStory {
     author: row.author ? sanitizeNewsText(String(row.author)) : null,
     summary: sanitizeSummary(row.summary ? String(row.summary) : null),
     editorialBody: row.editorial_body ? sanitizeEditorialBody(String(row.editorial_body)) : null,
+    sourceText: row.source_text ? sanitizeEditorialBody(String(row.source_text)) : null,
+    sourceFetchedAt: row.source_fetched_at ? String(row.source_fetched_at) : null,
+    sourceFetchStatus: row.source_fetch_status ? String(row.source_fetch_status) : null,
+    sourceWordCount: Number(row.source_word_count || 0),
+    dossierStatus: row.dossier_status ? String(row.dossier_status) : null,
+    dossierVersion: row.dossier_version ? String(row.dossier_version) : null,
+    dossierGeneratedAt: row.dossier_generated_at ? String(row.dossier_generated_at) : null,
+    dossierSources: Array.isArray(row.dossier_sources) ? row.dossier_sources as Array<Record<string, unknown>> : [],
     url: String(row.url),
     imageUrl: row.image_url ? String(row.image_url) : null,
     publishedAt: row.published_at ? String(row.published_at) : null,
@@ -487,7 +495,7 @@ async function fetchNewsStoriesRaw(limit = 24, includeArchive = false): Promise<
   const db = createAdminServerClient();
   const query = db
     .from("pp_news_stories")
-    .select("id,source,source_url,category,headline,author,summary,editorial_body,url,image_url,published_at,ingested_at,archived_at")
+    .select("id,source,source_url,category,headline,author,summary,editorial_body,source_text,source_fetched_at,source_fetch_status,source_word_count,dossier_status,dossier_version,dossier_generated_at,dossier_sources,url,image_url,published_at,ingested_at,archived_at")
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("ingested_at", { ascending: false })
     .limit(Math.max(limit * 4, 100)); // Over-fetch to apply strict filtering & topic deduplication
@@ -523,7 +531,7 @@ async function fetchNewsStoryRaw(id: string): Promise<NewsStory | null> {
   const db = createAdminServerClient();
   const { data, error } = await db
     .from("pp_news_stories")
-    .select("id,source,source_url,category,headline,author,summary,editorial_body,url,image_url,published_at,ingested_at,archived_at")
+    .select("id,source,source_url,category,headline,author,summary,editorial_body,source_text,source_fetched_at,source_fetch_status,source_word_count,dossier_status,dossier_version,dossier_generated_at,dossier_sources,url,image_url,published_at,ingested_at,archived_at")
     .eq("id", id)
     .maybeSingle();
 

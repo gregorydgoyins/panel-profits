@@ -123,6 +123,11 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
               sourceUrl={story.url}
               author={story.author}
               publishedAt={story.publishedAt}
+              sourceFetchStatus={story.sourceFetchStatus}
+              sourceWordCount={story.sourceWordCount}
+              dossierStatus={story.dossierStatus}
+              dossierGeneratedAt={story.dossierGeneratedAt}
+              dossierSources={story.dossierSources}
               entities={relatedEntities}
               synthesizedArticle={synthesizedArticle}
               catalyst={catalyst}

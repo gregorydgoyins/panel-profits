@@ -6,6 +6,7 @@ import { runPricechartingCharts } from "@/lib/jobs/pricecharting-charts";
 import { runComichronIngest } from "@/lib/jobs/comichron-ingest";
 import { runFullNewsIngest } from "@/lib/jobs/news-ingest";
 import { runVideoReels } from "@/lib/jobs/video-reels";
+import { runNewsDossiers } from "@/lib/jobs/news-dossiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ const JOBS: Record<string, (params: Record<string, unknown>) => Promise<unknown>
   }),
   "comichron-ingest": (p) => runComichronIngest({ from: p.from ? String(p.from) : undefined, to: p.to ? String(p.to) : undefined }),
   "news-ingest": () => runFullNewsIngest(),
+  "news-dossiers": (p) => runNewsDossiers({ limit: p.limit != null ? Number(p.limit) : undefined, force: p.force === true }),
   "video-reels": (p) => runVideoReels({ perRun: p.perRun != null ? Number(p.perRun) : undefined }),
 };
 

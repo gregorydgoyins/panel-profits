@@ -26,6 +26,11 @@ export function NewsBriefing({
   sourceUrl,
   author,
   publishedAt,
+  sourceFetchStatus,
+  sourceWordCount,
+  dossierStatus,
+  dossierGeneratedAt,
+  dossierSources,
   entities: initialEntities,
   synthesizedArticle,
   catalyst,
@@ -39,6 +44,11 @@ export function NewsBriefing({
   sourceUrl: string;
   author: string | null;
   publishedAt: string | null;
+  sourceFetchStatus?: string | null;
+  sourceWordCount?: number;
+  dossierStatus?: string | null;
+  dossierGeneratedAt?: string | null;
+  dossierSources?: Array<Record<string, unknown>>;
   entities?: EntityWikiDef[];
   synthesizedArticle?: SynthesizedArticle;
   catalyst: CatalystAnalysis;
@@ -145,7 +155,8 @@ export function NewsBriefing({
                 <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Source</dt><dd>{source}</dd></div>
                 <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Author</dt><dd>{author || "Not supplied"}</dd></div>
                 <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Published</dt><dd>{dateLabel(publishedAt)}</dd></div>
-                <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Editorial record</dt><dd>Full CBSE treatment attached</dd></div>
+                <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Source capture</dt><dd>{sourceFetchStatus === "captured" ? `Captured · ${sourceWordCount || 0} words` : `Not captured · ${sourceFetchStatus || "pending"}`}</dd></div>
+                <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Dossier status</dt><dd>{dossierStatus || "pending"}{dossierGeneratedAt ? ` · ${dateLabel(dossierGeneratedAt)}` : ""}</dd></div>
               </dl>
               <p>The source facts, CBSE interpretation, linked issue records, and market evidence are kept distinct so readers can audit the reasoning instead of treating analysis as publisher reporting.</p>
             </div>
@@ -195,6 +206,11 @@ export function NewsBriefing({
                   {href && <a className="text-xs text-cyan-300 hover:text-cyan-200" href={href} target="_blank" rel="noreferrer noopener">Open source ↗</a>}
                 </div>
               ))}
+              <div className="border-t border-slate-800 pt-4 text-xs leading-6 text-slate-400">
+                <p className="font-mono uppercase tracking-wider text-cyan-300">Pipeline record</p>
+                <p className="mt-2">Status: {dossierStatus || "pending"}. Source capture: {sourceFetchStatus || "pending"}. The dossier generator uses only captured evidence and marks unavailable layers instead of filling them with guesses.</p>
+                {dossierSources && dossierSources.length > 0 && <p className="mt-2">Recorded source layers: {dossierSources.length}.</p>}
+              </div>
             </div>
           )}
           {activeTab === "source" && (
