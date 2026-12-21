@@ -168,6 +168,45 @@ export interface FloatProfile {
   slabbedPct: number | null;
 }
 
+export interface SupplyEstimateRecord {
+  publicationYear: number | null;
+  printRun: number | null;
+  comichronUnits: number | null;
+  cgcCensusTotal: number | null;
+  supplyLow: number | null;
+  supplyHigh: number | null;
+  supplyMidpoint: number | null;
+  method: string;
+  confidence: string;
+  observedAt: string | null;
+}
+
+export async function loadSupplyEstimate(catalogId: string | null | undefined): Promise<SupplyEstimateRecord | null> {
+  if (!catalogId) return null;
+  try {
+    const { data, error } = await createAdminServerClient()
+      .from("cbse_vault_supply_evidence")
+      .select("publication_year,print_run_estimate,comichron_units,cgc_census_total,supply_estimate_low,supply_estimate_high,supply_estimate_midpoint,supply_estimate_method,supply_confidence,observed_at")
+      .eq("source_instrument_id", catalogId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      publicationYear: data.publication_year == null ? null : Number(data.publication_year),
+      printRun: data.print_run_estimate == null ? null : Number(data.print_run_estimate),
+      comichronUnits: data.comichron_units == null ? null : Number(data.comichron_units),
+      cgcCensusTotal: data.cgc_census_total == null ? null : Number(data.cgc_census_total),
+      supplyLow: data.supply_estimate_low == null ? null : Number(data.supply_estimate_low),
+      supplyHigh: data.supply_estimate_high == null ? null : Number(data.supply_estimate_high),
+      supplyMidpoint: data.supply_estimate_midpoint == null ? null : Number(data.supply_estimate_midpoint),
+      method: String(data.supply_estimate_method || "UNMEASURED"),
+      confidence: String(data.supply_confidence || "UNMEASURED"),
+      observedAt: data.observed_at || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function computeFloatProfile(input: {
   printRun: PrintRunRecord | null;
   censusTotal: number | null | undefined;

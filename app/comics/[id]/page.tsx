@@ -7,7 +7,7 @@ import { displayIssue, displaySeries } from "@/lib/comics/display";
 import { isEuropeanBdAlbum, formatConditionGrade } from "@/lib/comics/grade-nomenclature";
 import { getComicCoverEvidence } from "@/lib/comics/covers";
 import { getComicCensusDossier } from "@/lib/comics/census";
-import { computeFloatProfile, documentedIndustryAvgPrintRun, loadPrintRun } from "@/lib/equity/float-model";
+import { computeFloatProfile, documentedIndustryAvgPrintRun, loadPrintRun, loadSupplyEstimate } from "@/lib/equity/float-model";
 import { resolveIssueDebuts } from "@/lib/wiki/debut-resolver";
 import { getAuthoritativeCover } from "@/lib/comics/cover-authority";
 import { getSoldListings, getVerifiedSaleCounts, auditSoldListings, primeSoldListings, getGradeSalesStats } from "@/lib/pricing/sold-listings";
@@ -1078,6 +1078,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // Distribution (ceiling) = print run on file from Comichron/Diamond or SoO data; census = floor;
   // survivors and raw float are labelled estimates; active supply = clean sales in the last 12 months.
   const printRunRecord = await loadPrintRun(cleanSourceId || comic.id);
+  const supplyEstimate = await loadSupplyEstimate(cleanSourceId || comic.id);
   const yearAgoMs = Date.now() - 365 * 86_400_000;
   const floatProfile = computeFloatProfile({
     printRun: printRunRecord,
@@ -1119,10 +1120,10 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     : null;
   const verifiedPrintRunTotal = hasDocumentedPrintRun
     ? printRunTotal
-    : (industryAvgPrintRun?.printRun ?? null);
+    : (supplyEstimate?.printRun ?? industryAvgPrintRun?.printRun ?? null);
   const resolvedPrintBasis = hasDocumentedPrintRun && bookFloat?.print_basis && bookFloat.print_basis !== "none"
     ? bookFloat.print_basis
-    : (industryAvgPrintRun?.basisLabel ?? null);
+    : (supplyEstimate?.method ?? industryAvgPrintRun?.basisLabel ?? null);
   // Ungraded (raw) copies = Printed − Total CGC Graded (all labels: Universal + Signed + Restored + Conserved + Qualified).
   // Never uses arbitrary survival percentages; stays null only when print run is unknown.
   const totalAllCgcGraded =
@@ -1807,11 +1808,11 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     mainPrintRun,
     multipleToMain,
     labelBreakdown: censusDossier?.labelBreakdown ?? null,
-    printBasis: resolvedPrintBasis,
-    floatConfidence: hasDocumentedPrintRun ? (bookFloat?.confidence ?? null) : null,
-    survivors: null,
-    survivorsLow: null,
-    survivorsHigh: null,
+    printBasis: resolvedPrintBasis || supplyEstimate?.method || null,
+    floatConfidence: supplyEstimate?.confidence || (hasDocumentedPrintRun ? (bookFloat?.confidence ?? null) : null),
+    survivors: supplyEstimate?.supplyMidpoint ?? floatProfile.survivorsEstimate,
+    survivorsLow: supplyEstimate?.supplyLow ?? null,
+    survivorsHigh: supplyEstimate?.supplyHigh ?? null,
     activeFloat: null,
     vaultHoard: null,
     sales12m: bookFloat?.sales_12m ?? null,

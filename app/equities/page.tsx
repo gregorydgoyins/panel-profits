@@ -40,13 +40,13 @@ export default async function EquitiesPage() {
             <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-cyan-400">CBSE IMF / Central Vault</p>
             <h2 className="mt-2 text-xl font-semibold text-slate-100">Issue custody and firm inventory</h2>
             <p className="mt-1 max-w-3xl text-xs leading-6 text-slate-400">
-              {vault.registryRows.toLocaleString()} issues are registered from the Supabase comic universe. Firm reserve and client-custody rows are modeled from each firm&apos;s stored AUM and specialty profile; physical custody remains {vault.physicalCustodyStatus.toLowerCase()} until evidence is loaded.
+              {vault.registryRows.toLocaleString()} issues are registered from the Supabase comic universe. Supply is estimated per issue from print-run/Comichron evidence, CGC census lower bounds, and an explicitly labeled survivorship or catalog proxy where direct float data is absent. {vault.supplyEstimatedRows.toLocaleString()} issues have a derived supply range; physical custody remains {vault.physicalCustodyStatus.toLowerCase()} until custody records are loaded.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-5 text-right text-xs">
             <div><span className="block text-slate-500">Firms</span><span className="text-slate-100">{vault.modeledFirmCount}</span></div>
             <div><span className="block text-slate-500">Modeled comic vault</span><span className="text-slate-100">${(vault.modeledComicVaultUsd / 1e9).toFixed(1)}B</span></div>
-            <div><span className="block text-slate-500">Modeled lots</span><span className="text-slate-100">{vault.modeledPositionRows.toLocaleString()}</span></div>
+            <div><span className="block text-slate-500">Supply ranges</span><span className="text-slate-100">{vault.supplyEstimatedRows.toLocaleString()}</span></div>
           </div>
         </div>
         <div className="mt-5 overflow-x-auto">
