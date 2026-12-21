@@ -20,7 +20,8 @@
     "fetch:pricecharting": "python3 ../scripts/download_pricecharting_daily.py --wait",
     "sniper:auctions": "node --import tsx scripts/sniper-public-auctions.ts",
     "research:edition-evidence": "node --experimental-strip-types scripts/research/edition-evidence-pipeline.ts",
-    "research:queue": "node --experimental-strip-types scripts/research/export-research-queue.ts"
+    "research:queue": "node --experimental-strip-types scripts/research/export-research-queue.ts",
+    "research:era-validation": "node --experimental-strip-types scripts/research/run-era-validation.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.2",
