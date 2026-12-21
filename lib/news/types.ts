@@ -9,6 +9,7 @@ export interface NewsStory {
   headline: string;
   author: string | null;
   summary: string | null;
+  editorialBody?: string | null;
   url: string;
   imageUrl: string | null;
   publishedAt: string | null;

@@ -139,3 +139,27 @@ export function sanitizeSummary(summary: string | null | undefined): string | nu
 
   return text.length > 0 ? text.slice(0, 3000) : null;
 }
+
+/**
+ * Editorial bodies may be materially longer than a wire summary. Keep their
+ * paragraph boundaries for the dossier renderer, but apply the same HTML and
+ * invisible-character cleanup without imposing the 3,000-character feed cap.
+ */
+export function sanitizeEditorialBody(body: string | null | undefined): string | null {
+  if (!body) return null;
+  let text = decodeHtmlEntities(body)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<br\s*\/?>(?=\s*)/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return text.length > 0 ? text : null;
+}

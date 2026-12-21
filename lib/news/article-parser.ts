@@ -1,6 +1,6 @@
 import { findNewsEntities, extractEntitiesFromContext, type EntityWikiDef } from "./entities";
 import { analyzeStoryCatalyst, type CatalystAnalysis } from "./catalyst";
-import { sanitizeHeadline, sanitizeSummary } from "./sanitize";
+import { sanitizeEditorialBody, sanitizeHeadline, sanitizeSummary } from "./sanitize";
 
 /**
  * A news story as published, plus entity links and its market-impact classification.
@@ -23,16 +23,24 @@ const MAX_CACHE = 500;
 export function parseAndSynthesizeArticle(story: {
   headline: string;
   summary: string | null;
+  editorialBody?: string | null;
   source: string;
   author?: string | null;
   id?: string;
 }): SynthesizedArticle {
-  const cacheKey = story.id || `${story.headline}|${story.summary || ""}`;
+  const cacheKey = story.id
+    ? `${story.id}|${story.editorialBody || ""}`
+    : `${story.headline}|${story.summary || ""}|${story.editorialBody || ""}`;
   const cached = CACHE.get(cacheKey);
   if (cached) return cached;
 
   const headline = sanitizeHeadline(story.headline);
-  const summary = sanitizeSummary(story.summary) || "";
+  // The publisher feed summary is intentionally short. When CBSE has completed
+  // an editorial ingestion, render that original analysis instead of silently
+  // collapsing the dossier back to the wire synopsis.
+  const summary = story.editorialBody
+    ? sanitizeEditorialBody(story.editorialBody) || ""
+    : sanitizeSummary(story.summary) || "";
 
   const paragraphs = summary ? summary.split(/\n\n+/).map((p) => p.trim()).filter(Boolean) : [headline];
   const wordCount = paragraphs.reduce((n, p) => n + p.split(/\s+/).filter(Boolean).length, 0);

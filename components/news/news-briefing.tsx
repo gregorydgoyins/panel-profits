@@ -16,6 +16,7 @@ export function NewsBriefing({
   id,
   headline,
   summary,
+  editorialBody,
   source,
   sourceUrl,
   author,
@@ -26,6 +27,7 @@ export function NewsBriefing({
   id?: string;
   headline: string;
   summary: string | null;
+  editorialBody?: string | null;
   source: string;
   sourceUrl: string;
   author: string | null;
@@ -37,12 +39,12 @@ export function NewsBriefing({
     if (synthesizedArticle) return synthesizedArticle;
     return parseAndSynthesizeArticle({
       headline,
-      summary,
+      summary: editorialBody || summary,
       source,
       author,
       id,
     });
-  }, [synthesizedArticle, headline, summary, source, author, id]);
+  }, [synthesizedArticle, headline, summary, editorialBody, source, author, id]);
 
   // `initialEntities` comes from the server page's async, Supabase-backed match
   // (getDynamicEntitiesForText) but only against the raw headline/summary text.
@@ -115,7 +117,7 @@ export function NewsBriefing({
         </div>
       </details>
 
-      {article.wordCount < 80 && (
+      {!editorialBody && article.wordCount < 80 && (
         <div className="border border-amber-500/25 bg-amber-950/15 px-4 py-3 text-sm leading-6 text-slate-300">
           This publisher supplied a short feed synopsis. The dossier below adds CBSE entity links,
           market context, and related issue intelligence; the full report remains available from the

@@ -35,6 +35,7 @@ export function StoryPanel({ story }: { story: NewsStory }) {
     return parseAndSynthesizeArticle({
       headline: story.headline,
       summary: story.summary,
+      editorialBody: story.editorialBody,
       source: story.source,
       author: story.author,
       id: story.id,

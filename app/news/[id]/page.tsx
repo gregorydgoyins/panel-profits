@@ -28,7 +28,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
   // Real, live-queried entity matching across all 7 ingested wiki universes
   // (Marvel, DC, Star Wars, Image, Dark Horse, Spawn, Transformers) via
   // public.ppcf_wiki_pages -- not the capped local JSON sample.
-  const storyText = `${story.headline} ${story.summary || ""}`;
+  const storyText = `${story.headline} ${story.summary || ""} ${story.editorialBody || ""}`;
   const [relatedEntities, videoReel, relatedDossiers] = await Promise.all([
     getDynamicEntitiesForText(storyText),
     getStoryVideoReel(story.id),
@@ -41,6 +41,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
   const synthesizedArticle = parseAndSynthesizeArticle({
     headline: story.headline,
     summary: story.summary,
+    editorialBody: story.editorialBody,
     source: story.source,
     author: story.author,
     id: story.id,
@@ -128,6 +129,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
               id={story.id}
               headline={story.headline}
               summary={story.summary}
+              editorialBody={story.editorialBody}
               source={story.source}
               sourceUrl={story.url}
               author={story.author}
