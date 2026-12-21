@@ -34,12 +34,8 @@ export default async function CollectionPage({
   searchParams: Promise<{ id?: string; cursor?: string; q?: string; sort?: string }>;
 }) {
   const authUser = await getCurrentUser();
-  const user: any = authUser || {
-    id: "00000000-0000-0000-0000-000000000000",
-    email: "guest@comicbookstockexchange.com",
-    created_at: new Date().toISOString(),
-    user_metadata: { display_name: "Guest Investor" }
-  };
+  if (!authUser) redirect(`/sign-in?returnTo=${encodeURIComponent("/collection")}`);
+  const user = authUser;
   
 
   const params = await searchParams;
