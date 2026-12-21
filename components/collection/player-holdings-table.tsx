@@ -4,13 +4,14 @@ function money(value: number | null) {
   return value == null ? "—" : `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function PlayerHoldingsTable({ positions }: { positions: PlayerPosition[] }) {
-  if (positions.length === 0) return null;
+export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerPosition[]; cashUsd: number | null }) {
+  if (positions.length === 0 && cashUsd == null) return null;
 
   const entryTotal = positions.reduce((sum, position) => sum + (position.entryPriceUsd || 0) * position.quantity + position.entryFeeUsd, 0);
   const marketTotal = positions.every((position) => position.totalMarketValue != null)
     ? positions.reduce((sum, position) => sum + (position.totalMarketValue || 0), 0)
     : null;
+  const accountTotal = cashUsd == null || marketTotal == null ? null : cashUsd + marketTotal;
 
   return (
     <section className="mb-8 overflow-hidden rounded-xl border border-cyan-500/30 bg-[#0E1017] shadow-xl">
@@ -21,9 +22,10 @@ export function PlayerHoldingsTable({ positions }: { positions: PlayerPosition[]
             <h2 className="mt-2 text-xl font-light text-slate-100">Account positions</h2>
             <p className="mt-1 text-xs text-slate-400">Real player holdings attached to this account—not the public market registry.</p>
           </div>
-          <div className="grid grid-cols-2 gap-6 text-right text-xs">
+            <div className="grid grid-cols-3 gap-6 text-right text-xs">
+            <div><span className="block text-slate-500">Cash</span><span className="text-slate-200">{money(cashUsd)}</span></div>
             <div><span className="block text-slate-500">Entry basis</span><span className="text-slate-200">{money(entryTotal)}</span></div>
-            <div><span className="block text-slate-500">Current FMV</span><span className="text-slate-200">{money(marketTotal)}</span></div>
+            <div><span className="block text-slate-500">Account value</span><span className="text-slate-200">{money(accountTotal)}</span></div>
           </div>
         </div>
       </div>

@@ -56,7 +56,7 @@ export default async function CollectionPage({
   if (!activeCollection) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
-        <PlayerHoldingsTable positions={firmContext.positions} />
+        <PlayerHoldingsTable positions={firmContext.positions} cashUsd={firmContext.cashUsd} />
         <div className="rounded-xl border border-slate-800 bg-[#0E1017] px-6 py-12 shadow-xl">
           <p className="text-xs uppercase tracking-[0.24em] text-cyan-400">Portfolio ready</p>
           <h1 className="mt-4 text-2xl font-light tracking-wide text-slate-100">Your collection is empty</h1>
@@ -108,7 +108,7 @@ export default async function CollectionPage({
         </p>
       </div>
 
-      <PlayerHoldingsTable positions={firmContext.positions} />
+      <PlayerHoldingsTable positions={firmContext.positions} cashUsd={firmContext.cashUsd} />
 
       {/* Financial Portfolio Summary Banner */}
       <HoldingsSummaryBanner
