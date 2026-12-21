@@ -10,8 +10,8 @@ import { getPlayerFirmContext } from "@/lib/game/player-state";
 import Link from "next/link";
 
 export const metadata = {
-  title: "My Collection | Panel Profits",
-  description: "Track and value your personal comic collection with real-time baseline pricing and market intelligence.",
+  title: "Portfolio | Panel Profits",
+  description: "Private portfolio ledger for cash, equity lots, non-equity assets, cost basis, fills, and sourced valuations.",
 };
 
 // Portfolio data is user-scoped. Never let Next cache an anonymous render and
@@ -101,10 +101,10 @@ export default async function CollectionPage({
       {/* Page Title & Context */}
       <div className="mb-6">
         <h1 className="text-2xl font-light tracking-wide text-slate-100">
-          Personal Comic Collection
+          Personal Portfolio
         </h1>
         <p className="mt-1 text-xs text-slate-400">
-          Manage physical holdings, record grades and acquisition costs, and track secondary market valuations.
+          Your private book: cash, granular equity lots, non-equity assets, cost basis, fills, and sourced valuations.
         </p>
       </div>
 
