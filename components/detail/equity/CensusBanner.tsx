@@ -41,6 +41,8 @@ export interface CensusBannerProps {
   seriesName?: string;
   issueNumber?: string;
   sovereignGrade?: string | null;
+  /** Edition-specific census status. Shared base-issue census data is not valid for a newsstand edition. */
+  editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED';
 }
 
 function formatSnapshotDate(dateStr?: string | null): string {
@@ -74,6 +76,7 @@ export default function CensusBanner({
   seriesName = '',
   issueNumber = '',
   sovereignGrade = null,
+  editionCensusStatus = 'VERIFIED',
 }: CensusBannerProps) {
   const [activeDrilldown, setActiveDrilldown] = useState<DrilldownBoxKey | null>(null);
 
@@ -83,6 +86,29 @@ export default function CensusBanner({
   // A zero-count CGC result is still a real census observation. Do not hide the
   // banner just because no copies have yet been graded for this issue.
   if (!censusSummary) return null;
+
+  if (editionCensusStatus === 'NOT_VERIFIED') {
+    return (
+      <div className="mb-6 rounded-xl p-4 sm:p-5 w-full relative overflow-hidden bg-[#0a0f1d]/85 backdrop-blur-md border border-amber-500/30 shadow-lg">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3 mb-3 flex-wrap">
+          <span className="text-xs uppercase tracking-widest font-semibold text-slate-200">
+            📊 Edition-Specific CGC Census
+          </span>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300">
+            NOT VERIFIED
+          </span>
+        </div>
+        <p className="text-sm leading-6 text-slate-300">
+          Panel Profits has no edition-specific CGC population record for this edition. The base issue census,
+          grade counts, 9.8 share, and derived copy count are intentionally not displayed here.
+        </p>
+        <p className="mt-2 text-xs leading-5 text-slate-500">
+          A shared direct-edition census cannot be used as a Newsstand census. This remains unavailable until CGC
+          supplies a distinct edition row.
+        </p>
+      </div>
+    );
+  }
 
   const totalGraded = typeof censusSummary.totalGraded === 'number' ? censusSummary.totalGraded : 0;
   const totalAllLabels = censusSummary.labelBreakdown?.total && censusSummary.labelBreakdown.total > 0

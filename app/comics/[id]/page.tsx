@@ -1004,6 +1004,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   const censusAtOrAbove90 = censusNinePlus(censusDossier?.grades);
   const comicVariantDesc = (comic as any).variant || (comic as any).variant_label || (comic as any).variant_type || (comic as any).edition || comic.direct_or_variant || comic.cover_variant || null;
   const isVariantEdition = Boolean(comicVariantDesc && !['direct', 'newsstand', 'base', 'regular'].includes(String(comicVariantDesc).toLowerCase().trim()));
+  const isNewsstandCatalogEdition = [
+    (comic as any).variant,
+    (comic as any).variant_type,
+    (comic as any).edition,
+  ].some((value) => /newsstand/i.test(String(value || '')));
+  const hasEditionSpecificCensus = !isNewsstandCatalogEdition || Boolean(
+    censusDossier?.snapshot?.variant_name && /newsstand/i.test(String(censusDossier.snapshot.variant_name))
+  );
   // Newsstand is a variant/distribution label, never the direct-edition flag.
   const isDirectBook = !isVariantEdition && ((comic as any).direct === 'direct' || isDirectEdition(comic.direct_or_variant));
 
@@ -1133,14 +1141,16 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
       : totalGradedCount;
   const runtimeSupply = deriveSupplyFloat({
     distribution: verifiedPrintRunTotal ?? supplyEstimate?.printRun ?? supplyEstimate?.comichronUnits ?? null,
-    cgcCensusTotal: totalAllCgcGraded > 0
+    cgcCensusTotal: !hasEditionSpecificCensus
+      ? null
+      : totalAllCgcGraded > 0
       ? totalAllCgcGraded
       : (supplyEstimate?.cgcCensusTotal ?? (totalGradedCount > 0 ? totalGradedCount : null)),
     fallbackHigh: supplyEstimate?.supplyHigh ?? null,
     publicationYear: Number(comic.publication_year) || null,
     method: supplyEstimate?.method,
   });
-  const rawCopiesEstimated: number | null = runtimeSupply.possibleUngradedCopies;
+  const rawCopiesEstimated: number | null = hasEditionSpecificCensus ? runtimeSupply.possibleUngradedCopies : null;
 
   // Merge PriceCharting longitudinal timeline observations (64 monthly points across all grades)
   // directly into allSnapshotObservations — strictly stripping phantom 9.8/9.9/10.0 tracks when
@@ -1705,11 +1715,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // 2. Price Classification Tiers: OTC ($17–$24.99) · STD ($25–$44.99) · PREMIUM ($45+)
   //    (Any Blue Label Direct can be OTC, Standard, or Premium depending strictly on its price)
   const isDirect = !isVariantEdition && ((comic as any).direct === "direct" || isDirectEdition(comic.direct_or_variant));
-  const isNewsstandEdition = [
-    (comic as any).variant,
-    (comic as any).variant_type,
-    (comic as any).edition,
-  ].some((value) => /newsstand/i.test(String(value || "")));
+  const isNewsstandEdition = isNewsstandCatalogEdition;
   const isBlueLabelDirect = isDirect;
   const priceTier = resolvePriceTier(effectivePrice);
   const effectiveAssetClass = priceTier;
@@ -1806,9 +1812,9 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     : null;
 
   const fullCensusSummary: DetailResponse["censusSummary"] = {
-    totalGraded: censusSummary.totalGraded,
-    highGradeCount,
-    census98Count: census98CountOnly > 0 ? census98CountOnly : raw98Census,
+    totalGraded: hasEditionSpecificCensus ? censusSummary.totalGraded : 0,
+    highGradeCount: hasEditionSpecificCensus ? highGradeCount : 0,
+    census98Count: hasEditionSpecificCensus ? (census98CountOnly > 0 ? census98CountOnly : raw98Census) : null,
     floatConcentration: bookFloat?.active_float_pct != null ? Number(bookFloat.active_float_pct) : null,
     snapshotDate: censusSummary.snapshotDate,
     histogram: censusSummary.histogram,
@@ -1821,12 +1827,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     labelBreakdown: censusDossier?.labelBreakdown ?? null,
     printBasis: resolvedPrintBasis || supplyEstimate?.method || null,
     floatConfidence: supplyEstimate?.confidence || (hasDocumentedPrintRun ? (bookFloat?.confidence ?? null) : null),
-    survivors: runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate,
-    survivorsLow: runtimeSupply.supplyLow,
-    survivorsHigh: runtimeSupply.supplyHigh,
-    knownGradedCopies: runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null),
-    possibleUngradedCopies: runtimeSupply.possibleUngradedCopies,
-    supplyCalculationBasis: runtimeSupply.method,
+    survivors: hasEditionSpecificCensus ? (runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate) : null,
+    survivorsLow: hasEditionSpecificCensus ? runtimeSupply.supplyLow : null,
+    survivorsHigh: hasEditionSpecificCensus ? runtimeSupply.supplyHigh : null,
+    knownGradedCopies: hasEditionSpecificCensus ? (runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null)) : null,
+    possibleUngradedCopies: hasEditionSpecificCensus ? runtimeSupply.possibleUngradedCopies : null,
+    supplyCalculationBasis: hasEditionSpecificCensus ? runtimeSupply.method : 'EDITION_CENSUS_NOT_VERIFIED',
     activeFloat: null,
     vaultHoard: null,
     sales12m: bookFloat?.sales_12m ?? null,
@@ -2620,6 +2626,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   seriesName={comic.series}
                   issueNumber={String(comic.issue_number)}
                   sovereignGrade={sovGrade}
+                  editionCensusStatus={hasEditionSpecificCensus ? "VERIFIED" : "NOT_VERIFIED"}
                 />
 
                 {/* Primary Chart Terminal (with Key Prices, Grade Spread, Census Snapshot boxes and 82-Month Chart) */}
