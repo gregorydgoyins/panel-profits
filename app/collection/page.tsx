@@ -5,6 +5,7 @@ import { getDiaryEntries } from "@/lib/panel-profits/queries";
 import { HoldingsSummaryBanner } from "@/components/collection/holdings-summary-banner";
 import { CollectionManager } from "@/components/collection/collection-manager";
 import { BrokerDiary, type DiaryEntry } from "@/components/account/broker-diary";
+import Link from "next/link";
 
 export const metadata = {
   title: "My Collection | Panel Profits",
@@ -52,8 +53,21 @@ export default async function CollectionPage({
 
   if (!activeCollection) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-12 text-center text-xs text-slate-400">
-        Initializing collection database... Please refresh.
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
+        <div className="rounded-xl border border-slate-800 bg-[#0E1017] px-6 py-12 shadow-xl">
+          <p className="text-xs uppercase tracking-[0.24em] text-cyan-400">Portfolio ready</p>
+          <h1 className="mt-4 text-2xl font-light tracking-wide text-slate-100">Your collection is empty</h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-400">
+            Your private portfolio is connected, but no collection has been created for this account yet.
+            Add a comic from the catalog to start tracking real holdings, grades, costs, and valuations.
+          </p>
+          <Link
+            href="/comics"
+            className="mt-8 inline-flex items-center rounded-md border border-cyan-500/60 bg-cyan-950/30 px-5 py-3 text-xs uppercase tracking-widest text-cyan-300 transition-colors hover:bg-cyan-900/40"
+          >
+            Open catalog
+          </Link>
+        </div>
       </div>
     );
   }
