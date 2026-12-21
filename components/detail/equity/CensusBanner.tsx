@@ -80,7 +80,9 @@ export default function CensusBanner({
   const toggleDrilldown = (key: DrilldownBoxKey) => {
     setActiveDrilldown((prev) => (prev === key ? null : key));
   };
-  if (!censusSummary || !censusSummary.totalGraded || censusSummary.totalGraded <= 0) return null;
+  // A zero-count CGC result is still a real census observation. Do not hide the
+  // banner just because no copies have yet been graded for this issue.
+  if (!censusSummary) return null;
 
   const totalGraded = typeof censusSummary.totalGraded === 'number' ? censusSummary.totalGraded : 0;
   const totalAllLabels = censusSummary.labelBreakdown?.total && censusSummary.labelBreakdown.total > 0

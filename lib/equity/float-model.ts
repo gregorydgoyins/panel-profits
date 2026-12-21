@@ -24,14 +24,21 @@ export interface PrintRunRecord {
   sourceUrl: string | null;
 }
 
-/** Survival-rate assumption by publication year. Labelled as an estimate wherever shown. */
+/**
+ * Survival-rate prior by the app's nine historical ages. This is not a census
+ * and never replaces one: it only estimates total surviving copies after a
+ * documented print run has been found. The result is labelled MODELLED.
+ */
 export function eraSurvivalRate(year: number | null | undefined): { rate: number; era: string } | null {
   if (!year) return null;
-  if (year < 1956) return { rate: 0.02, era: "Golden" };
+  if (year <= 1937) return { rate: 0.005, era: "Platinum" };
+  if (year <= 1945) return { rate: 0.02, era: "Golden" };
+  if (year <= 1955) return { rate: 0.04, era: "Atomic" };
   if (year <= 1969) return { rate: 0.08, era: "Silver" };
   if (year <= 1983) return { rate: 0.15, era: "Bronze" };
   if (year <= 1991) return { rate: 0.25, era: "Copper" };
-  if (year <= 1999) return { rate: 0.45, era: "Modern" };
+  if (year <= 2003) return { rate: 0.45, era: "Modern" };
+  if (year <= 2016) return { rate: 0.55, era: "Independent" };
   return { rate: 0.7, era: "Post-Modern" };
 }
 

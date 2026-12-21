@@ -37,18 +37,18 @@ begin
 
   delete from comic_print_runs p where p.method in ('DIAMOND_ESTIMATE','EXTRAPOLATED');
 
-  insert into comic_print_runs (catalog_id, print_run, method, is_estimate, source_note, source_url)
+  insert into comic_print_runs (catalog_id, print_run, method, is_estimate, source_note, source_url, source_tier, coverage_scope, is_total_print_run)
   select catalog_id, print_run, 'DIAMOND_ESTIMATE', true,
          'Comichron estimate of copies shipped to North American comic shops via Diamond (release month + ' || (n - 1) || ' reorder month(s) within 6 months). Excludes newsstand and international.',
-         url
+         url, 4, 'NORTH_AMERICAN_DIRECT_MARKET', false
   from _pr;
 
-  insert into comic_print_runs (catalog_id, print_run, method, is_estimate, source_note, source_url)
+  insert into comic_print_runs (catalog_id, print_run, method, is_estimate, source_note, source_url, source_tier, coverage_scope, is_total_print_run)
   select distinct on (v.id) v.id::text,
          greatest(1, round(b.print_run / (substring(v.variant from '1\s*:\s*(\d+)'))::numeric))::int,
          'EXTRAPOLATED', true,
          'Extrapolated: base-edition Diamond estimate (' || b.print_run || ') ÷ incentive ratio 1:' || substring(v.variant from '1\s*:\s*(\d+)') || '.',
-         b.source_url
+         b.source_url, 9, 'MODELLED', false
   from pp_comics v
   join pp_comics base
     on base.series = v.series and base.issue_number = v.issue_number
