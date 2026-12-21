@@ -199,16 +199,18 @@ export function deriveSupplyFloat(input: {
   method?: string | null;
 }) {
   const distribution = input.distribution != null && input.distribution > 0 ? input.distribution : null;
-  const knownGradedCopies = Math.max(0, Number(input.cgcCensusTotal ?? 0));
+  const knownGradedCopies = input.cgcCensusTotal == null ? null : Math.max(0, Number(input.cgcCensusTotal));
   const supplyHigh = distribution ?? (input.fallbackHigh != null && input.fallbackHigh > 0 ? input.fallbackHigh : null);
-  const possibleUngradedCopies = supplyHigh != null ? Math.max(0, supplyHigh - knownGradedCopies) : null;
-  const supplyMidpoint = supplyHigh != null && knownGradedCopies > 0
+  const possibleUngradedCopies = supplyHigh != null && knownGradedCopies != null
+    ? Math.max(0, supplyHigh - knownGradedCopies)
+    : null;
+  const supplyMidpoint = supplyHigh != null && knownGradedCopies != null && knownGradedCopies > 0
     ? (knownGradedCopies + supplyHigh) / 2
     : supplyHigh;
   return {
     knownGradedCopies,
     possibleUngradedCopies,
-    supplyLow: knownGradedCopies > 0 ? knownGradedCopies : null,
+    supplyLow: knownGradedCopies != null && knownGradedCopies > 0 ? knownGradedCopies : null,
     supplyHigh,
     supplyMidpoint,
     method: input.method || "UNMEASURED",

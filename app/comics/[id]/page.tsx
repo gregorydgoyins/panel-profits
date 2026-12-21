@@ -1819,7 +1819,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     survivors: runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate,
     survivorsLow: runtimeSupply.supplyLow,
     survivorsHigh: runtimeSupply.supplyHigh,
-    knownGradedCopies: runtimeSupply.knownGradedCopies || totalAllCgcGraded,
+    knownGradedCopies: runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null),
     possibleUngradedCopies: runtimeSupply.possibleUngradedCopies ?? rawCopiesEstimated,
     supplyCalculationBasis: runtimeSupply.method,
     activeFloat: null,

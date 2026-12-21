@@ -12,11 +12,31 @@ from public.comics_market m
 where m.asset_id = s.source_instrument_id
   and m.cgc_census is not null;
 
+-- An empty census object is not a verified zero. It means this mirror has no
+-- usable total for that issue and must remain NULL until another census source
+-- supplies the number.
+update public.cbse_vault_supply_evidence s
+set cgc_census_total = case when m.cgc_census ? 'total'
+  then (m.cgc_census->>'total')::numeric else null end,
+    provenance = coalesce(s.provenance, '{}'::jsonb) || jsonb_build_object(
+      'cgc_census_present', m.cgc_census is not null,
+      'cgc_census_total_available', m.cgc_census ? 'total',
+      'cgc_census_total_is_zero', (m.cgc_census ? 'total') and coalesce((m.cgc_census->>'total')::numeric, 0) = 0
+    )
+from public.comics_market m
+where m.asset_id = s.source_instrument_id;
+
 update public.cbse_vault_equity_registry r
 set cgc_census_total = coalesce((m.cgc_census->>'total')::numeric, 0)
 from public.comics_market m
 where m.asset_id = r.source_instrument_id
   and m.cgc_census is not null;
+
+update public.cbse_vault_equity_registry r
+set cgc_census_total = case when m.cgc_census ? 'total'
+  then (m.cgc_census->>'total')::numeric else null end
+from public.comics_market m
+where m.asset_id = r.source_instrument_id;
 
 -- Keep the separately ingested public population report as a cross-check. It
 -- must not overwrite the canonical issue census because title/issue/year joins
