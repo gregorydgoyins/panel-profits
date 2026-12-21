@@ -11,6 +11,10 @@ export const metadata = {
   description: "Track and value your personal comic collection with real-time baseline pricing and market intelligence.",
 };
 
+// Portfolio data is user-scoped. Never let Next cache an anonymous render and
+// reuse it after a signed-in user navigates from the terminal.
+export const dynamic = "force-dynamic";
+
 const DIARY_ENTRY_TYPES = new Set<DiaryEntry["type"]>(["trade", "acquisition", "valuation_change", "whale_alert", "note"]);
 
 function toDiaryEntry(row: { id: string; entry_type: string; title: string; body: string; occurred_at: string }): DiaryEntry {
