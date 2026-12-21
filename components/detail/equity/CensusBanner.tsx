@@ -47,8 +47,12 @@ export interface CensusBannerProps {
     edition: string;
     grade: string;
     estimatedCount: number;
+    estimatedCountLow: number;
+    estimatedCountHigh: number;
     baseCensusCount: number;
     censusShare: number;
+    censusShareLow: number;
+    censusShareHigh: number;
     confidence: string;
     sourceName: string;
     sourceUrl: string;
@@ -116,7 +120,7 @@ export default function CensusBanner({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
                 <div className="text-[10px] uppercase tracking-wider text-slate-500">Modeled {editionPopulationModel.edition} {editionPopulationModel.grade}</div>
-                <div className="mt-1 text-xl font-mono font-bold text-cyan-200">~{editionPopulationModel.estimatedCount.toLocaleString()}</div>
+                <div className="mt-1 text-xl font-mono font-bold text-cyan-200">~{editionPopulationModel.estimatedCountLow.toLocaleString()}–{editionPopulationModel.estimatedCountHigh.toLocaleString()}</div>
                 <div className="text-[10px] text-cyan-300">SOURCE-BACKED MODEL</div>
               </div>
               <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
@@ -126,12 +130,12 @@ export default function CensusBanner({
               </div>
               <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3">
                 <div className="text-[10px] uppercase tracking-wider text-slate-500">Edition share</div>
-                <div className="mt-1 text-xl font-mono font-bold text-slate-200">{(editionPopulationModel.censusShare * 100).toFixed(1)}%</div>
+                <div className="mt-1 text-xl font-mono font-bold text-slate-200">{(editionPopulationModel.censusShareLow * 100).toFixed(1)}–{(editionPopulationModel.censusShareHigh * 100).toFixed(1)}%</div>
                 <div className="text-[10px] text-slate-500">{editionPopulationModel.confidence} CONFIDENCE</div>
               </div>
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-400">
-              Formula: {editionPopulationModel.censusShare * 100}% × {editionPopulationModel.baseCensusCount.toLocaleString()} verified base-edition CGC {editionPopulationModel.grade} census = approximately {editionPopulationModel.estimatedCount.toLocaleString()} {editionPopulationModel.edition} copies.
+              Formula: {editionPopulationModel.censusShareLow * 100}–{editionPopulationModel.censusShareHigh * 100}% × {editionPopulationModel.baseCensusCount.toLocaleString()} pooled legacy CGC {editionPopulationModel.grade} census = approximately {editionPopulationModel.estimatedCountLow.toLocaleString()}–{editionPopulationModel.estimatedCountHigh.toLocaleString()} {editionPopulationModel.edition} copies.
             </p>
             <p className="mt-2 text-xs leading-5 text-slate-500">
               {editionPopulationModel.sourceClaim} This is a modeled edition population, not a separate CGC row.
@@ -288,9 +292,9 @@ export default function CensusBanner({
 
       {editionCensusStatus === 'SHARED_ISSUE' && (
         <div className="mb-3 rounded-lg border border-cyan-500/25 bg-cyan-500/5 px-3 py-2 text-xs leading-5 text-slate-300">
-          <strong className="text-cyan-200">Issue-wide CGC census:</strong> this Newsstand edition uses the same CGC issue row as Direct.
+          <strong className="text-cyan-200">Pooled legacy CGC census:</strong> the available CGC issue row is not edition-specific; it is not treated as Direct or Newsstand inventory by itself.
           {editionPopulationModel ? (
-            <> The Newsstand {editionPopulationModel.grade} population is modeled at approximately <strong className="text-cyan-200">{editionPopulationModel.estimatedCount.toLocaleString()}</strong> from the sourced {(editionPopulationModel.censusShare * 100).toFixed(1)}% edition share applied to the verified {editionPopulationModel.baseCensusCount.toLocaleString()} base-edition {editionPopulationModel.grade} census.</>
+            <> The Newsstand {editionPopulationModel.grade} population is modeled at approximately <strong className="text-cyan-200">{editionPopulationModel.estimatedCountLow.toLocaleString()}–{editionPopulationModel.estimatedCountHigh.toLocaleString()}</strong> from the sourced {(editionPopulationModel.censusShareLow * 100).toFixed(1)}–{(editionPopulationModel.censusShareHigh * 100).toFixed(1)}% edition-share range applied to the pooled legacy {editionPopulationModel.baseCensusCount.toLocaleString()} {editionPopulationModel.grade} census.</>
           ) : (
             <> No source-backed Newsstand split is currently recorded.</>
           )}

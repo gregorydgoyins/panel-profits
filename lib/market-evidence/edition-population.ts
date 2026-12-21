@@ -4,8 +4,12 @@ export interface EditionPopulationModel {
   edition: string;
   grade: string;
   estimatedCount: number;
+  estimatedCountLow: number;
+  estimatedCountHigh: number;
   baseCensusCount: number;
   censusShare: number;
+  censusShareLow: number;
+  censusShareHigh: number;
   confidence: string;
   sourceName: string;
   sourceUrl: string;
@@ -28,7 +32,7 @@ export async function loadEditionPopulationModel(input: {
   const db = createCleanReadOnlyServerClient();
   const { data: model, error: modelError } = await db
     .from('comic_edition_population_models')
-    .select('edition,grade,model_kind,source_name,source_url,source_claim,census_share,confidence,base_catalog_id')
+    .select('edition,grade,model_kind,source_name,source_url,source_claim,census_share,census_share_low,census_share_high,confidence,base_catalog_id,verification_status,verification_notes')
     .eq('catalog_id', input.catalogId)
     .eq('edition', input.edition.toLowerCase())
     .eq('grade', input.grade)
@@ -57,13 +61,21 @@ export async function loadEditionPopulationModel(input: {
   if (!Number.isFinite(baseCount) || baseCount <= 0) return null;
 
   const share = Number(model.census_share);
-  const estimatedCount = Math.max(1, Math.round(baseCount * share));
+  const shareLow = Number(model.census_share_low ?? share);
+  const shareHigh = Number(model.census_share_high ?? share);
+  const estimatedCountLow = Math.max(1, Math.round(baseCount * shareLow));
+  const estimatedCountHigh = Math.max(estimatedCountLow, Math.round(baseCount * shareHigh));
+  const estimatedCount = Math.round((estimatedCountLow + estimatedCountHigh) / 2);
   return {
     edition: String(model.edition),
     grade: String(model.grade),
     estimatedCount,
+    estimatedCountLow,
+    estimatedCountHigh,
     baseCensusCount: baseCount,
     censusShare: share,
+    censusShareLow: shareLow,
+    censusShareHigh: shareHigh,
     confidence: String(model.confidence),
     sourceName: String(model.source_name),
     sourceUrl: String(model.source_url),

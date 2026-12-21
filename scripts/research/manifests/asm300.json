@@ -1,0 +1,91 @@
+{
+  "catalogId": "3374067",
+  "baseCatalogId": "2315040",
+  "title": "Amazing Spider-Man",
+  "issueNumber": "300",
+  "publicationYear": 1988,
+  "edition": "newsstand",
+  "grade": "9.8",
+  "reviewStatus": "VERIFIED",
+  "sources": [
+    {
+      "id": "cgc-population-report",
+      "kind": "CGC_CENSUS",
+      "url": "https://www.cgccomics.com/population-report/comics/1/marvel-comics/5304/amazing-spider-man/40000/0000273/label-categories/",
+      "claim": "Current CGC report provides a pooled/legacy population snapshot; direct and newsstand are not equivalent to this pooled row.",
+      "values": { "totalGraded": 42117, "grade98": 2300, "universal98": 1855 },
+      "independentGroup": "CGC"
+    },
+    {
+      "id": "printrun-asm300",
+      "kind": "PRINTRUN",
+      "url": "https://printrun.co/issue.php?id=1579",
+      "claim": "Printrun models Amazing Spider-Man #300 at approximately 470,211 copies from surrounding postal/distribution evidence; not an issue-specific publisher ledger.",
+      "values": { "printRun": 470211 },
+      "independentGroup": "PRINTRUN"
+    },
+    {
+      "id": "comichron-asm-title-1988",
+      "kind": "COMICHRON",
+      "url": "https://www.comichron.com/titlespotlights/amazingspiderman.html",
+      "claim": "Comichron reports a 1988 Amazing Spider-Man title-year average of 451,930 printed per issue, not an exact #300 print run.",
+      "values": { "titleYearAveragePrintRun": 451930, "paidCirculation": 271100, "returns": 178800 },
+      "independentGroup": "COMICHRON"
+    },
+    {
+      "id": "diamond-january-1988",
+      "kind": "DIAMOND",
+      "url": "https://comichron.farawaypress.com/monthlycomicssales/1988/1988-01Diamond.html",
+      "claim": "Diamond/Comichron ranks ASM #300 among direct-market preorders but does not publish an issue-unit total on this chart.",
+      "independentGroup": "DIAMOND"
+    },
+    {
+      "id": "newsstand-print-share",
+      "kind": "SLABDATA",
+      "url": "https://mycomicscollection.com/en/blog/amazing-spider-man-300-newsstand-premium/",
+      "claim": "Public market references estimate the 1988 Newsstand share at approximately 65%–70%; this is an edition-share estimate, not a publisher-certified split.",
+      "values": { "newsstandPrintShareLow": 0.65, "newsstandPrintShareHigh": 0.70 },
+      "independentGroup": "NEWSSTAND_MARKET_RESEARCH"
+    },
+    {
+      "id": "gpa-newsstand-grade-share",
+      "kind": "GPANALYSIS",
+      "url": "https://comics.gpanalysis.com/news/2021/newsstand-direct-edition-data-where-gpanalysis-is-leading-the-way",
+      "claim": "Market audit places Newsstand at approximately 2%–10% of high-grade graded copies in the pooled/legacy market; this does not create a separate CGC census row.",
+      "values": { "newsstandGradeShareLow": 0.02, "newsstandGradeShareHigh": 0.10 },
+      "independentGroup": "NEWSSTAND_MARKET_RESEARCH"
+    },
+    {
+      "id": "slabdata-asm300",
+      "kind": "SLABDATA",
+      "url": "https://www.slabdata.com/blog/2020/amazing-spider-man-300/",
+      "claim": "SlabData provides observed Direct/Newsstand grade-distribution context; it is not a CGC population report.",
+      "independentGroup": "NEWSSTAND_MARKET_RESEARCH"
+    }
+  ],
+  "model": {
+    "printRun": {
+      "value": 470211,
+      "unit": "copies",
+      "basis": "Printrun/Comichron-adjacent postal model; documented estimate, not exact publisher ledger"
+    },
+    "editionPrintShare": {
+      "edition": "newsstand",
+      "low": 0.65,
+      "high": 0.70,
+      "basis": "public edition-share estimate; Direct is the complement"
+    },
+    "censusShare": {
+      "edition": "newsstand",
+      "grade": "9.8",
+      "low": 0.02,
+      "high": 0.10,
+      "basis": "GPAnalysis/SlabData market audit applied to pooled legacy CGC 9.8 census"
+    },
+    "baseCensus": {
+      "grade": "9.8",
+      "value": 2272,
+      "source": "Panel Profits cgc_population snapshot for the pooled legacy ASM #300 row"
+    }
+  }
+}
