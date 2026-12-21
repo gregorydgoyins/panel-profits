@@ -301,6 +301,9 @@ export interface DetailResponse {
     survivors?: number | null;
     survivorsLow?: number | null;
     survivorsHigh?: number | null;
+    knownGradedCopies?: number | null;
+    possibleUngradedCopies?: number | null;
+    supplyCalculationBasis?: string | null;
     activeFloat?: number | null;
     vaultHoard?: number | null;
     sales12m?: number | null;

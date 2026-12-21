@@ -7,7 +7,7 @@ import { displayIssue, displaySeries } from "@/lib/comics/display";
 import { isEuropeanBdAlbum, formatConditionGrade } from "@/lib/comics/grade-nomenclature";
 import { getComicCoverEvidence } from "@/lib/comics/covers";
 import { getComicCensusDossier } from "@/lib/comics/census";
-import { computeFloatProfile, documentedIndustryAvgPrintRun, loadPrintRun, loadSupplyEstimate } from "@/lib/equity/float-model";
+import { computeFloatProfile, deriveSupplyFloat, documentedIndustryAvgPrintRun, loadPrintRun, loadSupplyEstimate } from "@/lib/equity/float-model";
 import { resolveIssueDebuts } from "@/lib/wiki/debut-resolver";
 import { getAuthoritativeCover } from "@/lib/comics/cover-authority";
 import { getSoldListings, getVerifiedSaleCounts, auditSoldListings, primeSoldListings, getGradeSalesStats } from "@/lib/pricing/sold-listings";
@@ -1130,6 +1130,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     censusDossier?.labelBreakdown?.total && censusDossier.labelBreakdown.total > 0
       ? censusDossier.labelBreakdown.total
       : totalGradedCount;
+  const runtimeSupply = deriveSupplyFloat({
+    distribution: supplyEstimate?.printRun ?? supplyEstimate?.comichronUnits ?? null,
+    cgcCensusTotal: totalAllCgcGraded || supplyEstimate?.cgcCensusTotal || 0,
+    fallbackHigh: supplyEstimate?.supplyHigh ?? null,
+    method: supplyEstimate?.method,
+  });
   const rawCopiesEstimated: number | null =
     verifiedPrintRunTotal != null && verifiedPrintRunTotal > 0
       ? Math.max(0, verifiedPrintRunTotal - totalAllCgcGraded)
@@ -1810,9 +1816,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     labelBreakdown: censusDossier?.labelBreakdown ?? null,
     printBasis: resolvedPrintBasis || supplyEstimate?.method || null,
     floatConfidence: supplyEstimate?.confidence || (hasDocumentedPrintRun ? (bookFloat?.confidence ?? null) : null),
-    survivors: supplyEstimate?.supplyMidpoint ?? floatProfile.survivorsEstimate,
-    survivorsLow: supplyEstimate?.supplyLow ?? null,
-    survivorsHigh: supplyEstimate?.supplyHigh ?? null,
+    survivors: runtimeSupply.supplyMidpoint ?? floatProfile.survivorsEstimate,
+    survivorsLow: runtimeSupply.supplyLow,
+    survivorsHigh: runtimeSupply.supplyHigh,
+    knownGradedCopies: runtimeSupply.knownGradedCopies || totalAllCgcGraded,
+    possibleUngradedCopies: runtimeSupply.possibleUngradedCopies ?? rawCopiesEstimated,
+    supplyCalculationBasis: runtimeSupply.method,
     activeFloat: null,
     vaultHoard: null,
     sales12m: bookFloat?.sales_12m ?? null,

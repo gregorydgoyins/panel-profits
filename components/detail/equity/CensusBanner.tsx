@@ -17,6 +17,9 @@ export interface CensusBannerProps {
     survivors?: number | null;
     survivorsLow?: number | null;
     survivorsHigh?: number | null;
+    knownGradedCopies?: number | null;
+    possibleUngradedCopies?: number | null;
+    supplyCalculationBasis?: string | null;
     activeFloat?: number | null;
     vaultHoard?: number | null;
     sales12m?: number | null;
@@ -136,9 +139,9 @@ export default function CensusBanner({
   const supplyRows: Array<{ label: string; value: string; note: string }> = censusSummary.survivors != null
     ? [
         { label: 'Printed', value: fmtN(printRun), note: basisLabel ?? 'ESTIMATE' },
-        { label: 'Surviving (est.)', value: fmtN(censusSummary.survivors), note: censusSummary.survivorsLow != null ? `${fmtN(censusSummary.survivorsLow)} – ${fmtN(censusSummary.survivorsHigh)}` : 'RANGE N/A' },
-        { label: 'CGC graded', value: fmtN(totalGraded), note: 'CENSUS' },
-        { label: 'Raw survivors (est.)', value: fmtN(rawEstimated), note: 'SURVIVING − GRADED' },
+        { label: 'CGC known float', value: fmtN(censusSummary.knownGradedCopies ?? totalGraded), note: 'CERTIFIED CENSUS' },
+        { label: 'Possible ungraded copies', value: fmtN(censusSummary.possibleUngradedCopies ?? rawEstimated), note: 'PRINTED − CGC KNOWN' },
+        { label: 'Modeled total range', value: fmtN(censusSummary.survivors), note: censusSummary.survivorsLow != null && censusSummary.survivorsHigh != null ? `${fmtN(censusSummary.survivorsLow)} – ${fmtN(censusSummary.survivorsHigh)} · ${censusSummary.supplyCalculationBasis ?? 'MODEL'}` : (censusSummary.supplyCalculationBasis ?? 'MODEL') },
         { label: 'Active float', value: fmtN(censusSummary.activeFloat), note: censusSummary.sales12m != null ? `${fmtN(censusSummary.sales12m)} SALES / 12M` : 'NO SALES MEASURED' },
         { label: 'Vault hoard', value: fmtN(censusSummary.vaultHoard), note: 'GRADED, NOT TRADING' },
       ]

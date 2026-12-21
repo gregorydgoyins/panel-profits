@@ -181,6 +181,33 @@ export interface SupplyEstimateRecord {
   observedAt: string | null;
 }
 
+/**
+ * Runtime float math. Source tables provide observations; this function derives
+ * the presentation values without treating a census count as total supply.
+ */
+export function deriveSupplyFloat(input: {
+  distribution: number | null | undefined;
+  cgcCensusTotal: number | null | undefined;
+  fallbackHigh: number | null | undefined;
+  method?: string | null;
+}) {
+  const distribution = input.distribution != null && input.distribution > 0 ? input.distribution : null;
+  const knownGradedCopies = Math.max(0, Number(input.cgcCensusTotal ?? 0));
+  const supplyHigh = distribution ?? (input.fallbackHigh != null && input.fallbackHigh > 0 ? input.fallbackHigh : null);
+  const possibleUngradedCopies = supplyHigh != null ? Math.max(0, supplyHigh - knownGradedCopies) : null;
+  const supplyMidpoint = supplyHigh != null && knownGradedCopies > 0
+    ? (knownGradedCopies + supplyHigh) / 2
+    : supplyHigh;
+  return {
+    knownGradedCopies,
+    possibleUngradedCopies,
+    supplyLow: knownGradedCopies > 0 ? knownGradedCopies : null,
+    supplyHigh,
+    supplyMidpoint,
+    method: input.method || "UNMEASURED",
+  };
+}
+
 export async function loadSupplyEstimate(catalogId: string | null | undefined): Promise<SupplyEstimateRecord | null> {
   if (!catalogId) return null;
   try {
