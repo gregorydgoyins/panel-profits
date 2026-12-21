@@ -1125,22 +1125,22 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   const resolvedPrintBasis = hasDocumentedPrintRun && bookFloat?.print_basis && bookFloat.print_basis !== "none"
     ? bookFloat.print_basis
     : (supplyEstimate?.method ?? industryAvgPrintRun?.basisLabel ?? null);
-  // Ungraded (raw) copies = Printed − Total CGC Graded (all labels: Universal + Signed + Restored + Conserved + Qualified).
-  // Never uses arbitrary survival percentages; stays null only when print run is unknown.
+  // Printed minus CGC is only a theoretical ceiling. Actual ungraded supply is
+  // estimated after applying the publication-age survival prior in deriveSupplyFloat.
   const totalAllCgcGraded =
     censusDossier?.labelBreakdown?.total && censusDossier.labelBreakdown.total > 0
       ? censusDossier.labelBreakdown.total
       : totalGradedCount;
   const runtimeSupply = deriveSupplyFloat({
-    distribution: supplyEstimate?.printRun ?? supplyEstimate?.comichronUnits ?? null,
-    cgcCensusTotal: totalAllCgcGraded || supplyEstimate?.cgcCensusTotal || 0,
+    distribution: verifiedPrintRunTotal ?? supplyEstimate?.printRun ?? supplyEstimate?.comichronUnits ?? null,
+    cgcCensusTotal: totalAllCgcGraded > 0
+      ? totalAllCgcGraded
+      : (supplyEstimate?.cgcCensusTotal ?? (totalGradedCount > 0 ? totalGradedCount : null)),
     fallbackHigh: supplyEstimate?.supplyHigh ?? null,
+    publicationYear: Number(comic.publication_year) || null,
     method: supplyEstimate?.method,
   });
-  const rawCopiesEstimated: number | null =
-    verifiedPrintRunTotal != null && verifiedPrintRunTotal > 0
-      ? Math.max(0, verifiedPrintRunTotal - totalAllCgcGraded)
-      : null;
+  const rawCopiesEstimated: number | null = runtimeSupply.possibleUngradedCopies;
 
   // Merge PriceCharting longitudinal timeline observations (64 monthly points across all grades)
   // directly into allSnapshotObservations — strictly stripping phantom 9.8/9.9/10.0 tracks when
@@ -1825,7 +1825,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     survivorsLow: runtimeSupply.supplyLow,
     survivorsHigh: runtimeSupply.supplyHigh,
     knownGradedCopies: runtimeSupply.knownGradedCopies ?? (totalAllCgcGraded || null),
-    possibleUngradedCopies: runtimeSupply.possibleUngradedCopies ?? rawCopiesEstimated,
+    possibleUngradedCopies: runtimeSupply.possibleUngradedCopies,
     supplyCalculationBasis: runtimeSupply.method,
     activeFloat: null,
     vaultHoard: null,

@@ -122,7 +122,7 @@ export default function CensusBanner({
   const formattedRatio = ratio > 0 && ratio < 0.1 ? `${ratio.toFixed(2)}%` : `${ratio.toFixed(1)}%`;
 
   const printRun = censusSummary.printRunTotal ?? null;
-  const rawEstimated = censusSummary.rawCopiesEstimated ?? (printRun ? Math.max(0, printRun - totalGraded) : null);
+  const rawEstimated = censusSummary.rawCopiesEstimated ?? null;
   const survivingTotal = censusSummary.survivors ?? (rawEstimated != null ? rawEstimated + totalGraded : null);
   const rawRatio = printRun && rawEstimated
     ? ((rawEstimated / printRun) * 100).toFixed(1)
@@ -142,7 +142,7 @@ export default function CensusBanner({
     ? [
         { label: 'Printed', value: fmtN(printRun), note: basisLabel ?? 'ESTIMATE' },
         { label: 'CGC known float', value: fmtN(censusSummary.knownGradedCopies ?? totalGraded), note: 'CERTIFIED CENSUS' },
-        { label: 'Possible ungraded copies', value: fmtN(censusSummary.possibleUngradedCopies ?? rawEstimated), note: 'PRINTED − CGC KNOWN' },
+        { label: 'Possible ungraded copies', value: fmtN(censusSummary.possibleUngradedCopies ?? rawEstimated), note: 'AGE-SURVIVAL MODEL' },
         { label: 'Modeled total range', value: fmtN(censusSummary.survivors), note: censusSummary.survivorsLow != null && censusSummary.survivorsHigh != null ? `${fmtN(censusSummary.survivorsLow)} – ${fmtN(censusSummary.survivorsHigh)} · ${censusSummary.supplyCalculationBasis ?? 'MODEL'}` : (censusSummary.supplyCalculationBasis ?? 'MODEL') },
         { label: 'Active float', value: fmtN(censusSummary.activeFloat), note: censusSummary.sales12m != null ? `${fmtN(censusSummary.sales12m)} SALES / 12M` : 'NO SALES MEASURED' },
         { label: 'Vault hoard', value: fmtN(censusSummary.vaultHoard), note: 'GRADED, NOT TRADING' },

@@ -196,11 +196,16 @@ export function deriveSupplyFloat(input: {
   distribution: number | null | undefined;
   cgcCensusTotal: number | null | undefined;
   fallbackHigh: number | null | undefined;
+  publicationYear?: number | null;
   method?: string | null;
 }) {
   const distribution = input.distribution != null && input.distribution > 0 ? input.distribution : null;
   const knownGradedCopies = input.cgcCensusTotal == null ? null : Math.max(0, Number(input.cgcCensusTotal));
-  const supplyHigh = distribution ?? (input.fallbackHigh != null && input.fallbackHigh > 0 ? input.fallbackHigh : null);
+  const survivalPrior = eraSurvivalRate(input.publicationYear);
+  const modeledSurvivors = distribution != null && survivalPrior
+    ? Math.min(distribution, Math.max(knownGradedCopies ?? 0, Math.round(distribution * survivalPrior.rate)))
+    : null;
+  const supplyHigh = modeledSurvivors ?? (input.fallbackHigh != null && input.fallbackHigh > 0 ? input.fallbackHigh : null);
   const possibleUngradedCopies = supplyHigh != null && knownGradedCopies != null
     ? Math.max(0, supplyHigh - knownGradedCopies)
     : null;
@@ -213,7 +218,13 @@ export function deriveSupplyFloat(input: {
     supplyLow: knownGradedCopies != null && knownGradedCopies > 0 ? knownGradedCopies : null,
     supplyHigh,
     supplyMidpoint,
-    method: input.method || "UNMEASURED",
+    method: supplyHigh != null && survivalPrior
+      ? `${input.method || "DOCUMENTED_PRINT_RUN"}_AGE_SURVIVAL_MODEL_${survivalPrior.era.toUpperCase()}`
+      : input.method || "UNMEASURED",
+    survivalRate: survivalPrior?.rate ?? null,
+    printedMinusCgcUpperBound: distribution != null && knownGradedCopies != null
+      ? Math.max(0, distribution - knownGradedCopies)
+      : null,
   };
 }
 
