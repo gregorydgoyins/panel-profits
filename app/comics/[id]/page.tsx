@@ -1004,7 +1004,8 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   const censusAtOrAbove90 = censusNinePlus(censusDossier?.grades);
   const comicVariantDesc = (comic as any).variant || (comic as any).variant_label || (comic as any).variant_type || (comic as any).edition || comic.direct_or_variant || comic.cover_variant || null;
   const isVariantEdition = Boolean(comicVariantDesc && !['direct', 'newsstand', 'base', 'regular'].includes(String(comicVariantDesc).toLowerCase().trim()));
-  const isDirectBook = !isVariantEdition && ((comic as any).direct === 'direct' || (comic as any).direct === 'newsstand' || isDirectEdition(comic.direct_or_variant));
+  // Newsstand is a variant/distribution label, never the direct-edition flag.
+  const isDirectBook = !isVariantEdition && ((comic as any).direct === 'direct' || isDirectEdition(comic.direct_or_variant));
 
   // Grade-gap baseline from cgc_issue_scarcity_v2; unified scarcity tier is resolved below once
   // print run and raw/anchor FMV are loaded so Hero badge and CensusBanner always agree.
@@ -1703,8 +1704,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // 1. Physical / Certification Form: Blue Label Direct (the core universal, unmodified baseline)
   // 2. Price Classification Tiers: OTC ($17–$24.99) · STD ($25–$44.99) · PREMIUM ($45+)
   //    (Any Blue Label Direct can be OTC, Standard, or Premium depending strictly on its price)
-  const isDirect = !isVariantEdition && ((comic as any).direct === "direct" || (comic as any).direct === "newsstand" || isDirectEdition(comic.direct_or_variant));
-  const isNewsstandEdition = String((comic as any).direct || (comic as any).edition || "").toLowerCase() === "newsstand" || (pubYear < 1973 && !isVariantEdition);
+  const isDirect = !isVariantEdition && ((comic as any).direct === "direct" || isDirectEdition(comic.direct_or_variant));
+  const isNewsstandEdition = [
+    (comic as any).variant,
+    (comic as any).variant_type,
+    (comic as any).edition,
+  ].some((value) => /newsstand/i.test(String(value || "")));
   const isBlueLabelDirect = isDirect;
   const priceTier = resolvePriceTier(effectivePrice);
   const effectiveAssetClass = priceTier;
