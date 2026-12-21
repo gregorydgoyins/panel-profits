@@ -42,7 +42,7 @@ export interface CensusBannerProps {
   issueNumber?: string;
   sovereignGrade?: string | null;
   /** Edition-specific census status. Shared base-issue census data is not valid for a newsstand edition. */
-  editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED';
+  editionCensusStatus?: 'VERIFIED' | 'NOT_VERIFIED' | 'SHARED_ISSUE';
   editionPopulationModel?: {
     edition: string;
     grade: string;
@@ -285,6 +285,17 @@ export default function CensusBanner({
           Anti-Census Illusion Protocol
         </span>
       </div>
+
+      {editionCensusStatus === 'SHARED_ISSUE' && (
+        <div className="mb-3 rounded-lg border border-cyan-500/25 bg-cyan-500/5 px-3 py-2 text-xs leading-5 text-slate-300">
+          <strong className="text-cyan-200">Issue-wide CGC census:</strong> this Newsstand edition uses the same CGC issue row as Direct.
+          {editionPopulationModel ? (
+            <> The Newsstand {editionPopulationModel.grade} population is modeled at approximately <strong className="text-cyan-200">{editionPopulationModel.estimatedCount.toLocaleString()}</strong> from the sourced {(editionPopulationModel.censusShare * 100).toFixed(1)}% edition share applied to the verified {editionPopulationModel.baseCensusCount.toLocaleString()} base-edition {editionPopulationModel.grade} census.</>
+          ) : (
+            <> No source-backed Newsstand split is currently recorded.</>
+          )}
+        </div>
+      )}
 
       {/* 5 Stat Blocks Grid: Responsive with Interactive Rim-Light Drilldowns */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
