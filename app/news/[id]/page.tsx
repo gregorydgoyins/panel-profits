@@ -4,14 +4,11 @@ import { redirect } from "next/navigation";
 import { getNewsStory, shortNewsSource } from "@/lib/news/feed";
 import { getDynamicEntitiesForText } from "@/lib/news/entities";
 import { getRelatedDossiersForText } from "@/lib/news/related-dossiers";
-import { RelatedDossiersRail } from "@/components/news/RelatedDossiersRail";
 import { NewsBriefing } from "@/components/news/news-briefing";
 import { AuthenticVideoEmbed, extractAuthenticVideo } from "@/components/news/authentic-video-embed";
 import { PresenterPlayer } from "@/components/news/PresenterPlayer";
 import { getStoryVideoReel } from "@/lib/video/pipeline";
 import { analyzeStoryCatalyst } from "@/lib/news/catalyst";
-import { CatalystKeyRail } from "@/components/news/CatalystKeyRail";
-import { MarketReactionCard } from "@/components/news/MarketReactionCard";
 import { AudioBriefingPlayer } from "@/components/news/AudioBriefingPlayer";
 import { parseAndSynthesizeArticle } from "@/lib/news/article-parser";
 
@@ -116,14 +113,6 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
             />
           </div>
 
-          <div className="mt-6 max-w-3xl">
-            <MarketReactionCard catalyst={catalyst} storyTitle={story.headline} />
-          </div>
-
-          <div className="mt-6 max-w-3xl">
-            <CatalystKeyRail analysis={catalyst} />
-          </div>
-
           <div className="mt-8">
             <NewsBriefing
               id={story.id}
@@ -136,11 +125,9 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
               publishedAt={story.publishedAt}
               entities={relatedEntities}
               synthesizedArticle={synthesizedArticle}
+              catalyst={catalyst}
+              relatedDossiers={relatedDossiers}
             />
-          </div>
-
-          <div className="mt-8">
-            <RelatedDossiersRail data={relatedDossiers} />
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5 text-xs text-slate-500">

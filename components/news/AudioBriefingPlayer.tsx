@@ -228,8 +228,8 @@ export function AudioBriefingPlayer({ headline, summary, source, storyId, cataly
                 ? "bg-cyan-500/20 border border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.4)]"
                 : "bg-cyan-600 text-slate-950 hover:bg-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
             } disabled:opacity-50`}
-            title={isPlaying ? "Pause Audio Briefing" : "Play Neural Audio Briefing"}
-            aria-label={isPlaying ? "Pause briefing" : "Play briefing"}
+            title={isPlaying ? "Pause audio narration" : "Play audio narration"}
+            aria-label={isPlaying ? "Pause narration" : "Play narration"}
           >
             {isLoadingAudio ? (
               <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
@@ -245,7 +245,7 @@ export function AudioBriefingPlayer({ headline, summary, source, storyId, cataly
             disabled={!isPlaying && progress === 0}
             className="flex h-7 w-7 items-center justify-center rounded border border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             title="Reset / Stop Audio"
-            aria-label="Stop audio briefing"
+            aria-label="Stop audio narration"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -276,7 +276,7 @@ export function AudioBriefingPlayer({ headline, summary, source, storyId, cataly
                 ? "Synthesizing ultra-realistic studio broadcast..."
                 : duration > 0
                 ? `${formatTime(currentTime)} / ${formatTime(duration)} · ${progress}% completed`
-                : "Authoritative neural briefing · Studio narration"}
+                : "Source-aware neural narration · Studio voice"}
             </p>
           </div>
         </div>
@@ -342,12 +342,12 @@ export function AudioBriefingPlayer({ headline, summary, source, storyId, cataly
         </div>
       </div>
 
-      {/* 2-Sentence Spoken Executive Briefing Transcript */}
+      {/* Spoken audio companion; the full written dossier remains the primary record. */}
       <div className="mt-3 rounded border border-cyan-500/20 bg-[#05080E] px-3.5 py-2">
         <div className="flex items-center gap-1.5 mb-1">
           <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
           <span className="font-mono text-[9px] uppercase tracking-wider text-cyan-300 font-semibold">
-            2-Sentence Executive Briefing
+            Audio narration companion
           </span>
           <span className="text-[9px] font-mono text-slate-500 ml-auto">
             ~12s Spoken Pace
