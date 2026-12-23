@@ -3,6 +3,43 @@ import { createAdminServerClient } from "@/lib/supabase/admin";
 
 export const revalidate = 86400;
 
+const PUBLIC_STATIC_ROUTES = [
+  "/",
+  "/equities",
+  "/equity",
+  "/market",
+  "/comics",
+  "/constellation",
+  "/firms",
+  "/battle",
+  "/lexicon",
+  "/research",
+  "/research/archive",
+  "/research/scholarly-papers",
+  "/research/white-papers",
+  "/news",
+  "/newsroom",
+  "/learn",
+  "/book",
+  "/beta",
+  "/donate",
+  "/podcasts",
+  "/people",
+  "/support",
+  "/assets",
+  "/analysis",
+  "/analytics",
+  "/telemetry",
+  "/versus",
+  "/video-archive",
+  "/wiki",
+  "/wiki/categories",
+  "/wiki/creators",
+  "/wiki/help",
+  "/wiki/issues",
+  "/wiki/terms",
+];
+
 const MARKET_HUB_SLUGS = [
   "copper-age-keys",
   "silver-age-keys",
@@ -39,26 +76,12 @@ export default async function sitemap(props: {
 
   if (resolvedId === 0) {
     const now = new Date();
-    const coreUrls: MetadataRoute.Sitemap = [
-      {
-        url: `${baseUrl}/`,
-        lastModified: now,
-        changeFrequency: "daily",
-        priority: 0.9,
-      },
-      {
-        url: `${baseUrl}/screeners`,
-        lastModified: now,
-        changeFrequency: "daily",
-        priority: 0.9,
-      },
-      {
-        url: `${baseUrl}/bin-radar`,
-        lastModified: now,
-        changeFrequency: "daily",
-        priority: 0.9,
-      },
-    ];
+    const coreUrls: MetadataRoute.Sitemap = PUBLIC_STATIC_ROUTES.map((route) => ({
+      url: `${baseUrl}${route}`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: route === "/" ? 1.0 : 0.9,
+    }));
 
     for (const slug of MARKET_HUB_SLUGS) {
       coreUrls.push({

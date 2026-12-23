@@ -6,7 +6,36 @@ import { isAdminEmail } from "@/lib/auth/admin";
  * The product is members-only. Everything requires a verified account EXCEPT the marketing/public surface below.
  * Unauthenticated requests are turned away here, before any page renders or any database query runs.
  */
-const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images", "/comics", "/market"];
+const PUBLIC_STANDALONE = [
+  "/beta",
+  "/donate",
+  "/book",
+  "/podcasts",
+  "/book-pages",
+  "/brand",
+  "/images",
+  "/comics",
+  "/market",
+  "/equities",
+  "/equity",
+  "/constellation",
+  "/firms",
+  "/battle",
+  "/lexicon",
+  "/research",
+  "/news",
+  "/newsroom",
+  "/learn",
+  "/people",
+  "/support",
+  "/assets",
+  "/analysis",
+  "/analytics",
+  "/telemetry",
+  "/versus",
+  "/video-archive",
+  "/wiki",
+];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
 const PUBLIC_LEAD = ["/"];
 const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest", "/sitemap.xml"];
