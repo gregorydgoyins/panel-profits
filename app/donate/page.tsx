@@ -135,7 +135,7 @@ export default function DonatePage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("success") === "true") {
+    if (params.get("thankyou") === "true" || params.get("success") === "true") {
       setCheckoutSuccess(true);
     }
   }, []);
@@ -189,11 +189,11 @@ export default function DonatePage() {
     const finalAmount = customAmount ? `$${customAmount}` : selectedAmount;
 
     try {
-      const res = await fetch("/api/checkout/create-session", {
+      const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "DONATION_SPONSOR",
+          orderType: "DONATION",
           name,
           email,
           organization: isStoreOrSponsor ? storeName : undefined,
@@ -381,8 +381,8 @@ export default function DonatePage() {
                       <label className="block text-xs font-mono uppercase tracking-wider text-cyan-100/85 mb-2">
                         Select Contribution Amount
                       </label>
-                      <div className="grid grid-cols-4 gap-2 mb-2.5">
-                        {["$25", "$50", "$100", "$500"].map((amt) => (
+                      <div className="grid grid-cols-5 gap-2 mb-2.5">
+                        {["$5", "$15", "$25", "$50", "$100"].map((amt) => (
                           <button
                             key={amt}
                             type="button"

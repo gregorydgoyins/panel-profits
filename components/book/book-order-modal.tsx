@@ -32,11 +32,11 @@ export function BookOrderModal({
 
     try {
       // 1. Submit lead details and create Stripe checkout session
-      const res = await fetch("/api/checkout/create-session", {
+      const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "BOOK_ORDER",
+          orderType: "BOOK",
           name,
           email,
           phone,

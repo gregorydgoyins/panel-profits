@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Lock } from "lucide-react";
+import { CheckCircle2, Lock, ArrowRight } from "lucide-react";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
+import { BetaFeedbackFormCard } from "@/components/beta/BetaFeedbackFormCard";
 
 export default function BetaPage() {
   const [name, setName] = useState("");
@@ -23,26 +24,14 @@ export default function BetaPage() {
     setErrorMsg("");
 
     try {
-      const res = await fetch("/api/leads/submit", {
+      const res = await fetch("/api/public/beta-feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "BETA_WAITLIST",
-          name,
+          mode: "BETA_ACCESS",
           email,
-          interestTier: portfolioValue,
-          isComicBusiness,
-          businessName: isComicBusiness ? businessName : undefined,
-          businessType: isComicBusiness ? businessType : undefined,
-          organization: isComicBusiness ? businessName : undefined,
-          metadata: {
-            assetFocus,
-            portfolioValue,
-            isComicBusiness,
-            businessName,
-            businessType,
-            podcastAlertsOptIn: true,
-          },
+          collectorProfile: `${assetFocus} (${name || "Collector"}${isComicBusiness && businessName ? ` / ${businessName}` : ""})`,
+          experienceLevel: portfolioValue,
         }),
       });
 
@@ -99,14 +88,49 @@ export default function BetaPage() {
           <div className="max-w-xl mx-auto bg-[#040d18]/85 backdrop-blur-2xl rounded-2xl p-8 relative overflow-hidden text-left unlock-rim-ice">
 
           {submitted ? (
-            <div className="relative z-10 text-center py-8 space-y-4">
+            <div className="relative z-10 text-center py-6 space-y-5">
               <CheckCircle2 className="w-16 h-16 text-[#38f6ff] mx-auto animate-bounce" />
-              <h3 className="text-2xl font-serif font-bold text-white">Access Reservation Confirmed</h3>
+              <h3 className="text-2xl font-serif font-bold text-white">Beta Access Unlocked — Start Kicking the Tires</h3>
               <p className="text-sm text-white/80 leading-relaxed font-sans">
-                Thank you, <strong className="text-white">{name || email}</strong>. Your reservation on the Q1 2027 Private Beta waitlist has been officially recorded.
+                Welcome aboard, <strong className="text-white">{name || email}</strong>. Your beta profile has been logged to <code className="text-[#38f6ff]">beta_testers_feedback</code>. Jump directly into the live Panel Profits v5 tools below:
               </p>
-              <div className="p-4 bg-[#38f6ff]/10 border border-[#38f6ff]/40 rounded font-mono text-xs text-[#a5f3fc]">
-                Confirmation and onboarding credentials will be dispatched to <strong>{email}</strong> prior to platform launch.
+              <div className="rounded-xl border border-[#38f6ff]/40 bg-[#040c18]/90 p-4 text-left space-y-2.5">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-[#38f6ff] font-bold">
+                  Beta Tire-Kicker Tour (4 Core Workflows)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                  <Link
+                    href="/comics/4991236"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-white hover:border-[#38f6ff] transition-colors"
+                  >
+                    <span>1. ASM #252 Tear Sheet</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#38f6ff]" />
+                  </Link>
+                  <Link
+                    href="/screeners"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-white hover:border-[#38f6ff] transition-colors"
+                  >
+                    <span>2. 4-Tab Market Screener</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#38f6ff]" />
+                  </Link>
+                  <Link
+                    href="/bin-radar"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-white hover:border-[#38f6ff] transition-colors"
+                  >
+                    <span>3. Mobile Bin Radar</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#38f6ff]" />
+                  </Link>
+                  <Link
+                    href="/portfolio-audit"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-white hover:border-[#38f6ff] transition-colors"
+                  >
+                    <span>4. Portfolio Audit</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#38f6ff]" />
+                  </Link>
+                </div>
+              </div>
+              <div className="p-3 bg-[#38f6ff]/10 border border-[#38f6ff]/40 rounded font-mono text-xs text-[#a5f3fc]">
+                Confirmation logged for <strong>{email}</strong>. Use the feedback form below or the floating Beta Feedback button anytime.
               </div>
             </div>
           ) : (
@@ -271,6 +295,9 @@ export default function BetaPage() {
           </div>
         </div>
       </header>
+
+      {/* Submit Beta Feedback / Bug Report */}
+      <BetaFeedbackFormCard />
 
       {/* Live Terminal Architecture Preview */}
       <section className="py-16 px-6 max-w-6xl mx-auto border-t border-white/10">

@@ -43,6 +43,8 @@ const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest", "/
 const PUBLIC_API = [
   "/api/leads/submit",
   "/api/checkout/create-session",
+  "/api/stripe",
+  "/api/public",
   // Public shareable OpenGraph social trading cards for social crawlers
   "/api/og",
   // Single-issue supply tear sheet endpoint (used on public /comics/[id] pages)

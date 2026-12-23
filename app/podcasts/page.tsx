@@ -3,6 +3,7 @@
 import { podcastAudioUrl, podcastVideoUrl } from "@/lib/media-url";
 import React, { useState, useEffect, useRef } from "react";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
+import { PodcastRoadmapAndSignup } from "@/components/PodcastRoadmapAndSignup";
 
 const PREVIEW_LIMIT_SECONDS = 120;
 const MAX_FREE_PREVIEWS = 3;
@@ -2192,6 +2193,9 @@ export default function PodcastsPage() {
             )}
           </div>
         </main>
+
+        {/* Manuscript-Driven Season 1 Roadmap & Episode Alerts Signup */}
+        <PodcastRoadmapAndSignup />
 
         {/* Footer */}
         <footer className="mt-20 mb-10 max-w-xl mx-auto px-6 py-4 rounded-xl border border-emerald-500/20 bg-[#060b14]/50 backdrop-blur-xl text-center text-xs uppercase tracking-widest text-slate-300 shadow-2xl">

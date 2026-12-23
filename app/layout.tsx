@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { MarketShell } from "@/components/shell/market-shell";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { BetaFeedbackDrawer } from "@/components/BetaFeedbackDrawer";
 
 export const metadata: Metadata = {
   title: "ComicBookStockExchange.com | Autonomous Comic Equity Exchange & Valuation",
@@ -30,6 +31,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-[#07080B] text-slate-100 antialiased">
         <QueryProvider>
           <MarketShell>{children}</MarketShell>
+          <BetaFeedbackDrawer />
         </QueryProvider>
       </body>
     </html>

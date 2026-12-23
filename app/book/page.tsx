@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { BookOrderModal } from "@/components/book/book-order-modal";
 import { BookExcerptsShowcase } from "@/components/book/excerpts-showcase";
 import { ExpertPraiseRotator } from "@/components/book/expert-praise-rotator";
+import { ManuscriptPreviewSection } from "@/components/book/ManuscriptPreviewSection";
 import EditorialStickyNav from "@/components/navigation/EditorialStickyNav";
 import { BOOK_TWO_CHAPTER_ARCHITECTURE } from "@/lib/book/excerpts-data";
 
@@ -16,6 +17,15 @@ export default function BookPage() {
   const [requestedBookTab, setRequestedBookTab] = useState<
     { book: "book-one" | "book-two"; seq: number } | undefined
   >(undefined);
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "success" || params.get("success") === "true") {
+      setCheckoutSuccess(true);
+    }
+  }, []);
 
   const openCheckout = (format: string, price: string) => {
     setSelectedFormat(format);
@@ -45,6 +55,23 @@ export default function BookPage() {
       <div className="relative z-10">
         {/* Shared Sticky Parallax Header — 3 glowing sibling pills (Podcasts · Private Beta · Donate) */}
         <EditorialStickyNav currentPage="book" />
+
+        {checkoutSuccess && (
+          <div className="max-w-7xl mx-auto px-6 pt-4">
+            <div className="rounded-xl border border-emerald-400/50 bg-emerald-950/75 px-5 py-3 text-sm text-emerald-100 font-mono flex items-center justify-between gap-4">
+              <span>
+                Order confirmed! Your Panel Profits Book order is logged, and any bundled 30-day Pro trial has been activated on your receipt.
+              </span>
+              <button
+                type="button"
+                onClick={() => setCheckoutSuccess(false)}
+                className="text-xs underline text-emerald-300 cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Quick Two-Volume Jump Bar */}
         <div className="max-w-7xl mx-auto px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
@@ -882,6 +909,9 @@ export default function BookPage() {
             onOpenCheckout={openCheckout}
             requestedBookTab={requestedBookTab}
           />
+
+          {/* Inside the Manuscript — Chapter Preview & Methodology */}
+          <ManuscriptPreviewSection onOpenCheckout={openCheckout} />
         </main>
 
         {/* Footer — Mirrors /podcasts */}
