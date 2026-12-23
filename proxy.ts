@@ -115,13 +115,16 @@ export async function proxy(request: NextRequest) {
 
   const ua = (request.headers.get("user-agent") || "").toLowerCase();
   const isSearchBot = ALLOWED_SEARCH_BOTS.some((b) => ua.includes(b));
+  const isCronRoute = path.startsWith("/api/cron/");
   const isProtectedSurface =
     under(path, ["/comics"]) || under(path, ["/api"]);
 
-  // Block aggressive headless scraper User-Agents across /comics/* and /api/*
+  // Block aggressive headless scraper User-Agents across /comics/* and /api/* (excluding /api/cron/* which verifies CRON_SECRET)
   if (
     isProtectedSurface &&
     !isSearchBot &&
+    !isCronRoute &&
+    !ua.includes("render-cron-job") &&
     BLOCKED_SCRAPER_UAS.some((bad) => ua.includes(bad))
   ) {
     return NextResponse.json(

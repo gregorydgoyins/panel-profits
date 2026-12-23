@@ -4,6 +4,7 @@ services:
     runtime: node
     plan: starter
     region: oregon
+    branch: production
     buildCommand: npm ci && npm run build
     startCommand: npm run start
     envVars:
@@ -29,5 +30,20 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: CRON_SECRET
+        sync: false
       - key: ADMIN_EMAILS
         value: developer@comicbookstockexchange.com,gregorydgoyins@gmail.com
+
+  - type: cron
+    name: panel-profits-watchlist-alerts
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: production
+    schedule: "0 4 * * *"
+    buildCommand: echo ready
+    startCommand: curl -fsS -X POST "https://panel-profits.onrender.com/api/cron/watchlist-alerts" -H "Authorization: Bearer $CRON_SECRET" -H "User-Agent: Render-Cron-Job/1.0"
+    envVars:
+      - key: CRON_SECRET
+        sync: false
