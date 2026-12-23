@@ -2,13 +2,13 @@
 
 **Author:** Gregory D. Goyins  
 **Platform:** Comic Book Stock Exchange (`https://comicbookstockexchange.com`)  
-**Dataset:** 341,596 Cataloged Issues · 115-Slot CGC Census Tensor · 9-Era Physical Survival Model
+**Edition:** Volume IV · 341,596 Cataloged Issues · 115-Slot CGC Census Tensor · 9-Era Physical Survival Model
 
 ---
 
 ## Table of Contents
 
-1. **Executive Foreword**
+1. **Executive Foreword: From the Room Test to Physical Supply Physics**
 2. **Chapter 1:** The Grading Arbitrage & Expected Value Playbook
 3. **Chapter 2:** Variant & Newsstand Micro-Economics
 4. **Chapter 3:** Reading the Tape — Comic Equity Indices, Volatility & Market Regimes
@@ -19,13 +19,21 @@
 
 ---
 
-## Executive Foreword
+## Executive Foreword: From the Room Test to Physical Supply Physics
 
-*Book Four* is the operational quantitative manual powering the live **Panel Profits v5** engine at `ComicBookStockExchange.com`. It translates physical comic book supply physics—nine historical attrition regimes, distribution-channel multipliers, and the 115-slot CGC Census tensor—into executable grading Expected Value (EV) simulations, bin-radar buy ceilings, cross-era scarcity indices, and derivatives pricing kernels.
+In *Book One*, we established **The Room Test** so that the claim *"investment-grade"* means the exact same thing in a bull market as in a bear market, and the exact same thing for a lifelong collector as for an institutional skeptic. In *Book Two*, we constructed the institutional plumbing of a persistent financial civilization—segregated ledgers, thin-float order books, and circuit breakers. In *Book Three*, we unified the Four-Dimensional Valuation Surface with the formal rules of the training exchange.
+
+*Book Four* brings that entire architecture down to the physical paper itself.
+
+A ten-cent comic book printed on acidic groundwood newsprint was never meant to survive seventy years. Between the printing press and the collector's mylar sleeve stand two ruthless filters: wholesale distributor pulping ($R_e$) and decades of household attrition ($D_e$). Across **341,596 cataloged issues** spanning nine historical eras—from Platinum (`< 1938`, `3.50%` survival) and Golden (`1938–1945`, `5.76%` survival) to Copper (`1984–1991`, `67.86%` survival) and Post-Modern (`2017–present`, `97.02%` survival)—this fourth volume documents the exact physical supply equations, 115-slot CGC Census probabilities, and derivatives pricing kernels running live at **ComicBookStockExchange.com**.
+
+Every parameter table, worked case study, and cryptographic SHA-256 digest that follows adheres to one non-negotiable covenant: **zero synthetic noise**. Where a historical price or print run is unverified, it remains honestly `NULL`—because an audited market requires the truth even when the ledger is silent.
 
 ---
 
 # Chapter 1: The Grading Arbitrage & Expected Value Playbook
+
+*A raw comic book in a back-issue bin is neither a lottery ticket nor an heirloom until its surviving census and conditional grade odds are placed on the table. Where Book One established The Room Test so that 'investment-grade' means the same thing in a bull market as in a bear market, Chapter 1 applies that same discipline to the raw-to-slab submission desk.*
 
 ## Why "Average Price" Is a Trap for Raw Buyers
 
@@ -101,6 +109,8 @@ By capping raw acquisition cost at half the 9.8 value minus grading fees, a coll
 
 # Chapter 2: Variant & Newsstand Micro-Economics
 
+*Every comic book enters the world through a physical distribution gate—a drugstore spinner rack, a non-returnable specialty shop, a Canadian border truck, or an overseas military exchange. Treating those four channels as a single undifferentiated print run is the surest way to misprice scarcity.*
+
 ## The Parent-Print-Run Fallacy
 
 One of the most pervasive analytical errors in comic book valuation is assigning a sub-edition the entire print run of its parent issue. When historical circulation tables report that *Amazing Spider-Man* #252 (May 1984) had a gross print run of **470,527 copies**, naive price guides treat Direct Editions, US Newsstand copies, Canadian Price Variants, and Mark Jewelers inserts as slices of the same undifferentiated ocean.
@@ -166,6 +176,8 @@ $$\text{MOS} = \frac{G_{\text{direct}} / G_{\text{variant}}}{\bar{P}_{9.8,\text{
 
 # Chapter 3: Reading the Tape — Comic Equity Indices, Volatility & Market Regimes
 
+*A sealed vault of graded comic books, audited and cross-referenced against a public ledger, is a secular temple—yet even a temple needs a barometer. Chapter 3 replaces auction-night folklore with constitutional indices and volatility gauges.*
+
 ## Why Single-Book Anecdotes Lie About the Market
 
 In traditional comic collecting, market sentiment is driven by headlines. A single record-shattering auction sale for *Action Comics* #1 or *Amazing Fantasy* #15 makes collectors believe the entire market is roaring—even when 90% of Bronze, Copper, and Modern keys are quietly drifting sideways. Conversely, a post-movie dip in a single over-printed modern spec book triggers panic across forums while Golden and Silver Age blue chips hold firm.
@@ -219,6 +231,8 @@ Across the top of the Panel Profits exchange, four real-time systemic indicators
 ---
 
 # Chapter 4: Comic Derivatives — Pricing Time, Catalyst Risk & Forward Carry with Options and Futures
+
+*Spot prices record what a collector paid yesterday; forward curves and option surfaces price the time, vault carry, and catalyst risk between today and tomorrow.*
 
 ## Why Spot Prices Alone Are Incomplete
 
@@ -282,6 +296,8 @@ Across the four chapters and technical appendices of this book, we have built a 
 ---
 
 # Appendix A: Quantitative Methodology & Simulation Rules
+
+*Every claim in this four-volume work rests on an auditable numerical backbone. Appendix A documents the exact two-stage survival identities, channel multipliers, and 115-slot CGC Census equations governing all 341,596 cataloged issues.*
 
 This appendix documents the complete mathematical, empirical, and cryptographic architecture underlying **Panel Profits (ComicBookStockExchange.com)** v5—covering nine-era physical survival physics, edition-level channel allocation, the 115-slot CGC Census tensor, Expected Value (EV) grading simulations, scarcity-adjusted valuation indices, options/telemetry parameters, and epistemic auditability.
 
@@ -482,6 +498,8 @@ Every print-run figure and derived metric carries an explicit epistemic classifi
 
 # Appendix B: Autonomous Exchange, Derivatives & Market Telemetry Rules
 
+*Appendix B records the live pricing kernels, Black–Scholes option chains, forward carry curves, and market-regime telemetry rules implemented inside the Comic Book Stock Exchange.*
+
 This specification documents the quantitative simulation rules, pricing kernels, derivatives engines, market indices, and autonomous telemetry state machines implemented across `panel-profits/lib/assets/` (`canon-params.ts`, `canon-formulas.ts`, `option-chain.ts`) and `panel-profits/lib/pricing/` (`sovereign-equity-pricing-engine.ts`, `source-ladder.ts`, `canonical-underwriting-core.ts`).
 
 ---
@@ -560,5 +578,10 @@ where $r = y_{\text{rf}}(T)$ is the step-function Treasury yield (`3.5%` $\le 1\
 
 # Back Matter: Reader Redemption & 30-Day Pro Trial
 
-> **30-Day Panel Profits Pro Trial Code:** `PANELPROFITS30`  
-> Redeem at [https://comicbookstockexchange.com](https://comicbookstockexchange.com) (bundled automatically with the `$19.99` Quantitative Edition and `$49.99` Hardcover Bundle).
+> ### Enter the Secular Temple of Audited Ledgers (`PANELPROFITS30`)
+>
+> Readers of the **Annotated Study Paperback** (`$19.99`) and **Hardcover Textbook Collector's Edition** (`$49.99`) receive an automatic **30-day Panel Profits Pro trial** wired directly to the live 341,596-issue engine behind this four-volume series.
+>
+> - **Promo / Trial Code:** `PANELPROFITS30`
+> - **Redeem Online:** [https://comicbookstockexchange.com](https://comicbookstockexchange.com) (or [https://onrender.com](https://onrender.com))
+> - **Included Pro Capabilities:** Unlimited 115-Slot CGC Census Tear Sheets, Interactive EV Grading Simulator, 4-Tab Market Screeners (`/screeners`), Mobile Bin Radar (`/bin-radar`), Portfolio Scarcity Audit (`/portfolio-audit`), and automated Target Buy Price Watchlist Alerts (`/watchlist`).

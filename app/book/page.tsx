@@ -509,81 +509,148 @@ export default function BookPage() {
           </section>
 
           {/* BOOK THREE: Empirical Valuation & Official Exchange Game Manual */}
-          <section
-            id="book-three"
-            className="scroll-mt-20 rounded-3xl border border-purple-400/35 bg-[#070914]/85 backdrop-blur-2xl p-6 sm:p-10 shadow-2xl space-y-6"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-purple-400/25 pb-5">
-              <div>
-                <div className="text-[11px] font-mono uppercase tracking-widest text-purple-300 font-bold">
-                  Book Three &bull; Empirical Valuation &amp; Official Exchange Game Manual
+          <section id="book-three" className="space-y-8 scroll-mt-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8">
+                <div className="p-6 md:p-8 rounded-2xl bg-[#060b14]/75 backdrop-blur-2xl book-rim-gold space-y-5">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-purple-950/70 border border-purple-400/60 text-purple-200 text-[11px] font-mono tracking-widest uppercase">
+                    <span>◆</span> BOOK THREE BY GREGORY D. GOYINS // EMPIRICAL VALUATION &amp; EXCHANGE GAME MANUAL
+                  </div>
+
+                  <h2 className="text-2xl md:text-4xl font-light text-white tracking-wide uppercase leading-tight drop-shadow-lg">
+                    Panel Profits:{" "}
+                    <span className="text-purple-300 font-normal">
+                      Empirical Valuation &amp; Official Exchange Game Manual
+                    </span>
+                  </h2>
+
+                  <p className="text-slate-100 text-sm md:text-base leading-relaxed font-light">
+                    Where <strong className="text-[#ffe066]">Book One</strong> establishes cultural provenance and{" "}
+                    <strong className="text-cyan-300">Book Two</strong> builds the persistent institutional civilization,{" "}
+                    <strong className="text-purple-300 font-medium">Book Three</strong> serves as the practitioner&apos;s empirical desk manual. Unifying the{" "}
+                    <strong className="text-white">Four-Dimensional Valuation Surface</strong>{" "}
+                    (<span className="font-mono text-purple-200">S: (k, g, X_k, t) &rarr; P(k, g, t)</span>) with the official rules of the funded training exchange—S$10,000 starting bankrolls, fractional-second auction settlement, bank collateralization ratios, and 25-firm desk governance—it turns theory into disciplined daily execution.
+                  </p>
+
+                  {/* Instant Digital Purchase Bar */}
+                  <div className="p-4 rounded-xl bg-[#040914]/85 border border-purple-400/55 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-purple-300 font-bold">
+                        Book Three Digital Edition &bull; PDF + EPUB + Kindle + 6 Free Bonus Packs
+                      </div>
+                      <div className="text-2xl sm:text-3xl font-mono font-bold text-white flex items-baseline gap-2.5 mt-0.5">
+                        <span>$9.99</span>
+                        <span className="text-xs font-mono line-through text-slate-400 font-normal">
+                          $24.99
+                        </span>
+                        <span className="text-[10px] font-mono text-[#8affb8] font-bold bg-emerald-950/70 px-2 py-0.5 rounded border border-[#00ff66]/55">
+                          60% OFF LAUNCH + 6 BONUSES
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCheckout(
+                          "Book Three Digital Edition + Full Bonus Suite",
+                          "$9.99"
+                        )
+                      }
+                      className="px-6 py-3 rounded text-slate-950 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer hover:brightness-110 shrink-0"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #d8b4fe 0%, #a855f7 55%, #7e22ce 100%)",
+                        boxShadow: "0 0 18px rgba(168, 85, 247, 0.5)",
+                      }}
+                    >
+                      Get Book Three Digital ($9.99)
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCheckout(
+                          "Book Three Annotated Study Paperback + Game Manual + 30-Day Pro Trial",
+                          "$19.99"
+                        )
+                      }
+                      className="px-3.5 py-2 rounded bg-emerald-950/55 hover:bg-emerald-900/60 text-[#8affb8] border border-[#00ff66]/50 transition-colors cursor-pointer font-semibold"
+                    >
+                      Annotated Paperback ($19.99 &bull; +30-Day Pro Trial)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCheckout(
+                          "Book Three Hardcover Textbook Collector's Edition (All Add-Ons + 30-Day Pro Trial)",
+                          "$49.99"
+                        )
+                      }
+                      className="px-3.5 py-2 rounded bg-amber-950/55 hover:bg-amber-900/60 text-[#ffe066] border border-[#ffd147]/55 transition-colors cursor-pointer font-semibold"
+                    >
+                      Hardcover Textbook ($49.99 &bull; All Add-Ons)
+                    </button>
+                  </div>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">
-                  Empirical Valuation, Hedonic Surfaces &amp; Exchange Game Rules
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-2 leading-relaxed">
-                  Unifies the <strong className="text-white">Four-Dimensional Valuation Surface</strong>{" "}
-                  (<span className="font-mono text-purple-200">S: (k, g, X_k, t) &rarr; P(k, g, t)</span>) from Book III with the official Panel Profits Exchange &amp; Funded Training Game Manual (<span className="font-mono text-purple-200">S$10,000</span> bankroll mechanics, fractional-second settlement rules, bank collateralization rates, and firm custody operations).
-                </p>
               </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <button
-                  type="button"
+
+              {/* Right 3D-Lit Luxury Hardcover Book Three Cover Showcase */}
+              <div className="lg:col-span-4 flex flex-col items-center">
+                <div
                   onClick={() =>
                     openCheckout(
-                      "Book Three Digital Edition (Empirical Valuation & Game Manual)",
-                      "$9.99"
-                    )
-                  }
-                  className="px-4 py-2 rounded-lg bg-purple-400 text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 cursor-pointer"
-                >
-                  Digital ($9.99)
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openCheckout(
-                      "Book Three Quantitative Paperback + Game Manual + 30-Day Pro Trial",
-                      "$19.99"
-                    )
-                  }
-                  className="px-4 py-2 rounded-lg border border-purple-400/50 bg-purple-950/50 text-purple-200 font-mono text-xs font-bold uppercase tracking-wider hover:bg-purple-900/60 cursor-pointer"
-                >
-                  Paperback ($19.99)
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openCheckout(
-                      "Book Three Hardcover Collector's Edition + 30-Day Pro Trial",
+                      "Book Three Hardcover Textbook Collector's Edition (All Add-Ons + 30-Day Pro Trial)",
                       "$49.99"
                     )
                   }
-                  className="px-4 py-2 rounded-lg border border-[#ffd147]/50 bg-amber-950/50 text-[#ffe066] font-mono text-xs font-bold uppercase tracking-wider hover:bg-amber-900/60 cursor-pointer"
+                  title="Click to reserve Book Three Hardcover Textbook"
+                  className="relative group cursor-pointer"
                 >
-                  Hardcover ($49.99)
-                </button>
-              </div>
-            </div>
+                  <div className="absolute -inset-3 rounded-2xl bg-gradient-to-tr from-purple-500/30 via-[#ffd147]/20 to-cyan-400/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
-                <div className="font-mono text-purple-300 font-bold uppercase">Part I &bull; 4D Hedonic Surface</div>
-                <p className="text-slate-300 leading-relaxed">
-                  Models asset identity, certified grade (0.5–10.0), hedonic census scarcity vectors, and macro time coordinates across 1.24M+ priced issues.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
-                <div className="font-mono text-purple-300 font-bold uppercase">Part II &bull; Exchange &amp; Bank Rules</div>
-                <p className="text-slate-300 leading-relaxed">
-                  Documents funded training balances, strict confirmed-close settlement, bank collateral ratios, and zero-synthetic-evidence rules.
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
-                <div className="font-mono text-purple-300 font-bold uppercase">Part III &bull; Institutional Desk Ops</div>
-                <p className="text-slate-300 leading-relaxed">
-                  Covers firm AUM allocation, ticket governance, margin haircuts, and sovereign custody ledgers for competitive desk play.
-                </p>
+                  <div className="relative flex items-stretch transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.015]">
+                    <div className="relative w-72 sm:w-80 aspect-[2/3] rounded-l-md rounded-r-xl overflow-hidden book-rim-gold shadow-[0_28px_65px_rgba(0,0,0,0.92)] bg-[#060c1a]">
+                      <img
+                        src="/brand/panel-profits-book-cover.jpg"
+                        alt="Panel Profits: Empirical Valuation & Official Exchange Game Manual by Gregory D. Goyins — Book Three Hardcover"
+                        className="w-full h-full object-cover block brightness-90 contrast-110"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#080514]/90 via-[#080514]/25 to-transparent pointer-events-none" />
+                      <div className="absolute bottom-5 left-4 right-4 text-center space-y-1 pointer-events-none">
+                        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-purple-300 font-bold">
+                          Volume III &bull; Game &amp; Valuation Manual
+                        </div>
+                        <div className="text-sm font-serif font-bold text-white leading-snug">
+                          Empirical Valuation &amp; Exchange Rules
+                        </div>
+                      </div>
+                      <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/55 via-white/10 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.12] opacity-60 group-hover:opacity-90 transition-opacity pointer-events-none" />
+                    </div>
+                    <div
+                      className="w-2.5 my-1.5 rounded-r-sm shrink-0 shadow-inner"
+                      style={{
+                        background:
+                          "repeating-linear-gradient(90deg, #e7d9b9 0px, #cbb992 1px, #f4ead2 2px)",
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-mono uppercase tracking-widest text-purple-200">
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-purple-400/50">
+                      Digital $9.99
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-[#00ff66]/50 text-[#8affb8]">
+                      Paperback $19.99
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-[#060b14]/85 border border-[#ffd147]/70 text-[#ffe066]">
+                      Hardcover $49.99
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
