@@ -6,10 +6,10 @@ import { isAdminEmail } from "@/lib/auth/admin";
  * The product is members-only. Everything requires a verified account EXCEPT the marketing/public surface below.
  * Unauthenticated requests are turned away here, before any page renders or any database query runs.
  */
-const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images"];
+const PUBLIC_STANDALONE = ["/beta", "/donate", "/book", "/podcasts", "/book-pages", "/brand", "/images", "/comics", "/market"];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
 const PUBLIC_LEAD = ["/"];
-const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest"]; // sitemap.xml is members-only too (it lists private pages)
+const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest", "/sitemap.xml"];
 // Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
 const PUBLIC_API = [
   "/api/leads/submit",
@@ -38,8 +38,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Sniper is disabled" }, { status: 410 });
   }
 
-  // Public marketing surface: no session work at all.
-  if (PUBLIC_LEAD.includes(path) || under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || under(path, PUBLIC_API)) {
+  // Public marketing, SEO catalog, & crawler surface: no session work at all.
+  if (
+    PUBLIC_LEAD.includes(path) ||
+    under(path, PUBLIC_STANDALONE) ||
+    PUBLIC_EXACT.includes(path) ||
+    path.startsWith("/sitemap/") ||
+    under(path, PUBLIC_API)
+  ) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 

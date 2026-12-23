@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /beta
-Allow: /book
-Allow: /podcasts
-Allow: /donate
-Disallow: /
