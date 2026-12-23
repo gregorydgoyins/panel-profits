@@ -488,7 +488,7 @@ export const CORE_COMIC_SIGNALS = COMPREHENSIVE_COMIC_SIGNALS;
 // CBR and similar outlets also publish broad film, television, anime, and
 // celebrity pieces. Those stories need an explicit comic/market signal in the
 // item itself before they enter the market wire.
-const ISSUE_OR_RELEASE_SIGNAL = /(?:#\s*\d+|\b(?:issue|series|volume|omnibus|graphic novel|comic book|comic|manga|webtoon|variant cover|solicit|publisher|creator|writer|artist|auction|grading|cgc|cbcs|key issue)\b)/i;
+const ISSUE_OR_RELEASE_SIGNAL = /(?:#\s*\d+|\b(?:issue|series|volume|omnibus|graphic novel|comic book|comic|manga|webtoon|variant cover|solicit|publisher|creator|writer|artist|auction|grading|cgc|cbcs|key issues?)\b)/i;
 
 // 5. Studio Corporate Equities & Financial Metrics
 const COMPANY_TERMS = /disney|warner bros|warner discovery|wbd|sony pictures|universal|paramount|skydance|marvel entertainment/i;
@@ -533,7 +533,10 @@ export function isRelevantComicStory(
     return false;
   }
 
-  const headlineHasComicSignal = COMPREHENSIVE_COMIC_SIGNALS.test(headline) || ISSUE_OR_RELEASE_SIGNAL.test(headline);
+  const headlineHasComicSignal =
+    COMPREHENSIVE_COMIC_SIGNALS.test(headline) ||
+    ISSUE_OR_RELEASE_SIGNAL.test(headline) ||
+    ADAPTATION_ACTOR_REGEX.test(headline);
 
   // 2. Dedicated sources still need an explicit comic or market angle. The
   // source name alone must never turn unrelated entertainment into comic news.
@@ -584,6 +587,7 @@ export function evaluateArticleQuality(
   const hasSignal =
     COMPREHENSIVE_COMIC_SIGNALS.test(headline) ||
     ISSUE_OR_RELEASE_SIGNAL.test(headline) ||
+    ADAPTATION_ACTOR_REGEX.test(headline) ||
     (COMPANY_TERMS.test(combined) && FINANCIAL_TERMS.test(combined));
 
   if (!hasSignal) {

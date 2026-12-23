@@ -22,7 +22,7 @@ describe("members-only gate", () => {
   });
 
   it("turns anonymous page requests away to /sign-in without touching Supabase", async () => {
-    for (const p of ["/wiki", "/wiki/abc", "/comics/1", "/equities", "/market", "/account"]) {
+    for (const p of ["/portfolio-audit", "/watchlist", "/screeners", "/bin-radar", "/account", "/admin/beta-feedback"]) {
       const res = await proxy(req(p));
       expect(res.status, p).toBe(307);
       expect(new URL(res.headers.get("location")!).pathname, p).toBe("/sign-in");
@@ -38,7 +38,7 @@ describe("members-only gate", () => {
   });
 
   it("keeps the public surface open with no session work", async () => {
-    for (const p of ["/", "/beta", "/book", "/book/ch-4", "/podcasts", "/donate", "/sign-in", "/sign-up", "/auth/callback", "/robots.txt",
+    for (const p of ["/", "/wiki", "/wiki/abc", "/comics/1", "/equities", "/market", "/beta", "/book", "/book/ch-4", "/podcasts", "/donate", "/sign-in", "/sign-up", "/auth/callback", "/robots.txt",
       "/api/leads/submit", "/api/checkout/create-session"]) {
       const res = await proxy(req(p));
       expect(res.status, p).toBe(200);
@@ -53,7 +53,7 @@ describe("members-only gate", () => {
 
   it("rejects a forged/expired auth cookie (session does not verify)", async () => {
     getSessionUser.mockResolvedValue({ response: NextResponse.next(), user: null });
-    const res = await proxy(req("/wiki", { cookie: true }));
+    const res = await proxy(req("/account", { cookie: true }));
     expect(res.status).toBe(307);
     const api = await proxy(req("/api/comics/search", { cookie: true }));
     expect(api.status).toBe(401);
@@ -61,7 +61,7 @@ describe("members-only gate", () => {
 
   it("admits a verified user", async () => {
     getSessionUser.mockResolvedValue({ response: NextResponse.next(), user: { id: "u1" } });
-    const res = await proxy(req("/wiki", { cookie: true }));
+    const res = await proxy(req("/account", { cookie: true }));
     expect(res.status).toBe(200);
   });
 
