@@ -47,6 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#f43f5e",
     children: [
       { href: "/collection", label: "Overview", icon: BriefcaseBusiness },
+      { href: "/portfolio-audit", label: "Scarcity Audit", icon: ClipboardList },
       { href: "/watchlist", label: "Watchlist", icon: Bookmark },
       { href: "/diary", label: "Diary", icon: FileText },
     ],
@@ -58,6 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#38bdf8",
     children: [
       { href: "/market", label: "Markets Overview", icon: BarChart3 },
+      { href: "/screeners", label: "Supply Screeners", icon: BarChart3 },
       { href: "/equities", label: "Equities Trading Floor", icon: Activity },
       { href: "/assets", label: "16 Asset Surfaces", icon: BriefcaseBusiness },
       { href: "/telemetry", label: "Barometers & Clocks", icon: Activity },
