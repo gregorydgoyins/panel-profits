@@ -168,6 +168,8 @@ $$S_i = \min\left(100, \; \max\left(1, \; \text{round}\left(100 - 16 \cdot \log_
 $$\text{Weighted Scarcity Score} = \frac{\sum_i S_i \cdot V_i}{\sum_i V_i}$$
 
 ### 4. Exchange Derivatives, Credit & Telemetry Rules (`lib/assets/`)
+*(See [Exchange, Derivatives & Market Telemetry Simulation Rules](EXCHANGE_AND_DERIVATIVES_SIM_RULES.md) for the complete mathematical specification of options, futures, bonds, indices, and order-book telemetry.)*
+
 Panel Profits' exchange simulation layer (`option-chain.ts`, `canon-params.ts`) prices standardized equity derivatives and institutional debt using:
 - **Option Expiries & Annualization:** Monthly 3rd-Friday OCC-style expirations (`<ROOT>-<YYMMDD><C|P><STRIKE>`), contract multiplier $Q = 100$, round lot `100`, and $A = 252$ trading turns per year.
 - **Black-Scholes Pricing with Effective Volatility ($\sigma_{\text{eff}}$):** Combines underlying equity volatility with live entity-graph news catalyst shocks across `OPEN`, `THIN`, `STRESSED`, and `LOCKED` liquidity regimes.
