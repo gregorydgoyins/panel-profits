@@ -64,7 +64,7 @@ export default function BinRadarPage() {
         }
       }
       if (active) setLoading(false);
-    }, 200);
+    }, 300);
 
     return () => {
       active = false;

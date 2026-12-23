@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
 import { SupplyTearSheet } from "@/components/SupplyTearSheet";
 import {
   Award,
@@ -183,42 +182,33 @@ export default function ScreenersPage() {
     async function fetchScreener() {
       setLoading(true);
       setError(null);
-      const eraParam = selectedEra === "All Eras" ? null : selectedEra;
-
-      if (activeTab === "arbitrage") {
-        const { data, error: rpcErr } = await supabase.rpc("screen_grading_arbitrage", {
-          p_era: eraParam,
-          p_max_raw_price: binRadar ? 50 : null,
-          p_limit: 50,
+      try {
+        const params = new URLSearchParams({
+          tab: activeTab,
+          era: selectedEra,
+          binRadar: String(binRadar),
         });
+        const resp = await fetch(`/api/supply/screeners?${params.toString()}`);
+        const payload = (await resp.json().catch(() => ({}))) as {
+          rows?: unknown[];
+          error?: string;
+        };
         if (!active) return;
-        if (rpcErr) setError(rpcErr.message);
-        else setArbitrageRows((data as GradingArbitrageRow[]) || []);
-      } else if (activeTab === "mispricing") {
-        const { data, error: rpcErr } = await supabase.rpc("screen_edition_mispricings", {
-          p_era: eraParam,
-          p_limit: 50,
-        });
-        if (!active) return;
-        if (rpcErr) setError(rpcErr.message);
-        else setMispricingRows((data as EditionMispricingRow[]) || []);
-      } else if (activeTab === "sleepers") {
-        const { data, error: rpcErr } = await supabase.rpc("screen_condition_sleepers", {
-          p_era: eraParam,
-          p_max_98_yield_pct: 35,
-          p_limit: 50,
-        });
-        if (!active) return;
-        if (rpcErr) setError(rpcErr.message);
-        else setSleeperRows((data as ConditionSleeperRow[]) || []);
-      } else if (activeTab === "bluechip") {
-        const { data, error: rpcErr } = await supabase.rpc("screen_cross_era_index", {
-          p_era: eraParam,
-          p_limit: 50,
-        });
-        if (!active) return;
-        if (rpcErr) setError(rpcErr.message);
-        else setBluechipRows((data as CrossEraIndexRow[]) || []);
+        if (!resp.ok) {
+          setError(payload.error || `HTTP ${resp.status}`);
+        } else if (activeTab === "arbitrage") {
+          setArbitrageRows((payload.rows as GradingArbitrageRow[]) || []);
+        } else if (activeTab === "mispricing") {
+          setMispricingRows((payload.rows as EditionMispricingRow[]) || []);
+        } else if (activeTab === "sleepers") {
+          setSleeperRows((payload.rows as ConditionSleeperRow[]) || []);
+        } else if (activeTab === "bluechip") {
+          setBluechipRows((payload.rows as CrossEraIndexRow[]) || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to load screener");
+        }
       }
       if (active) setLoading(false);
     }
