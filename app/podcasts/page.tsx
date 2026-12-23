@@ -780,8 +780,8 @@ export default function PodcastsPage() {
   const [previewSurface, setPreviewSurface] = useState<"banner" | "card">("banner");
   const [playerMode, setPlayerMode] = useState<"video" | "audio">("audio");
   const [selectedCollection, setSelectedCollection] = useState<
-    "all" | PodcastCollection
-  >("all");
+    "latest" | "all" | PodcastCollection
+  >("latest");
   const [heroShowcaseSeason, setHeroShowcaseSeason] = useState<"season-1" | "season-2">("season-1");
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [previewedIds, setPreviewedIds] = useState<string[]>([]);
@@ -1149,8 +1149,17 @@ export default function PodcastsPage() {
   const season2Count = EPISODES.filter((e) => e.collection === "season-2").length;
   const specialsCount = EPISODES.filter((e) => e.collection === "specials").length;
 
+  const latestByShow = (["season-1", "season-2", "specials"] as const)
+    .map((col) => {
+      const list = EPISODES.filter((ep) => ep.collection === col);
+      return list[list.length - 1];
+    })
+    .filter(Boolean);
+
   const filteredEpisodes =
-    selectedCollection === "all"
+    selectedCollection === "latest"
+      ? latestByShow
+      : selectedCollection === "all"
       ? EPISODES
       : EPISODES.filter((ep) => ep.collection === selectedCollection);
 
@@ -1871,10 +1880,11 @@ export default function PodcastsPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 {(
                   [
-                    { key: "all", label: `All (${EPISODES.length})` },
+                    { key: "latest", label: `Latest by Show (${latestByShow.length})` },
                     { key: "season-1", label: `Season 1 (${season1Count})` },
                     { key: "season-2", label: `Season 2 (${season2Count})` },
                     { key: "specials", label: `Specials (${specialsCount})` },
+                    { key: "all", label: `Full Archive (${EPISODES.length})` },
                   ] as const
                 ).map((tab) => (
                   <button

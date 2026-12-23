@@ -2,65 +2,65 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Mail, CheckCircle2, BookOpen, ArrowRight } from "lucide-react";
+import { Mail, CheckCircle2, ArrowRight, Mic } from "lucide-react";
 
-const SEASON_1_ROADMAP = [
+const LATEST_BY_SHOW = [
   {
-    ep: "Ep. 01",
-    era: "Platinum & Golden (< 1945)",
-    title: "3.5%–5.76% Survival & Pulp Attrition",
+    show: "The Four-Color Vault · Season 1",
+    ep: "S1 · EP 24",
+    tieIn: "Book One · Chapters 1–24 Finale",
+    title: "The Final Assertion: Measuring Comics Against Comics",
     summary:
-      "How WWII paper drives and 90%–92% post-sale attrition forged the CE70 sovereign keys (Action #1, Detective #27).",
+      "Marcus Vance and Dr. Elena Rostovo close Season 1 with the six native laws of comic valuation, the CE70 Sovereign Index, PPIX 100, and the Five-Pillar Final Assertion.",
     href: "/market/silver-age-keys",
+    linkLabel: "View Silver Age & CE70 Keys",
+    secondaryHref: "/book#book-one",
+    secondaryLabel: "Book One",
   },
   {
-    ep: "Ep. 02",
-    era: "Atomic & Silver (1946–1969)",
-    title: "Newsstand Spinner Racks & The 0.35% 9.8 Pool",
+    show: "The Four-Color Vault · Season 2",
+    ep: "S2 · EP 08",
+    tieIn: "Book Two · Institutional Financial Civilization",
+    title: "Inside the Machine: How Twenty-Five Firms Move a Crash",
     summary:
-      "Why 44% wholesale returns and 80% attrition leave Silver Age 9.8s structurally scarce across 115 CGC slots.",
-    href: "/market/silver-age-keys",
+      "How 25 institutional firms across five tiers navigate thin-float squeezes, crisis-day escalation chains, and Tier 1 capital adequacy under dual shocks.",
+    href: "/equities",
+    linkLabel: "Open Equities Trading Floor",
+    secondaryHref: "/book#book-two",
+    secondaryLabel: "Book Two",
   },
   {
-    ep: "Ep. 03",
-    era: "Bronze Age (1970–1983)",
-    title: "The 1973 Direct Market Inflection",
+    show: "The Four-Color Vault · Special Broadcasts",
+    ep: "SPECIAL 05",
+    tieIn: "Book Three · Empirical Valuation & Underwriting",
+    title: "The Raw-to-Slab Arb: Markov Grading Odds & Margin of Safety",
     summary:
-      "Direct non-returnable distribution (R = 0%) vs. 48% newsstand pulping, plus early Mark Jewelers & Whitman packs.",
-    href: "/market/bronze-age-keys",
+      "Walkthrough of raw-to-slab replacement cost underwriting, CGC 115-slot census transition odds, and conservative bin-buying thresholds.",
+    href: "/comics/4991236",
+    linkLabel: "Inspect ASM #252 Tear Sheet",
+    secondaryHref: "/screeners",
+    secondaryLabel: "Supply Screeners",
   },
   {
-    ep: "Ep. 04",
-    era: "Copper Age (1984–1991)",
-    title: "Canadian Price Variants & Newsstand Multipliers",
+    show: "Panel Profits Quantitative Briefing",
+    ep: "QUANT · EP 04",
+    tieIn: "Book Four · Supply Physics & Derivatives Manual",
+    title: "Comic Derivatives: Forward Carry, Options & Market Regimes",
     summary:
-      "Decomposing ASM #252 (470,527 parent print run) across Direct (58%), Newsstand (42%), CPV (4.9%), and Mark Jewelers (1.5%).",
-    href: "/market/canadian-price-variants",
-  },
-  {
-    ep: "Ep. 05",
-    era: "Modern & Independent (1992–2016)",
-    title: "The Grading EV Playbook vs. Naive Subtraction",
-    summary:
-      "Why Invincible #87 (9.5% 9.8 yield) and Spider-Verse #6 (8.3% yield) punish raw buyers who ignore conditional Near-Mint+ odds.",
-    href: "/market/raw-grading-arbitrage",
-  },
-  {
-    ep: "Ep. 06",
-    era: "Post-Modern & Derivatives (2017–Present)",
-    title: "CE70, PPIX 100, Volatility ($VPP) & Options/Futures",
-    summary:
-      "Reading market regimes, forward cost-of-carry curves, and 30-day event options around theatrical catalysts.",
-    href: "/screeners",
+      "Translating 9-era survival rates and Newsstand/CPV channel multipliers into 3M/6M/12M forward carry curves, 30-day event options, and $VPP volatility regimes.",
+    href: "/market/copper-age-keys",
+    linkLabel: "Explore Copper Age Keys",
+    secondaryHref: "/book#book-four",
+    secondaryLabel: "Book Four",
   },
 ];
 
 const ERA_OPTIONS = [
-  "All Nine Eras & Quantitative Playbook",
-  "Golden & Silver Age Keys (< 1970)",
-  "Bronze & Copper Age Newsstands / CPVs (1970–1991)",
-  "Modern & Independent Grading EV Flips (1992–2016)",
-  "Comic Derivatives, Options & Indices (CE70 / PPIX)",
+  "All Shows & Quantitative Briefings",
+  "The Four-Color Vault · Season 1 (Historical Eras)",
+  "The Four-Color Vault · Season 2 (Exchange Civilization)",
+  "Special Broadcasts (Grading EV & Attrition Math)",
+  "Quantitative Briefing (Book 4 & Derivatives)",
 ];
 
 export function PodcastRoadmapAndSignup() {
@@ -98,56 +98,8 @@ export function PodcastRoadmapAndSignup() {
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 mt-12 space-y-10">
-      {/* Season 1 Manuscript-Driven Episode Roadmap */}
-      <div className="rounded-3xl border border-emerald-500/25 bg-[#060d18]/75 backdrop-blur-xl p-6 sm:p-8 shadow-2xl">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5 mb-6">
-          <div>
-            <div className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
-              Manuscript-Synchronized Curriculum
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">
-              Season 1 Episode Roadmap: Nine Eras &amp; Quantitative Rules
-            </h2>
-          </div>
-          <Link
-            href="/book"
-            className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber-300 hover:text-amber-200"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Read Companion Manuscript</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SEASON_1_ROADMAP.map((item) => (
-            <Link
-              key={item.ep}
-              href={item.href}
-              className="group rounded-2xl border border-white/10 bg-[#040914]/80 p-5 hover:border-emerald-400/50 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest mb-2">
-                  <span className="text-emerald-400 font-bold">{item.ep}</span>
-                  <span className="text-slate-400">{item.era}</span>
-                </div>
-                <h3 className="text-base font-serif font-bold text-white group-hover:text-emerald-300 transition-colors mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {item.summary}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-emerald-300">
-                <span>Explore Live Data Hub</span>
-                <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Interactive Episode Alerts & Show Notes Signup */}
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 mt-12 space-y-8">
+      {/* Interactive Episode Alerts & Show Notes Signup (Directly Above Lineup) */}
       <div className="rounded-3xl border border-cyan-400/30 bg-[#040d18]/85 backdrop-blur-xl p-6 sm:p-8 shadow-2xl max-w-3xl mx-auto">
         <div className="text-center mb-6">
           <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-300 font-bold">
@@ -157,7 +109,7 @@ export function PodcastRoadmapAndSignup() {
             Get New Episode Alerts &amp; Show Notes
           </h3>
           <p className="text-xs sm:text-sm text-slate-300 mt-1.5">
-            Receive new Season 1 episode drops, downloadable 115-slot census tear sheets, and show notes straight from the Panel Profits manuscript.
+            Receive new episode drops across all four Panel Profits shows, downloadable 115-slot census tear sheets, and show notes.
           </p>
         </div>
 
@@ -210,6 +162,66 @@ export function PodcastRoadmapAndSignup() {
             </button>
           </form>
         )}
+      </div>
+
+      {/* Latest Episodes by Show (Focused Lineup) */}
+      <div className="rounded-3xl border border-emerald-500/25 bg-[#060d18]/75 backdrop-blur-xl p-6 sm:p-8 shadow-2xl">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+          <div>
+            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+              <Mic className="h-3.5 w-3.5" />
+              <span>Current Broadcast Lineup</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">
+              Latest Episodes by Show
+            </h2>
+          </div>
+          <span className="text-xs font-mono text-slate-400">
+            4 Active Shows · Latest Episode Per Series
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {LATEST_BY_SHOW.map((item) => (
+            <div
+              key={item.ep}
+              className="rounded-2xl border border-white/10 bg-[#040914]/85 p-5 flex flex-col justify-between hover:border-emerald-400/50 transition-all"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-widest mb-1.5">
+                  <span className="text-emerald-400 font-bold">{item.show}</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold">
+                    {item.ep}
+                  </span>
+                </div>
+                <div className="text-[11px] font-mono text-cyan-300 mb-2">
+                  {item.tieIn}
+                </div>
+                <h3 className="text-base font-serif font-bold text-white mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {item.summary}
+                </p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3 text-[11px] font-mono">
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 font-semibold"
+                >
+                  <span>{item.linkLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={item.secondaryHref}
+                  className="text-slate-400 hover:text-amber-300"
+                >
+                  {item.secondaryLabel}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
