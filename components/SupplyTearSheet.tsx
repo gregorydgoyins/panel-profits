@@ -3,14 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
+import { PriceTimelineChart } from "@/components/PriceTimelineChart";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import {
   Activity,
   AlertTriangle,
   BookOpen,
   Calculator,
+  Check,
   Layers,
   Receipt,
   Scale,
+  Share2,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
@@ -176,6 +180,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
   const [bibSpecs, setBibSpecs] = useState<Record<string, unknown> | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [diamondCode, setDiamondCode] = useState<string | null>(null);
+  const [editionPool98, setEditionPool98] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [rpcWarning, setRpcWarning] = useState<string | null>(null);
@@ -188,6 +193,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
   const [evResult, setEvResult] = useState<EvSimulationResponse | null>(null);
   const [evLoading, setEvLoading] = useState(false);
   const [evError, setEvError] = useState<string | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -317,6 +323,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         diamond_code: mvRow.diamond_code,
         market_asset_id: mvRow.market_asset_id,
       };
+      setEditionPool98(pool98);
       setSummary(sumObj);
 
       if (
@@ -475,6 +482,33 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <WatchlistButton
+            issueId={summary.issue_id}
+            defaultRawPrice={summary.avg_raw_price}
+            default98Price={summary.avg_cgc_98_price}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const shareUrl = `${window.location.origin}/api/og/issue/${summary.issue_id}`;
+              navigator.clipboard?.writeText(shareUrl);
+              setCopiedShare(true);
+              setTimeout(() => setCopiedShare(false), 1500);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-slate-500 transition-colors"
+          >
+            {copiedShare ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="text-emerald-300">Copied OG Link</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5" />
+                <span>Copy Share Card Link</span>
+              </>
+            )}
+          </button>
           <span
             className={`rounded-md border px-2.5 py-1 text-xs font-semibold tracking-wider uppercase ${tierBadgeClass(
               summary.scarcity_tier
@@ -593,6 +627,13 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
           })}
         </div>
       </div>
+
+      {/* Price vs. Census Timeline Chart */}
+      <PriceTimelineChart
+        issueId={summary.issue_id}
+        effectiveCgc98={summary.effective_cgc_98}
+        theoretical98Pool={editionPool98}
+      />
 
       {/* Interactive CGC Submission EV Simulator + 115-Slot Matrix */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">

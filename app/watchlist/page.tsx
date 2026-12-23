@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser, getWatchlistItems } from "@/lib/account/queries";
 import { WatchlistManager } from "@/components/watchlist/watchlist-manager";
+import { TargetPriceWatchlist } from "@/components/watchlist/TargetPriceWatchlist";
 
 export const metadata = {
   title: "Watchlist | Panel Profits",
@@ -34,6 +35,8 @@ export default async function WatchlistPage({
           Real-time market monitoring for priority issues across the 3.48M catalog.
         </p>
       </div>
+
+      <TargetPriceWatchlist userId={user.id} />
 
       <WatchlistManager
         items={result.items}

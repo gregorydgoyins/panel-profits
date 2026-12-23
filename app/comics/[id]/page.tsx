@@ -148,7 +148,9 @@ export async function generateMetadata({ params }: ComicDetailPageProps) {
     : "FMV, CGC Census & Comps";
   const title = `${series} ${issue}${variant}${year} — ${titleSuffix} | Panel Profits`;
   const description = `Verified secondary-market comp ledger,${fmvText}${cgcText} Diamond print run float analysis, creator provenance, and institutional underwriting for ${series} ${issue}${variant}${year} (${publisher}).`;
+  const ogImageUrl = `https://comicbookstockexchange.com/api/og/issue/${comic.id}`;
   const coverImage =
+    ogImageUrl ||
     comic.cover_url ||
     (isSsb01
       ? "https://static.wikia.nocookie.net/marveldatabase/images/9/99/Silver_Surfer_Black_Vol_1_1.jpg"

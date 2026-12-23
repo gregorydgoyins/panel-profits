@@ -60,6 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
     children: [
       { href: "/market", label: "Markets Overview", icon: BarChart3 },
       { href: "/screeners", label: "Supply Screeners", icon: BarChart3 },
+      { href: "/bin-radar", label: "Show & Bin Radar", icon: Search },
       { href: "/equities", label: "Equities Trading Floor", icon: Activity },
       { href: "/assets", label: "16 Asset Surfaces", icon: BriefcaseBusiness },
       { href: "/telemetry", label: "Barometers & Clocks", icon: Activity },
