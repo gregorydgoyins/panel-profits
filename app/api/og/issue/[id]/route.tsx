@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { createClient } from "@supabase/supabase-js";
 import { resolveSupabaseConfig } from "@/lib/supabase/config";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 function deriveScarcityTier(surviving: number | null | undefined): string {
   if (surviving === null || surviving === undefined) return "UNRATED";
@@ -125,7 +125,7 @@ export async function GET(
                   textTransform: "uppercase",
                 }}
               >
-                COMICBOOKSTOCKEXCHANGE.COM • {era} ERA
+                {`COMICBOOKSTOCKEXCHANGE.COM • ${era} ERA`}
               </span>
               <span
                 style={{
@@ -144,17 +144,18 @@ export async function GET(
 
             <div
               style={{
+                display: "flex",
                 fontSize: "52px",
                 fontWeight: 800,
                 lineHeight: 1.1,
                 color: "#FFFFFF",
               }}
             >
-              {series} {issueNum} {year}
+              {`${series} ${issueNum} ${year}`.trim()}
             </div>
 
-            <div style={{ fontSize: "22px", color: "#94A3B8" }}>
-              Edition Scope: {scope} • Issue #{id}
+            <div style={{ display: "flex", fontSize: "22px", color: "#94A3B8" }}>
+              {`Edition Scope: ${scope} • Issue #${id}`}
             </div>
           </div>
 

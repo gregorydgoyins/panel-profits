@@ -14,6 +14,8 @@ const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest"]; /
 const PUBLIC_API = [
   "/api/leads/submit",
   "/api/checkout/create-session",
+  // Public shareable OpenGraph social trading cards for social crawlers
+  "/api/og",
   // The public homepage's asset-market rail is read-only and must hydrate
   // for anonymous visitors. Mutating asset routes remain protected below.
   "/api/asset/ticker",
@@ -37,7 +39,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Public marketing surface: no session work at all.
-  if (PUBLIC_LEAD.includes(path) || under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || PUBLIC_API.includes(path)) {
+  if (PUBLIC_LEAD.includes(path) || under(path, PUBLIC_STANDALONE) || PUBLIC_EXACT.includes(path) || under(path, PUBLIC_API)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
