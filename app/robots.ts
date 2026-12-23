@@ -1,11 +1,18 @@
 import type { MetadataRoute } from "next";
 
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
+function resolveRenderBaseUrl(): string {
+  const envSite = process.env.NEXT_PUBLIC_SITE_URL?.includes("onrender.com")
+    ? process.env.NEXT_PUBLIC_SITE_URL
+    : undefined;
+  return (
     process.env.RENDER_EXTERNAL_URL ||
-    "https://comicbookstockexchange.com"
+    envSite ||
+    "https://panel-profits.onrender.com"
   ).replace(/\/$/, "");
+}
+
+export default function robots(): MetadataRoute.Robots {
+  const baseUrl = resolveRenderBaseUrl();
 
   return {
     rules: [
