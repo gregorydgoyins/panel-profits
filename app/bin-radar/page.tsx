@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
 import { BookOpen, Flame, Radar, Search, ShieldAlert } from "lucide-react";
 
 type PresetKey = "under25" | "copper_newsstand" | "low_yield_modern";
@@ -43,34 +42,28 @@ export default function BinRadarPage() {
       setLoading(true);
       setError(null);
 
-      let q = supabase
-        .from("panel_profits_scarcity_roi_mv5")
-        .select(
-          "issue_id, series, issue_number, publication_year, era_name, edition_scope, cover_url, avg_raw_price, avg_cgc_98_price, cgc_98_grade_yield_pct, net_98_grading_spread_usd"
-        )
-        .not("avg_cgc_98_price", "is", null)
-        .order("net_98_grading_spread_usd", { ascending: false })
-        .limit(30);
-
-      const trimmed = query.trim();
-      if (trimmed.length >= 2) {
-        q = q.ilike("series", `%${trimmed}%`);
-      } else if (preset === "under25") {
-        q = q.lte("avg_raw_price", 25).gt("net_98_grading_spread_usd", 0);
-      } else if (preset === "copper_newsstand") {
-        q = q.eq("era_name", "Copper").eq("edition_scope", "NEWSSTAND");
-      } else if (preset === "low_yield_modern") {
-        q = q.eq("era_name", "Modern").lte("cgc_98_grade_yield_pct", 35);
+      try {
+        const params = new URLSearchParams({
+          query: query.trim(),
+          preset,
+        });
+        const resp = await fetch(`/api/supply/bin-radar?${params.toString()}`);
+        const payload = (await resp.json().catch(() => ({}))) as {
+          rows?: BinRadarRow[];
+          error?: string;
+        };
+        if (!active) return;
+        if (!resp.ok) {
+          setError(payload.error || `HTTP ${resp.status}`);
+        } else {
+          setRows(payload.rows || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Failed to load Bin Radar");
+        }
       }
-
-      const { data, error: qErr } = await q;
-      if (!active) return;
-      if (qErr) {
-        setError(qErr.message);
-      } else {
-        setRows((data as BinRadarRow[]) || []);
-      }
-      setLoading(false);
+      if (active) setLoading(false);
     }, 200);
 
     return () => {

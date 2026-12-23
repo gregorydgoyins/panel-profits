@@ -16,6 +16,8 @@ const PUBLIC_API = [
   "/api/checkout/create-session",
   // Public shareable OpenGraph social trading cards for social crawlers
   "/api/og",
+  // Single-issue supply tear sheet endpoint (used on public /comics/[id] pages)
+  "/api/supply/tear-sheet",
   // The public homepage's asset-market rail is read-only and must hydrate
   // for anonymous visitors. Mutating asset routes remain protected below.
   "/api/asset/ticker",
@@ -23,12 +25,103 @@ const PUBLIC_API = [
   "/api/equity/ticker",
 ];
 
+const BLOCKED_SCRAPER_UAS = [
+  "python-requests",
+  "curl/",
+  "scrapy",
+  "wget",
+  "go-http-client",
+];
+
+const ALLOWED_SEARCH_BOTS = ["googlebot", "bingbot", "slurp", "duckduckbot"];
+
+// In-memory sliding-window IP rate limiter (per-minute timestamps)
+const rateWindowMap = new Map<string, number[]>();
+
+function checkRateLimit(
+  ip: string,
+  bucket: string,
+  limitPerMin: number
+): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const windowMs = 60_000;
+  const key = `${bucket}:${ip}`;
+  const existing = rateWindowMap.get(key) || [];
+  const recent = existing.filter((ts) => now - ts < windowMs);
+
+  if (recent.length >= limitPerMin) {
+    const oldest = recent[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - oldest)) / 1000));
+    rateWindowMap.set(key, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  rateWindowMap.set(key, recent);
+
+  // Prevent unbounded map growth
+  if (rateWindowMap.size > 10_000) {
+    for (const [k, vals] of rateWindowMap.entries()) {
+      if (vals.length === 0 || now - vals[vals.length - 1] >= windowMs) {
+        rateWindowMap.delete(k);
+      }
+    }
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function getClientIp(request: NextRequest): string {
+  const fwd = request.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return request.headers.get("x-real-ip") || "unknown";
+}
+
 const under = (path: string, bases: string[]) => bases.some((b) => path === b || path.startsWith(b + "/"));
 
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   const path = request.nextUrl.pathname;
   requestHeaders.set("x-panel-profits-path", path);
+
+  const ua = (request.headers.get("user-agent") || "").toLowerCase();
+  const isSearchBot = ALLOWED_SEARCH_BOTS.some((b) => ua.includes(b));
+  const isProtectedSurface =
+    under(path, ["/comics"]) || under(path, ["/api"]);
+
+  // Block aggressive headless scraper User-Agents across /comics/* and /api/*
+  if (
+    isProtectedSurface &&
+    !isSearchBot &&
+    BLOCKED_SCRAPER_UAS.some((bad) => ua.includes(bad))
+  ) {
+    return NextResponse.json(
+      { error: "Automated scraping is not permitted" },
+      { status: 403 }
+    );
+  }
+
+  // Sliding-window rate limiting: 20 req/min on /api/og/*, 60 req/min on /comics/* and /api/*
+  if (!isSearchBot) {
+    const ip = getClientIp(request);
+    if (under(path, ["/api/og"])) {
+      const rl = checkRateLimit(ip, "og", 20);
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded" },
+          { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+        );
+      }
+    } else if (isProtectedSurface) {
+      const rl = checkRateLimit(ip, "api_comics", 60);
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded" },
+          { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+        );
+      }
+    }
+  }
 
   // Sniper is an unfinished test: hard-disabled everywhere (pages, API, cron) unless explicitly re-enabled.
   if (

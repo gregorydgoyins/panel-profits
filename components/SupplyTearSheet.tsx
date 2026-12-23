@@ -2,8 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
-import { PriceTimelineChart } from "@/components/PriceTimelineChart";
+import {
+  PriceTimelineChart,
+  type MonthlyObsRow,
+  type TimelinePoint,
+} from "@/components/PriceTimelineChart";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import {
   Activity,
@@ -181,6 +184,8 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [diamondCode, setDiamondCode] = useState<string | null>(null);
   const [editionPool98, setEditionPool98] = useState<number | null>(null);
+  const [timelineData, setTimelineData] = useState<TimelinePoint[]>([]);
+  const [monthlyObsData, setMonthlyObsData] = useState<MonthlyObsRow[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [rpcWarning, setRpcWarning] = useState<string | null>(null);
@@ -198,45 +203,6 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
   useEffect(() => {
     let active = true;
 
-    async function loadSupplementaryData(sumObj: TearSheetSummary) {
-      // 1. Sibling editions sharing (series, issue_number, publication_year)
-      const { data: sibData } = await supabase
-        .from("panel_profits_scarcity_roi_mv5")
-        .select(
-          "issue_id, edition_scope, variant, edition_allocated_gross, edition_theoretical_98_pool, avg_cgc_98_price"
-        )
-        .eq("series", sumObj.series)
-        .eq("issue_number", sumObj.issue_number)
-        .eq("publication_year", sumObj.publication_year)
-        .order("edition_allocated_gross", { ascending: true });
-
-      if (active && sibData) {
-        setSiblings(sibData as SiblingEditionRow[]);
-      }
-
-      // 2. Cover art, diamond_code, bibliographic_specs & verified_sales_ledger from comics_market
-      const marketLookupId = sumObj.market_asset_id || sumObj.issue_id;
-      const { data: cmData } = await supabase
-        .from("comics_market")
-        .select("cover_url, diamond_code, bibliographic_specs, verified_sales_ledger")
-        .eq("asset_id", marketLookupId)
-        .maybeSingle();
-
-      if (active && cmData) {
-        setCoverUrl(cmData.cover_url || sumObj.cover_url || null);
-        setDiamondCode(cmData.diamond_code || sumObj.diamond_code || null);
-        if (cmData.bibliographic_specs && typeof cmData.bibliographic_specs === "object") {
-          setBibSpecs(cmData.bibliographic_specs as Record<string, unknown>);
-        }
-        if (Array.isArray(cmData.verified_sales_ledger)) {
-          setVerifiedSales((cmData.verified_sales_ledger as VerifiedSaleRow[]).slice(0, 10));
-        }
-      } else if (active) {
-        setCoverUrl(sumObj.cover_url || null);
-        setDiamondCode(sumObj.diamond_code || null);
-      }
-    }
-
     async function loadTearSheet() {
       setLoading(true);
       setError(null);
@@ -245,21 +211,53 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
       setVerifiedSales([]);
       setBibSpecs(null);
 
-      const { data, error: rpcErr } = await supabase.rpc(
-        "get_issue_supply_tear_sheet",
-        { p_issue_id: issueId }
-      );
+      try {
+        const resp = await fetch(
+          `/api/supply/tear-sheet?issueId=${encodeURIComponent(issueId)}`
+        );
+        const payload = (await resp.json().catch(() => ({}))) as {
+          summary?: TearSheetSummary & { edition_theoretical_98_pool?: number | null };
+          slots?: CgcSlotRow[];
+          rpcWarning?: string | null;
+          siblings?: SiblingEditionRow[];
+          market?: {
+            cover_url?: string | null;
+            diamond_code?: string | null;
+            bibliographic_specs?: Record<string, unknown> | null;
+            verified_sales_ledger?: VerifiedSaleRow[] | null;
+          } | null;
+          timeline?: TimelinePoint[];
+          monthlyObservations?: MonthlyObsRow[];
+          error?: string;
+        };
 
-      if (!active) return;
+        if (!active) return;
 
-      if (!rpcErr && data) {
-        const payload = Array.isArray(data) ? data[0] : data;
-        const sumObj: TearSheetSummary =
-          payload.summary ?? payload.issue ?? payload;
-        const slotList: CgcSlotRow[] =
-          payload.cgc_115_slots ?? payload.census_slots ?? payload.slots ?? [];
+        if (!resp.ok || !payload.summary) {
+          setError(payload.error || `Issue ${issueId} not found in supply model.`);
+          setLoading(false);
+          return;
+        }
+
+        const sumObj = payload.summary;
         setSummary(sumObj);
-        setSlots(slotList);
+        setSlots(payload.slots || []);
+        setRpcWarning(payload.rpcWarning || null);
+        setSiblings(payload.siblings || []);
+        setEditionPool98(sumObj.edition_theoretical_98_pool ?? null);
+        setTimelineData(payload.timeline || []);
+        setMonthlyObsData(payload.monthlyObservations || []);
+
+        const cm = payload.market;
+        setCoverUrl(cm?.cover_url || sumObj.cover_url || null);
+        setDiamondCode(cm?.diamond_code || sumObj.diamond_code || null);
+        if (cm?.bibliographic_specs && typeof cm.bibliographic_specs === "object") {
+          setBibSpecs(cm.bibliographic_specs);
+        }
+        if (Array.isArray(cm?.verified_sales_ledger)) {
+          setVerifiedSales(cm.verified_sales_ledger.slice(0, 10));
+        }
+
         if (
           initialRawCostUsd === undefined &&
           sumObj.avg_raw_price !== null &&
@@ -267,85 +265,11 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         ) {
           setRawCost(String(sumObj.avg_raw_price));
         }
-        await loadSupplementaryData(sumObj);
-        if (active) setLoading(false);
-        return;
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Unable to load supply tear sheet.");
+        }
       }
-
-      // Fallback to MV5 + 115-slot table if get_issue_supply_tear_sheet returns a DB error
-      setRpcWarning(
-        rpcErr?.message || "Tear sheet RPC unavailable; loaded directly from MV5."
-      );
-      const { data: mvRow, error: mvErr } = await supabase
-        .from("panel_profits_scarcity_roi_mv5")
-        .select("*")
-        .eq("issue_id", issueId)
-        .maybeSingle();
-
-      if (!active) return;
-
-      if (mvErr || !mvRow) {
-        setError(mvErr?.message || `Issue ${issueId} not found in supply model.`);
-        setLoading(false);
-        return;
-      }
-
-      const pool98 = mvRow.edition_theoretical_98_pool as number | null;
-      const eff98 = mvRow.effective_cgc_98 as number | null;
-      const satPct =
-        pool98 && pool98 > 0 && eff98 !== null
-          ? Number(((eff98 / pool98) * 100).toFixed(2))
-          : null;
-
-      const sumObj: TearSheetSummary = {
-        issue_id: mvRow.issue_id,
-        series: mvRow.series,
-        title: mvRow.title,
-        issue_number: mvRow.issue_number,
-        publication_year: mvRow.publication_year,
-        era_name: mvRow.era_name,
-        edition_scope: mvRow.edition_scope,
-        variant: mvRow.variant,
-        scarcity_tier: deriveScarcityTier(mvRow.parent_est_surviving_central),
-        print_run_status: mvRow.print_run_status,
-        cgc_98_grade_yield_pct: mvRow.cgc_98_grade_yield_pct,
-        pool_saturation_pct: satPct,
-        parent_gross_printed: mvRow.parent_gross_printed,
-        edition_allocated_gross: mvRow.edition_allocated_gross,
-        edition_net_distributed: mvRow.edition_net_distributed,
-        parent_est_surviving_central: mvRow.parent_est_surviving_central,
-        effective_cgc_total: mvRow.effective_cgc_total,
-        effective_cgc_98: mvRow.effective_cgc_98,
-        edition_latent_98_lower_bound: mvRow.edition_latent_98_lower_bound,
-        avg_raw_price: mvRow.avg_raw_price,
-        avg_cgc_98_price: mvRow.avg_cgc_98_price,
-        cover_url: mvRow.cover_url,
-        diamond_code: mvRow.diamond_code,
-        market_asset_id: mvRow.market_asset_id,
-      };
-      setEditionPool98(pool98);
-      setSummary(sumObj);
-
-      if (
-        initialRawCostUsd === undefined &&
-        mvRow.avg_raw_price !== null &&
-        mvRow.avg_raw_price !== undefined
-      ) {
-        setRawCost(String(mvRow.avg_raw_price));
-      }
-
-      const { data: slotData } = await supabase
-        .from("panel_profits_cgc_115_slots_v5")
-        .select("label_category, grade, graded_count")
-        .eq("series", mvRow.series)
-        .eq("issue_number", mvRow.issue_number)
-        .eq("publication_year", mvRow.publication_year);
-
-      if (active && slotData) {
-        setSlots(slotData as CgcSlotRow[]);
-      }
-
-      await loadSupplementaryData(sumObj);
       if (active) setLoading(false);
     }
 
@@ -367,17 +291,24 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
     }
     setEvLoading(true);
     setEvError(null);
-    const { data, error: simErr } = await supabase.rpc("simulate_cgc_grading_ev", {
-      p_issue_id: issueId,
-      p_raw_cost_usd: rawNum,
-      p_grading_fee_usd: feeNum,
-    });
-    setEvLoading(false);
-    if (simErr) {
-      setEvError(simErr.message);
-      return;
+    try {
+      const resp = await fetch("/api/supply/tear-sheet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ issueId, rawCostUsd: rawNum, gradingFeeUsd: feeNum }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as EvSimulationResponse & {
+        error?: string;
+      };
+      if (!resp.ok) {
+        setEvError(data.error || `HTTP ${resp.status}`);
+      } else {
+        setEvResult(data);
+      }
+    } catch (err) {
+      setEvError(err instanceof Error ? err.message : "EV simulation failed.");
     }
-    setEvResult(data as EvSimulationResponse);
+    setEvLoading(false);
   }
 
   if (loading) {
@@ -633,6 +564,8 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         issueId={summary.issue_id}
         effectiveCgc98={summary.effective_cgc_98}
         theoretical98Pool={editionPool98}
+        initialTimeline={timelineData}
+        initialObservations={monthlyObsData}
       />
 
       {/* Interactive CGC Submission EV Simulator + 115-Slot Matrix */}

@@ -43,36 +43,17 @@ export function TargetPriceWatchlist({ userId }: { userId: string }) {
     let active = true;
     async function load() {
       setLoading(true);
-      const { data: wl } = await supabase
-        .from("user_issue_watchlists")
-        .select("id, issue_id, target_grade, target_max_price_usd, alert_enabled, created_at_utc")
-        .eq("user_id", userId)
-        .order("created_at_utc", { ascending: false });
-
-      if (!active) return;
-      const items = (wl as WatchlistDbRow[]) || [];
-      if (items.length === 0) {
-        setRows([]);
-        setLoading(false);
-        return;
+      try {
+        const resp = await fetch("/api/supply/watchlist");
+        const payload = (await resp.json().catch(() => ({}))) as {
+          rows?: (WatchlistDbRow & { mv?: Mv5PriceRow })[];
+        };
+        if (active && resp.ok) {
+          setRows(payload.rows || []);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-
-      const ids = Array.from(new Set(items.map((i) => i.issue_id)));
-      const { data: mvData } = await supabase
-        .from("panel_profits_scarcity_roi_mv5")
-        .select(
-          "issue_id, series, issue_number, publication_year, era_name, edition_scope, avg_cgc_98_price, avg_raw_price, latest_sale_price"
-        )
-        .in("issue_id", ids);
-
-      if (!active) return;
-      const mvMap = new Map<string, Mv5PriceRow>();
-      for (const m of (mvData as Mv5PriceRow[]) || []) {
-        mvMap.set(m.issue_id, m);
-      }
-
-      setRows(items.map((it) => ({ ...it, mv: mvMap.get(it.issue_id) })));
-      setLoading(false);
     }
     load();
     return () => {

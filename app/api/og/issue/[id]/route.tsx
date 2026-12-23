@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
-import { createClient } from "@supabase/supabase-js";
-import { resolveSupabaseConfig } from "@/lib/supabase/config";
+import { createAdminServerClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -17,8 +16,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const { url, anonKey } = resolveSupabaseConfig();
-  const supabase = createClient(url, anonKey);
+  const supabase = createAdminServerClient();
 
   const { data } = await supabase
     .from("panel_profits_scarcity_roi_mv5")

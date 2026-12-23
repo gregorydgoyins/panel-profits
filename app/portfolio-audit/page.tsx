@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/client";
 import { SupplyTearSheet } from "@/components/SupplyTearSheet";
 import {
   Briefcase,
@@ -160,47 +159,36 @@ export default function PortfolioAuditPage() {
       if (parsed.length === 0) {
         throw new Error("No valid holding rows found in CSV.");
       }
+      if (parsed.length > 500) {
+        throw new Error(
+          `Portfolio audit is capped at 500 rows per upload (your CSV has ${parsed.length.toLocaleString("en-US")} rows).`
+        );
+      }
+
+      const resp = await fetch("/api/supply/portfolio-audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ holdings: parsed }),
+      });
+      const payload = (await resp.json().catch(() => ({}))) as {
+        byIdRows?: Mv5Row[];
+        byKeyRows?: Mv5Row[];
+        error?: string;
+      };
+      if (!resp.ok) {
+        throw new Error(payload.error || `HTTP ${resp.status}`);
+      }
 
       const byIdLookup = new Map<string, Mv5Row>();
       const byKeyLookup = new Map<string, Mv5Row>();
 
-      const idsToFetch = Array.from(
-        new Set(parsed.map((r) => r.issue_id).filter((id): id is string => Boolean(id)))
-      );
-
-      for (let i = 0; i < idsToFetch.length; i += 250) {
-        const chunk = idsToFetch.slice(i, i + 250);
-        const { data, error: qErr } = await supabase
-          .from("panel_profits_scarcity_roi_mv5")
-          .select(
-            "issue_id, series, issue_number, publication_year, era_name, edition_scope, parent_est_surviving_central, effective_cgc_98, cgc_98_grade_yield_pct, avg_cgc_98_price, avg_raw_price, latest_sale_price, net_98_grading_spread_usd, net_roi_pct"
-          )
-          .in("issue_id", chunk);
-        if (qErr) throw new Error(qErr.message);
-        for (const row of (data as Mv5Row[]) || []) {
-          byIdLookup.set(row.issue_id, row);
-        }
+      for (const row of payload.byIdRows || []) {
+        byIdLookup.set(row.issue_id, row);
       }
-
-      const seriesWithoutId = Array.from(
-        new Set(parsed.filter((r) => !r.issue_id && r.series).map((r) => r.series))
-      );
-
-      for (let i = 0; i < seriesWithoutId.length; i += 40) {
-        const chunk = seriesWithoutId.slice(i, i + 40);
-        const { data, error: qErr } = await supabase
-          .from("panel_profits_scarcity_roi_mv5")
-          .select(
-            "issue_id, series, issue_number, publication_year, era_name, edition_scope, parent_est_surviving_central, effective_cgc_98, cgc_98_grade_yield_pct, avg_cgc_98_price, avg_raw_price, latest_sale_price, net_98_grading_spread_usd, net_roi_pct"
-          )
-          .in("series", chunk);
-
-        if (qErr) throw new Error(qErr.message);
-        for (const row of (data as Mv5Row[]) || []) {
-          const key = `${row.series.toLowerCase()}|${row.issue_number.toLowerCase()}|${row.publication_year}`;
-          if (!byKeyLookup.has(key) || row.edition_scope === "DIRECT") {
-            byKeyLookup.set(key, row);
-          }
+      for (const row of payload.byKeyRows || []) {
+        const key = `${row.series.toLowerCase()}|${row.issue_number.toLowerCase()}|${row.publication_year}`;
+        if (!byKeyLookup.has(key) || row.edition_scope === "DIRECT") {
+          byKeyLookup.set(key, row);
         }
       }
 

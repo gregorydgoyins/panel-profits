@@ -1,23 +1,24 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
 import { Activity, TrendingUp } from "lucide-react";
 
 export interface PriceTimelineChartProps {
   issueId: string;
   effectiveCgc98?: number | null;
   theoretical98Pool?: number | null;
+  initialTimeline?: TimelinePoint[];
+  initialObservations?: MonthlyObsRow[];
 }
 
-interface TimelinePoint {
+export interface TimelinePoint {
   month: string;
   avg_98_price: number | null;
   avg_raw_price: number | null;
   sales_volume: number;
 }
 
-interface MonthlyObsRow {
+export interface MonthlyObsRow {
   track_grade: string;
   observed_date: string;
   price_usd: number;
@@ -36,6 +37,8 @@ export function PriceTimelineChart({
   issueId,
   effectiveCgc98,
   theoretical98Pool,
+  initialTimeline,
+  initialObservations,
 }: PriceTimelineChartProps) {
   const [points, setPoints] = useState<TimelinePoint[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,68 +51,65 @@ export function PriceTimelineChart({
 
     async function loadTimeline() {
       setLoading(true);
-      const [rpcRes, obsRes] = await Promise.all([
-        supabase.rpc("get_issue_price_vs_census_timeline", { p_issue_id: issueId }),
-        supabase
-          .from("monthly_timeline_observations")
-          .select("track_grade, observed_date, price_usd")
-          .eq("catalog_id", issueId)
-          .order("observed_date", { ascending: true })
-          .limit(240),
-      ]);
+      let timelineRows: TimelinePoint[] = initialTimeline || [];
+      let obsRows: MonthlyObsRow[] = initialObservations || [];
 
-      if (!active) return;
+      if (!initialTimeline && !initialObservations) {
+        const resp = await fetch(`/api/supply/tear-sheet?issueId=${encodeURIComponent(issueId)}`);
+        const payload = (await resp.json().catch(() => ({}))) as {
+          timeline?: TimelinePoint[];
+          monthlyObservations?: MonthlyObsRow[];
+        };
+        if (!active) return;
+        timelineRows = payload.timeline || [];
+        obsRows = payload.monthlyObservations || [];
+      }
 
       const byMonth = new Map<
         string,
         { sum98: number; cnt98: number; sumRaw: number; cntRaw: number; vol: number }
       >();
 
-      const rpcPayload = rpcRes.data as { timeline?: TimelinePoint[] } | null;
-      if (rpcPayload?.timeline && Array.isArray(rpcPayload.timeline)) {
-        for (const pt of rpcPayload.timeline) {
-          const cur = byMonth.get(pt.month) || {
-            sum98: 0,
-            cnt98: 0,
-            sumRaw: 0,
-            cntRaw: 0,
-            vol: 0,
-          };
-          if (pt.avg_98_price !== null && pt.avg_98_price !== undefined) {
-            cur.sum98 += Number(pt.avg_98_price);
-            cur.cnt98 += 1;
-          }
-          if (pt.avg_raw_price !== null && pt.avg_raw_price !== undefined) {
-            cur.sumRaw += Number(pt.avg_raw_price);
-            cur.cntRaw += 1;
-          }
-          cur.vol += Number(pt.sales_volume || 0);
-          byMonth.set(pt.month, cur);
+      for (const pt of timelineRows) {
+        const cur = byMonth.get(pt.month) || {
+          sum98: 0,
+          cnt98: 0,
+          sumRaw: 0,
+          cntRaw: 0,
+          vol: 0,
+        };
+        if (pt.avg_98_price !== null && pt.avg_98_price !== undefined) {
+          cur.sum98 += Number(pt.avg_98_price);
+          cur.cnt98 += 1;
         }
+        if (pt.avg_raw_price !== null && pt.avg_raw_price !== undefined) {
+          cur.sumRaw += Number(pt.avg_raw_price);
+          cur.cntRaw += 1;
+        }
+        cur.vol += Number(pt.sales_volume || 0);
+        byMonth.set(pt.month, cur);
       }
 
-      if (obsRes.data && Array.isArray(obsRes.data)) {
-        for (const row of obsRes.data as MonthlyObsRow[]) {
-          const month = String(row.observed_date || "").slice(0, 7);
-          if (!month) continue;
-          const cur = byMonth.get(month) || {
-            sum98: 0,
-            cnt98: 0,
-            sumRaw: 0,
-            cntRaw: 0,
-            vol: 0,
-          };
-          const g = String(row.track_grade || "").toUpperCase();
-          if (g.includes("9.8")) {
-            cur.sum98 += Number(row.price_usd);
-            cur.cnt98 += 1;
-          } else if (g.includes("RAW")) {
-            cur.sumRaw += Number(row.price_usd);
-            cur.cntRaw += 1;
-          }
-          cur.vol += 1;
-          byMonth.set(month, cur);
+      for (const row of obsRows) {
+        const month = String(row.observed_date || "").slice(0, 7);
+        if (!month) continue;
+        const cur = byMonth.get(month) || {
+          sum98: 0,
+          cnt98: 0,
+          sumRaw: 0,
+          cntRaw: 0,
+          vol: 0,
+        };
+        const g = String(row.track_grade || "").toUpperCase();
+        if (g.includes("9.8")) {
+          cur.sum98 += Number(row.price_usd);
+          cur.cnt98 += 1;
+        } else if (g.includes("RAW")) {
+          cur.sumRaw += Number(row.price_usd);
+          cur.cntRaw += 1;
         }
+        cur.vol += 1;
+        byMonth.set(month, cur);
       }
 
       const merged: TimelinePoint[] = Array.from(byMonth.entries())
@@ -129,7 +129,7 @@ export function PriceTimelineChart({
     return () => {
       active = false;
     };
-  }, [issueId]);
+  }, [issueId, initialTimeline, initialObservations]);
 
   const momentum = useMemo(() => {
     if (
