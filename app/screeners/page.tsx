@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { SupplyTearSheet } from "@/components/SupplyTearSheet";
 import {
   Award,
   BarChart2,
+  BookOpen,
+  Eye,
   Flame,
   Layers,
   Radar,
@@ -40,6 +43,7 @@ interface GradingArbitrageRow {
   era_name: string;
   variant: string | null;
   edition_scope: string;
+  cover_url?: string | null;
   effective_cgc_total: number | null;
   effective_cgc_98: number | null;
   cgc_98_grade_yield_pct: number | null;
@@ -58,6 +62,7 @@ interface EditionMispricingRow {
   era_name: string;
   variant_issue_id: string;
   variant_edition_scope: string;
+  cover_url?: string | null;
   variant_allocated_gross: number | null;
   variant_theoretical_98_pool: number | null;
   variant_avg_98_price: number | null;
@@ -76,6 +81,7 @@ interface ConditionSleeperRow {
   publication_year: number;
   era_name: string;
   edition_scope: string;
+  cover_url?: string | null;
   effective_cgc_total: number | null;
   effective_cgc_98: number | null;
   cgc_98_grade_yield_pct: number | null;
@@ -92,6 +98,7 @@ interface CrossEraIndexRow {
   publication_year: number;
   era_name: string;
   edition_scope: string;
+  cover_url?: string | null;
   parent_gross_printed: number | null;
   print_run_status: string;
   edition_theoretical_98_pool: number | null;
@@ -117,6 +124,43 @@ function fmtInt(val: number | null | undefined): string {
 function fmtPct(val: number | null | undefined, digits = 1): string {
   if (val === null || val === undefined || Number.isNaN(val)) return "—";
   return `${val.toFixed(digits)}%`;
+}
+
+function CoverCell({
+  issueId,
+  coverUrl,
+  series,
+  issueNumber,
+  publicationYear,
+}: {
+  issueId: string;
+  coverUrl?: string | null;
+  series: string;
+  issueNumber: string;
+  publicationYear: number;
+}) {
+  return (
+    <Link
+      href={`/comics/${issueId}`}
+      className="flex items-center gap-3 group"
+    >
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={`${series} #${issueNumber}`}
+          className="h-11 w-8 rounded border border-slate-700 object-cover shrink-0"
+        />
+      ) : (
+        <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded border border-slate-800 bg-[#121622]">
+          <BookOpen className="h-3.5 w-3.5 text-slate-600" />
+        </div>
+      )}
+      <span className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
+        {series} #{issueNumber}{" "}
+        <span className="text-slate-400 font-normal">({publicationYear})</span>
+      </span>
+    </Link>
+  );
 }
 
 export default function ScreenersPage() {
@@ -194,7 +238,6 @@ export default function ScreenersPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-4 border-b border-slate-800 pb-5 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cyan-400">
@@ -209,7 +252,6 @@ export default function ScreenersPage() {
           </p>
         </div>
 
-        {/* Era Filter + Bin Radar */}
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0D1017] px-3 py-1.5 text-xs">
             <span className="uppercase tracking-wider text-slate-400 font-semibold">Era</span>
@@ -243,7 +285,6 @@ export default function ScreenersPage() {
         </div>
       </div>
 
-      {/* 4 Tabs */}
       <div className="flex flex-wrap gap-2">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -265,7 +306,6 @@ export default function ScreenersPage() {
         })}
       </div>
 
-      {/* Selected Tear Sheet Panel */}
       {selectedIssueId ? (
         <div className="relative">
           <button
@@ -280,14 +320,12 @@ export default function ScreenersPage() {
         </div>
       ) : null}
 
-      {/* Error */}
       {error ? (
         <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
           {error}
         </div>
       ) : null}
 
-      {/* Results Table */}
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0B0E14]">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-400 animate-pulse">
@@ -305,38 +343,50 @@ export default function ScreenersPage() {
                 <th className="px-4 py-3 text-right">Avg CGC 9.8</th>
                 <th className="px-4 py-3 text-right">Net Spread</th>
                 <th className="px-4 py-3 text-right">Net ROI</th>
+                <th className="px-4 py-3 text-right">Inspect</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {arbitrageRows.map((r) => (
-                <tr
-                  key={r.issue_id}
-                  onClick={() => {
-                    setSelectedIssueId(r.issue_id);
-                    setSelectedRawCost(r.avg_raw_price ?? undefined);
-                  }}
-                  className="cursor-pointer hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="px-4 py-3 font-semibold text-white">
-                    {r.series} #{r.issue_number}{" "}
-                    <span className="text-slate-400 font-normal">({r.publication_year})</span>
+                <tr key={r.issue_id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="px-4 py-2.5">
+                    <CoverCell
+                      issueId={r.issue_id}
+                      coverUrl={r.cover_url}
+                      series={r.series}
+                      issueNumber={r.issue_number}
+                      publicationYear={r.publication_year}
+                    />
                   </td>
-                  <td className="px-4 py-3 text-slate-300">{r.era_name}</td>
-                  <td className="px-4 py-3 font-mono text-cyan-300">{r.edition_scope}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
+                  <td className="px-4 py-2.5 font-mono text-cyan-300">{r.edition_scope}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtPct(r.cgc_98_grade_yield_pct)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.avg_raw_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.avg_cgc_98_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-emerald-400 font-semibold">
+                  <td className="px-4 py-2.5 text-right font-mono text-emerald-400 font-semibold">
                     {fmtUsd(r.net_98_grading_spread_usd)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-emerald-300 font-bold">
+                  <td className="px-4 py-2.5 text-right font-mono text-emerald-300 font-bold">
                     {fmtPct(r.net_roi_pct)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIssueId(r.issue_id);
+                        setSelectedRawCost(r.avg_raw_price ?? undefined);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold uppercase text-cyan-300 hover:border-cyan-500"
+                    >
+                      <Eye className="h-3 w-3" />
+                      <span>Tear Sheet</span>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -354,42 +404,54 @@ export default function ScreenersPage() {
                 <th className="px-4 py-3 text-right">Supply Multiple</th>
                 <th className="px-4 py-3 text-right">Variant 9.8 $</th>
                 <th className="px-4 py-3 text-right">Direct 9.8 $</th>
-                <th className="px-4 py-3 text-right">Mispricing Score</th>
+                <th className="px-4 py-3 text-right">Score</th>
+                <th className="px-4 py-3 text-right">Inspect</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {mispricingRows.map((r) => (
-                <tr
-                  key={r.variant_issue_id}
-                  onClick={() => {
-                    setSelectedIssueId(r.variant_issue_id);
-                    setSelectedRawCost(undefined);
-                  }}
-                  className="cursor-pointer hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="px-4 py-3 font-semibold text-white">
-                    {r.series} #{r.issue_number}{" "}
-                    <span className="text-slate-400 font-normal">({r.publication_year})</span>
+                <tr key={r.variant_issue_id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="px-4 py-2.5">
+                    <CoverCell
+                      issueId={r.variant_issue_id}
+                      coverUrl={r.cover_url}
+                      series={r.series}
+                      issueNumber={r.issue_number}
+                      publicationYear={r.publication_year}
+                    />
                   </td>
-                  <td className="px-4 py-3 text-slate-300">{r.era_name}</td>
-                  <td className="px-4 py-3 font-mono text-amber-300">{r.variant_edition_scope}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
+                  <td className="px-4 py-2.5 font-mono text-amber-300">{r.variant_edition_scope}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtInt(r.variant_theoretical_98_pool)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-400">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-400">
                     {fmtInt(r.direct_theoretical_98_pool)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-cyan-300 font-semibold">
+                  <td className="px-4 py-2.5 text-right font-mono text-cyan-300 font-semibold">
                     {r.supply_scarcity_multiple ? `${r.supply_scarcity_multiple.toFixed(1)}x` : "—"}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.variant_avg_98_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-400">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-400">
                     {fmtUsd(r.direct_avg_98_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-emerald-400 font-bold">
+                  <td className="px-4 py-2.5 text-right font-mono text-emerald-400 font-bold">
                     {r.mispricing_opportunity_score?.toFixed(2) ?? "—"}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIssueId(r.variant_issue_id);
+                        setSelectedRawCost(undefined);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold uppercase text-cyan-300 hover:border-cyan-500"
+                    >
+                      <Eye className="h-3 w-3" />
+                      <span>Tear Sheet</span>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -408,41 +470,53 @@ export default function ScreenersPage() {
                 <th className="px-4 py-3 text-right">Avg Raw</th>
                 <th className="px-4 py-3 text-right">Avg 9.8</th>
                 <th className="px-4 py-3 text-right">Net ROI</th>
+                <th className="px-4 py-3 text-right">Inspect</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {sleeperRows.map((r) => (
-                <tr
-                  key={r.issue_id}
-                  onClick={() => {
-                    setSelectedIssueId(r.issue_id);
-                    setSelectedRawCost(r.avg_raw_price ?? undefined);
-                  }}
-                  className="cursor-pointer hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="px-4 py-3 font-semibold text-white">
-                    {r.series} #{r.issue_number}{" "}
-                    <span className="text-slate-400 font-normal">({r.publication_year})</span>
+                <tr key={r.issue_id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="px-4 py-2.5">
+                    <CoverCell
+                      issueId={r.issue_id}
+                      coverUrl={r.cover_url}
+                      series={r.series}
+                      issueNumber={r.issue_number}
+                      publicationYear={r.publication_year}
+                    />
                   </td>
-                  <td className="px-4 py-3 text-slate-300">{r.era_name}</td>
-                  <td className="px-4 py-3 font-mono text-cyan-300">{r.edition_scope}</td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
+                  <td className="px-4 py-2.5 font-mono text-cyan-300">{r.edition_scope}</td>
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtInt(r.effective_cgc_total)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-purple-300">
+                  <td className="px-4 py-2.5 text-right font-mono text-purple-300">
                     {fmtInt(r.effective_cgc_98)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-rose-300 font-semibold">
+                  <td className="px-4 py-2.5 text-right font-mono text-rose-300 font-semibold">
                     {fmtPct(r.cgc_98_grade_yield_pct)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.avg_raw_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.avg_cgc_98_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-emerald-400 font-bold">
+                  <td className="px-4 py-2.5 text-right font-mono text-emerald-400 font-bold">
                     {fmtPct(r.net_roi_pct)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIssueId(r.issue_id);
+                        setSelectedRawCost(r.avg_raw_price ?? undefined);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold uppercase text-cyan-300 hover:border-cyan-500"
+                    >
+                      <Eye className="h-3 w-3" />
+                      <span>Tear Sheet</span>
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -459,41 +533,53 @@ export default function ScreenersPage() {
                 <th className="px-4 py-3 text-right">9.8 Pool</th>
                 <th className="px-4 py-3 text-right">CGC 9.8</th>
                 <th className="px-4 py-3 text-right">Avg CGC 9.8 $</th>
-                <th className="px-4 py-3 text-right">Scarcity Value Score</th>
+                <th className="px-4 py-3 text-right">Scarcity Score</th>
+                <th className="px-4 py-3 text-right">Inspect</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {bluechipRows.map((r) => (
-                <tr
-                  key={r.issue_id}
-                  onClick={() => {
-                    setSelectedIssueId(r.issue_id);
-                    setSelectedRawCost(undefined);
-                  }}
-                  className="cursor-pointer hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="px-4 py-3 font-semibold text-white">
-                    {r.series} #{r.issue_number}{" "}
-                    <span className="text-slate-400 font-normal">({r.publication_year})</span>
+                <tr key={r.issue_id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="px-4 py-2.5">
+                    <CoverCell
+                      issueId={r.issue_id}
+                      coverUrl={r.cover_url}
+                      series={r.series}
+                      issueNumber={r.issue_number}
+                      publicationYear={r.publication_year}
+                    />
                   </td>
-                  <td className="px-4 py-3 text-slate-300">{r.era_name}</td>
-                  <td className="px-4 py-3 font-mono text-cyan-300">{r.edition_scope}</td>
-                  <td className="px-4 py-3 font-mono text-slate-300">
+                  <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
+                  <td className="px-4 py-2.5 font-mono text-cyan-300">{r.edition_scope}</td>
+                  <td className="px-4 py-2.5 font-mono text-slate-300">
                     {fmtInt(r.parent_gross_printed)} ({r.print_run_status})
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtInt(r.edition_theoretical_98_pool)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-purple-300">
+                  <td className="px-4 py-2.5 text-right font-mono text-purple-300">
                     {fmtInt(r.effective_cgc_98)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-slate-200">
+                  <td className="px-4 py-2.5 text-right font-mono text-slate-200">
                     {fmtUsd(r.avg_cgc_98_price)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-amber-300 font-bold">
+                  <td className="px-4 py-2.5 text-right font-mono text-amber-300 font-bold">
                     {r.scarcity_value_score?.toLocaleString("en-US", {
                       maximumFractionDigits: 2,
                     }) ?? "—"}
+                  </td>
+                  <td className="px-4 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIssueId(r.issue_id);
+                        setSelectedRawCost(undefined);
+                      }}
+                      className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold uppercase text-cyan-300 hover:border-cyan-500"
+                    >
+                      <Eye className="h-3 w-3" />
+                      <span>Tear Sheet</span>
+                    </button>
                   </td>
                 </tr>
               ))}

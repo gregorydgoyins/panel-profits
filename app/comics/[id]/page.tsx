@@ -3,6 +3,7 @@ import dynamicImport from "next/dynamic";
 import { getComicById } from "@/lib/comics/queries";
 import { getCurrentUser, getComicUserStatus } from "@/lib/account/queries";
 import { PricingDossier } from "@/components/comics/pricing-dossier";
+import { SupplyTearSheet } from "@/components/SupplyTearSheet";
 import { displayIssue, displaySeries } from "@/lib/comics/display";
 import { isEuropeanBdAlbum, formatConditionGrade } from "@/lib/comics/grade-nomenclature";
 import { getComicCoverEvidence } from "@/lib/comics/covers";
@@ -2829,6 +2830,9 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   signal={comicSignal}
                 />
                 </TierGate>
+
+                {/* Live 9-Era Physical Supply, 115-Slot CGC Census & EV Tear Sheet */}
+                <SupplyTearSheet issueId={String(comic.id)} />
               </div>
             ),
 

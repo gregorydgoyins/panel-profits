@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import {
   Activity,
   AlertTriangle,
+  BookOpen,
   Calculator,
   Layers,
+  Receipt,
+  Scale,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
@@ -38,12 +42,33 @@ interface TearSheetSummary {
   edition_latent_98_lower_bound?: number | null;
   avg_raw_price?: number | null;
   avg_cgc_98_price?: number | null;
+  cover_url?: string | null;
+  diamond_code?: string | null;
+  market_asset_id?: string | null;
 }
 
 interface CgcSlotRow {
   label_category: string;
   grade: string;
   graded_count: number | null;
+}
+
+interface SiblingEditionRow {
+  issue_id: string;
+  edition_scope: string;
+  variant: string | null;
+  edition_allocated_gross: number | null;
+  edition_theoretical_98_pool: number | null;
+  avg_cgc_98_price: number | null;
+}
+
+interface VerifiedSaleRow {
+  date?: string | null;
+  grade?: string | null;
+  grader?: string | null;
+  venue?: string | null;
+  price?: number | null;
+  url?: string | null;
 }
 
 interface EvSimulationResponse {
@@ -146,6 +171,12 @@ function statusBadgeClass(status: string | null | undefined): string {
 export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetProps) {
   const [summary, setSummary] = useState<TearSheetSummary | null>(null);
   const [slots, setSlots] = useState<CgcSlotRow[]>([]);
+  const [siblings, setSiblings] = useState<SiblingEditionRow[]>([]);
+  const [verifiedSales, setVerifiedSales] = useState<VerifiedSaleRow[]>([]);
+  const [bibSpecs, setBibSpecs] = useState<Record<string, unknown> | null>(null);
+  const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [diamondCode, setDiamondCode] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [rpcWarning, setRpcWarning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -160,10 +191,53 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
 
   useEffect(() => {
     let active = true;
+
+    async function loadSupplementaryData(sumObj: TearSheetSummary) {
+      // 1. Sibling editions sharing (series, issue_number, publication_year)
+      const { data: sibData } = await supabase
+        .from("panel_profits_scarcity_roi_mv5")
+        .select(
+          "issue_id, edition_scope, variant, edition_allocated_gross, edition_theoretical_98_pool, avg_cgc_98_price"
+        )
+        .eq("series", sumObj.series)
+        .eq("issue_number", sumObj.issue_number)
+        .eq("publication_year", sumObj.publication_year)
+        .order("edition_allocated_gross", { ascending: true });
+
+      if (active && sibData) {
+        setSiblings(sibData as SiblingEditionRow[]);
+      }
+
+      // 2. Cover art, diamond_code, bibliographic_specs & verified_sales_ledger from comics_market
+      const marketLookupId = sumObj.market_asset_id || sumObj.issue_id;
+      const { data: cmData } = await supabase
+        .from("comics_market")
+        .select("cover_url, diamond_code, bibliographic_specs, verified_sales_ledger")
+        .eq("asset_id", marketLookupId)
+        .maybeSingle();
+
+      if (active && cmData) {
+        setCoverUrl(cmData.cover_url || sumObj.cover_url || null);
+        setDiamondCode(cmData.diamond_code || sumObj.diamond_code || null);
+        if (cmData.bibliographic_specs && typeof cmData.bibliographic_specs === "object") {
+          setBibSpecs(cmData.bibliographic_specs as Record<string, unknown>);
+        }
+        if (Array.isArray(cmData.verified_sales_ledger)) {
+          setVerifiedSales((cmData.verified_sales_ledger as VerifiedSaleRow[]).slice(0, 10));
+        }
+      } else if (active) {
+        setCoverUrl(sumObj.cover_url || null);
+        setDiamondCode(sumObj.diamond_code || null);
+      }
+    }
+
     async function loadTearSheet() {
       setLoading(true);
       setError(null);
       setRpcWarning(null);
+      setSiblings([]);
+      setVerifiedSales([]);
+      setBibSpecs(null);
 
       const { data, error: rpcErr } = await supabase.rpc(
         "get_issue_supply_tear_sheet",
@@ -187,7 +261,8 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         ) {
           setRawCost(String(sumObj.avg_raw_price));
         }
-        setLoading(false);
+        await loadSupplementaryData(sumObj);
+        if (active) setLoading(false);
         return;
       }
 
@@ -216,7 +291,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
           ? Number(((eff98 / pool98) * 100).toFixed(2))
           : null;
 
-      setSummary({
+      const sumObj: TearSheetSummary = {
         issue_id: mvRow.issue_id,
         series: mvRow.series,
         title: mvRow.title,
@@ -238,7 +313,11 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         edition_latent_98_lower_bound: mvRow.edition_latent_98_lower_bound,
         avg_raw_price: mvRow.avg_raw_price,
         avg_cgc_98_price: mvRow.avg_cgc_98_price,
-      });
+        cover_url: mvRow.cover_url,
+        diamond_code: mvRow.diamond_code,
+        market_asset_id: mvRow.market_asset_id,
+      };
+      setSummary(sumObj);
 
       if (
         initialRawCostUsd === undefined &&
@@ -258,7 +337,9 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
       if (active && slotData) {
         setSlots(slotData as CgcSlotRow[]);
       }
-      setLoading(false);
+
+      await loadSupplementaryData(sumObj);
+      if (active) setLoading(false);
     }
 
     if (issueId) {
@@ -334,29 +415,63 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
     ...funnelSteps.map((s) => (typeof s.val === "number" && s.val > 0 ? s.val : 0))
   );
 
+  const releaseDate = bibSpecs?.releaseDate ? String(bibSpecs.releaseDate) : null;
+
   return (
     <div className="space-y-6 rounded-xl border border-slate-800/90 bg-[#0B0E14] p-5 sm:p-6 text-slate-100 shadow-xl">
-      {/* Header & Collector Badges */}
-      <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-semibold">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Supply &amp; Scarcity Tear Sheet</span>
-            <span className="text-slate-600">•</span>
-            <span className="text-slate-400">{summary.era_name} Era ({summary.publication_year})</span>
-          </div>
-          <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-white">
-            {summary.series} #{summary.issue_number}
-            {summary.variant ? (
-              <span className="ml-2 text-sm font-medium text-slate-400">
-                ({summary.variant})
-              </span>
+      {/* Header with Cover Art, Bibliographic Metadata & Collector Badges */}
+      <div className="flex flex-col gap-5 border-b border-slate-800/80 pb-5 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex items-start gap-4">
+          {coverUrl ? (
+            <img
+              src={coverUrl}
+              alt={`${summary.series} #${summary.issue_number}`}
+              className="h-28 w-20 rounded-lg border border-slate-700 object-cover shrink-0 shadow-md"
+            />
+          ) : (
+            <div className="flex h-28 w-20 shrink-0 flex-col items-center justify-center rounded-lg border border-slate-800 bg-[#121622] text-center p-1.5">
+              <BookOpen className="h-5 w-5 text-slate-600 mb-1" />
+              <span className="text-[9px] uppercase tracking-wider text-slate-500">No Cover</span>
+            </div>
+          )}
+
+          <div>
+            <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-400 font-semibold">
+              <ShieldCheck className="h-4 w-4" />
+              <span>Supply &amp; Scarcity Tear Sheet</span>
+              <span className="text-slate-600">•</span>
+              <span className="text-slate-400">{summary.era_name} Era ({summary.publication_year})</span>
+            </div>
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-white">
+              {summary.series} #{summary.issue_number}
+              {summary.variant ? (
+                <span className="ml-2 text-sm font-medium text-slate-400">
+                  ({summary.variant})
+                </span>
+              ) : null}
+            </h2>
+            {summary.title && summary.title !== summary.series ? (
+              <p className="text-xs text-slate-300 mt-0.5">{summary.title}</p>
             ) : null}
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Issue ID: <span className="font-mono text-slate-300">{summary.issue_id}</span> • Scope:{" "}
-            <span className="font-semibold text-slate-200">{summary.edition_scope}</span>
-          </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+              <span>
+                Issue ID: <span className="font-mono text-slate-300">{summary.issue_id}</span>
+              </span>
+              <span>
+                Scope: <span className="font-semibold text-slate-200">{summary.edition_scope}</span>
+              </span>
+              {diamondCode ? (
+                <span>
+                  Diamond: <span className="font-mono text-slate-300">{diamondCode}</span>
+                </span>
+              ) : null}
+              {releaseDate ? (
+                <span>
+                  Release: <span className="font-mono text-slate-300">{releaseDate}</span>
+                </span>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -387,6 +502,60 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
         <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 px-3 py-2 text-xs text-amber-200 flex items-center gap-2">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
           <span>{rpcWarning}</span>
+        </div>
+      ) : null}
+
+      {/* Sibling Edition Comparison Strip */}
+      {siblings.length > 1 ? (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+            <Scale className="h-4 w-4" />
+            <span>Sibling Edition Comparison ({siblings.length} Editions)</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {siblings.map((sib) => {
+              const isCurrent = sib.issue_id === summary.issue_id;
+              return (
+                <Link
+                  key={sib.issue_id}
+                  href={`/comics/${sib.issue_id}`}
+                  className={`rounded-lg border p-3 transition-colors ${
+                    isCurrent
+                      ? "border-cyan-500/60 bg-cyan-950/30"
+                      : "border-slate-800 bg-[#0F131C] hover:border-slate-600"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white">
+                      {sib.edition_scope}
+                    </span>
+                    {isCurrent ? (
+                      <span className="text-[10px] font-semibold uppercase text-cyan-300">
+                        Viewing
+                      </span>
+                    ) : null}
+                  </div>
+                  {sib.variant ? (
+                    <div className="truncate text-[11px] text-slate-400 mt-0.5">{sib.variant}</div>
+                  ) : null}
+                  <div className="mt-2 grid grid-cols-3 gap-1 text-[11px]">
+                    <div>
+                      <div className="text-slate-500">Alloc.</div>
+                      <div className="font-mono text-slate-200">{fmtInt(sib.edition_allocated_gross)}</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500">9.8 Pool</div>
+                      <div className="font-mono text-emerald-300">{fmtInt(sib.edition_theoretical_98_pool)}</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500">Avg 9.8</div>
+                      <div className="font-mono text-amber-300">{fmtUsd(sib.avg_cgc_98_price)}</div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       ) : null}
 
@@ -427,112 +596,165 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
 
       {/* Interactive CGC Submission EV Simulator + 115-Slot Matrix */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* EV Simulator Widget */}
-        <div className="xl:col-span-5 rounded-xl border border-slate-800 bg-[#0F131C] p-4 sm:p-5 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            <Calculator className="h-4 w-4" />
-            <span>CGC Submission EV Simulator</span>
+        {/* EV Simulator + Verified Sales Ledger */}
+        <div className="xl:col-span-5 space-y-4">
+          <div className="rounded-xl border border-slate-800 bg-[#0F131C] p-4 sm:p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <Calculator className="h-4 w-4" />
+              <span>CGC Submission EV Simulator</span>
+            </div>
+
+            <form onSubmit={runEvSimulation} className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-slate-400">
+                  Raw Cost (USD)
+                </span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={rawCost}
+                  onChange={(e) => setRawCost(e.target.value)}
+                  className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-slate-400">
+                  Grading Fee (USD)
+                </span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={gradingFee}
+                  onChange={(e) => setGradingFee(e.target.value)}
+                  className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={evLoading}
+                className="col-span-2 rounded-md bg-emerald-600/90 hover:bg-emerald-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50"
+              >
+                {evLoading ? "Simulating..." : "Run CGC Grading EV Simulation"}
+              </button>
+            </form>
+
+            {evError ? <p className="text-xs text-rose-400">{evError}</p> : null}
+
+            {evResult && evResult.found ? (
+              <div className="space-y-3 border-t border-slate-800 pt-3">
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
+                    <div className="text-[10px] uppercase text-slate-400">Expected Value</div>
+                    <div className="mt-0.5 text-sm font-bold font-mono text-white">
+                      {fmtUsd(evResult.simulation_results.expected_slab_value_usd)}
+                    </div>
+                  </div>
+                  <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
+                    <div className="text-[10px] uppercase text-slate-400">Net Profit</div>
+                    <div
+                      className={`mt-0.5 text-sm font-bold font-mono ${
+                        evResult.simulation_results.is_positive_ev
+                          ? "text-emerald-400"
+                          : "text-rose-400"
+                      }`}
+                    >
+                      {fmtUsd(evResult.simulation_results.expected_net_profit_usd)}
+                    </div>
+                  </div>
+                  <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
+                    <div className="text-[10px] uppercase text-slate-400">Expected ROI</div>
+                    <div
+                      className={`mt-0.5 text-sm font-bold font-mono ${
+                        evResult.simulation_results.is_positive_ev
+                          ? "text-emerald-400"
+                          : "text-rose-400"
+                      }`}
+                    >
+                      {fmtPct(evResult.simulation_results.expected_roi_pct, 1)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-[11px] text-slate-400 space-y-1">
+                  <div className="flex justify-between">
+                    <span>9.8 ({fmtPct(evResult.nm_grade_probabilities.prob_98 * 100, 1)})</span>
+                    <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_98)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>9.6 ({fmtPct(evResult.nm_grade_probabilities.prob_96 * 100, 1)})</span>
+                    <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_96)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>9.4 ({fmtPct(evResult.nm_grade_probabilities.prob_94 * 100, 1)})</span>
+                    <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_94)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>9.2 ({fmtPct(evResult.nm_grade_probabilities.prob_92 * 100, 1)})</span>
+                    <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_92)}</span>
+                  </div>
+                </div>
+              </div>
+            ) : evResult && !evResult.found ? (
+              <p className="text-xs text-slate-400">
+                No verified 9.8 market benchmark available to simulate EV for this issue.
+              </p>
+            ) : null}
           </div>
 
-          <form onSubmit={runEvSimulation} className="grid grid-cols-2 gap-3">
-            <label className="block space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400">
-                Raw Cost (USD)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={rawCost}
-                onChange={(e) => setRawCost(e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
-              />
-            </label>
-            <label className="block space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400">
-                Grading Fee (USD)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={gradingFee}
-                onChange={(e) => setGradingFee(e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={evLoading}
-              className="col-span-2 rounded-md bg-emerald-600/90 hover:bg-emerald-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50"
-            >
-              {evLoading ? "Simulating..." : "Run CGC Grading EV Simulation"}
-            </button>
-          </form>
-
-          {evError ? (
-            <p className="text-xs text-rose-400">{evError}</p>
-          ) : null}
-
-          {evResult && evResult.found ? (
-            <div className="space-y-3 border-t border-slate-800 pt-3">
-              <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
-                  <div className="text-[10px] uppercase text-slate-400">Expected Value</div>
-                  <div className="mt-0.5 text-sm font-bold font-mono text-white">
-                    {fmtUsd(evResult.simulation_results.expected_slab_value_usd)}
-                  </div>
-                </div>
-                <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
-                  <div className="text-[10px] uppercase text-slate-400">Net Profit</div>
-                  <div
-                    className={`mt-0.5 text-sm font-bold font-mono ${
-                      evResult.simulation_results.is_positive_ev
-                        ? "text-emerald-400"
-                        : "text-rose-400"
-                    }`}
-                  >
-                    {fmtUsd(evResult.simulation_results.expected_net_profit_usd)}
-                  </div>
-                </div>
-                <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
-                  <div className="text-[10px] uppercase text-slate-400">Expected ROI</div>
-                  <div
-                    className={`mt-0.5 text-sm font-bold font-mono ${
-                      evResult.simulation_results.is_positive_ev
-                        ? "text-emerald-400"
-                        : "text-rose-400"
-                    }`}
-                  >
-                    {fmtPct(evResult.simulation_results.expected_roi_pct, 1)}
-                  </div>
-                </div>
+          {/* Recent Verified Sales Ledger */}
+          <div className="rounded-xl border border-slate-800 bg-[#0F131C] p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+                <Receipt className="h-4 w-4" />
+                <span>Recent Verified Sales Ledger</span>
               </div>
-
-              <div className="text-[11px] text-slate-400 space-y-1">
-                <div className="flex justify-between">
-                  <span>9.8 ({fmtPct(evResult.nm_grade_probabilities.prob_98 * 100, 1)})</span>
-                  <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_98)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>9.6 ({fmtPct(evResult.nm_grade_probabilities.prob_96 * 100, 1)})</span>
-                  <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_96)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>9.4 ({fmtPct(evResult.nm_grade_probabilities.prob_94 * 100, 1)})</span>
-                  <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_94)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>9.2 ({fmtPct(evResult.nm_grade_probabilities.prob_92 * 100, 1)})</span>
-                  <span className="font-mono text-slate-200">{fmtUsd(evResult.estimated_grade_values_usd.val_92)}</span>
-                </div>
-              </div>
+              <span className="text-[11px] font-mono text-slate-400">
+                Last {verifiedSales.length} txns
+              </span>
             </div>
-          ) : evResult && !evResult.found ? (
-            <p className="text-xs text-slate-400">
-              No verified 9.8 market benchmark available to simulate EV for this issue.
-            </p>
-          ) : null}
+            {verifiedSales.length > 0 ? (
+              <div className="max-h-56 overflow-auto rounded-lg border border-slate-800">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="sticky top-0 bg-[#141925] text-[10px] uppercase text-slate-400">
+                    <tr>
+                      <th className="px-2.5 py-1.5">Date</th>
+                      <th className="px-2.5 py-1.5">Grade</th>
+                      <th className="px-2.5 py-1.5">Grader</th>
+                      <th className="px-2.5 py-1.5">Venue</th>
+                      <th className="px-2.5 py-1.5 text-right">Price</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {verifiedSales.map((s, idx) => (
+                      <tr key={`${s.date || ""}-${idx}`} className="hover:bg-slate-800/30">
+                        <td className="px-2.5 py-1.5 font-mono text-slate-300">
+                          {s.date || "—"}
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono text-cyan-300">
+                          {s.grade || "—"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-slate-400">
+                          {s.grader || "RAW"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-slate-400">
+                          {s.venue || "—"}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-right font-mono font-semibold text-emerald-400">
+                          {fmtUsd(s.price)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No verified sales ledger entries recorded for this edition.
+              </p>
+            )}
+          </div>
         </div>
 
         {/* 115-Slot CGC Census Matrix */}
@@ -547,7 +769,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
             </span>
           </div>
 
-          <div className="max-h-80 overflow-auto rounded-lg border border-slate-800">
+          <div className="max-h-96 overflow-auto rounded-lg border border-slate-800">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-[#141925] text-[10px] uppercase tracking-wider text-slate-400">
                 <tr>
