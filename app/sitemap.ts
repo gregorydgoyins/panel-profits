@@ -32,9 +32,11 @@ export async function generateSitemaps() {
 export default async function sitemap(props: {
   id: Promise<number | string> | number | string;
 }): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://comicbookstockexchange.com";
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    "https://comicbookstockexchange.com"
+  ).replace(/\/$/, "");
   const resolvedId = Number(await props.id);
 
   if (resolvedId === 0) {

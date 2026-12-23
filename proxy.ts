@@ -44,6 +44,7 @@ export async function proxy(request: NextRequest) {
     under(path, PUBLIC_STANDALONE) ||
     PUBLIC_EXACT.includes(path) ||
     path.startsWith("/sitemap/") ||
+    /^\/google[a-zA-Z0-9]+\.html$/.test(path) ||
     under(path, PUBLIC_API)
   ) {
     return NextResponse.next({ request: { headers: requestHeaders } });
