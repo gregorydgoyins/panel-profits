@@ -9,6 +9,8 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json().catch(() => ({}))) as {
       orderType?: "BOOK" | "DONATION";
+      bookId?: string;
+      bookTitle?: string;
       price?: string | number;
       format?: string;
       email?: string;
@@ -110,17 +112,26 @@ export async function POST(req: Request) {
           : `${origin}/book?checkout=cancelled`,
       metadata: {
         order_type: orderType,
+        book_id: body.bookId || "",
+        book_title: body.bookTitle || "",
         format: body.format || "",
         included_pro_trial_days: String(includedProTrialDays),
         trial_promo_code: trialPromoCode,
       },
     });
 
+    const recordedOrderType =
+      orderType === "DONATION"
+        ? "DONATION"
+        : body.bookId
+          ? `${body.bookId}_${unitAmount}`
+          : `BOOK_${unitAmount}`;
+
     const admin = createAdminServerClient();
     await admin.from("commerce_orders_donations").insert({
       stripe_session_id: session.id,
       customer_email: email || null,
-      order_type: orderType,
+      order_type: recordedOrderType,
       amount_usd: Number(rawPrice.toFixed(2)),
       included_pro_trial_days: includedProTrialDays,
       status: "PENDING",

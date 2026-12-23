@@ -4,6 +4,38 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ShoppingBag, X } from "lucide-react";
 
+function deriveBookMeta(format: string): { bookId: string; bookTitle: string } {
+  const f = format.toLowerCase();
+  if (f.includes("book four")) {
+    return {
+      bookId: "BOOK_04",
+      bookTitle: "Book Four: Quantitative Supply Physics & Exchange Simulation Manual",
+    };
+  }
+  if (f.includes("book three")) {
+    return {
+      bookId: "BOOK_03",
+      bookTitle: "Book Three: Empirical Valuation, Hedonic Surfaces & Exchange Game Manual",
+    };
+  }
+  if (f.includes("two-volume") || f.includes("both")) {
+    return {
+      bookId: "BOOK_01_02_BUNDLE",
+      bookTitle: "Two-Volume Complete Vault Bundle (Book One + Book Two)",
+    };
+  }
+  if (f.includes("book two")) {
+    return {
+      bookId: "BOOK_02",
+      bookTitle: "Book Two: The Architecture of a Persistent Financial Civilization",
+    };
+  }
+  return {
+    bookId: "BOOK_01",
+    bookTitle: "Book One: The Architecture of Sequential Art Equities",
+  };
+}
+
 export function BookOrderModal({
   isOpen,
   onClose,
@@ -31,12 +63,15 @@ export function BookOrderModal({
     setErrorMsg("");
 
     try {
+      const { bookId, bookTitle } = deriveBookMeta(selectedFormat);
       // 1. Submit lead details and create Stripe checkout session
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderType: "BOOK",
+          bookId,
+          bookTitle,
           name,
           email,
           phone,
