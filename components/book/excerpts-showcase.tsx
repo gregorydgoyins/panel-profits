@@ -312,7 +312,7 @@ export function BookExcerptsShowcase({
         </div>
       </div>
 
-      {/* Complete Two-Volume Upgrade Banner */}
+      {/* Complete 4-Volume Library Upgrade Banner */}
       <div
         id="book-purchase-gate"
         className="p-8 sm:p-10 rounded-2xl bg-[#040d18]/90 backdrop-blur-2xl relative overflow-hidden unlock-rim-ice"
@@ -327,27 +327,17 @@ export function BookExcerptsShowcase({
               boxShadow: "0 0 10px rgba(0, 174, 255, 0.45)",
             }}
           >
-            <span>📚</span> BOOK ONE (24 VOLUMES) &amp; BOOK TWO (12 QUANTITATIVE
-            VOLUMES) AVAILABLE NOW
+            <span>📚</span> COMPLETE 4-VOLUME LIBRARY (BOOKS 1–4) AVAILABLE NOW
           </div>
           <h3 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
-            Own Gregory D. Goyins&apos;s Complete Two-Volume Treatise
+            Own Gregory D. Goyins&apos;s Complete 4-Volume Library
           </h3>
           <p className="text-xs sm:text-sm text-cyan-100/85 font-light leading-relaxed">
-            Loved the free sample chapters? Acquire{" "}
-            <strong className="text-white">
-              Book One: The Architecture of Sequential Art Equities
-            </strong>{" "}
-            (Prologue + 23 illustrated chapters),{" "}
-            <strong className="text-white">
-              Book Two: The Architecture of a Persistent Financial Civilization
-            </strong>{" "}
-            (1,525-page quantitative treatise &amp; 208-equation formulary), or
-            unlock{" "}
+            Loved the free sample chapters? Acquire any single volume (Book 1, Book 2, Book 3, or Book 4) for $9.99 Digital / $19.99 Paperback / $49.99 Hardcover, or unlock the{" "}
             <strong className="text-[#ffe066]">
-              Both Books Together in the Complete Vault Bundle
-            </strong>
-            .
+              Complete 4-Volume Library Bundle
+            </strong>{" "}
+            with your 30-day Panel Profits Pro trial (<code className="text-[#8affb8]">PANELPROFITS30</code>).
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
@@ -355,32 +345,8 @@ export function BookExcerptsShowcase({
               type="button"
               onClick={() =>
                 onOpenCheckout(
-                  "Book One Digital Edition + Full Bonus Suite",
-                  "$9.99"
-                )
-              }
-              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-amber-950/60 text-[#ffe066] border border-[#ffd147]/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
-            >
-              BOOK ONE DIGITAL ($9.99)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenCheckout(
-                  "Book Two Quantitative Digital Edition + 208-Equation Formulary",
-                  "$9.99"
-                )
-              }
-              className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-cyan-950/60 text-cyan-300 border border-cyan-400/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
-            >
-              BOOK TWO DIGITAL ($9.99)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenCheckout(
-                  "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
-                  "$16.99"
+                  "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                  "$29.99"
                 )
               }
               className="w-full sm:w-auto px-6 py-3.5 rounded-lg text-[#03101a] font-mono font-bold uppercase tracking-widest text-xs transition-all hover:brightness-110 cursor-pointer"
@@ -390,25 +356,24 @@ export function BookExcerptsShowcase({
                 boxShadow: "0 0 18px rgba(251, 191, 36, 0.6)",
               }}
             >
-              BOTH BOOKS DIGITAL BUNDLE ($16.99 &bull; SAVE $3)
+              ALL 4 DIGITAL EDITIONS ($29.99 &bull; SAVE $10)
             </button>
             <button
               type="button"
               onClick={() =>
                 onOpenCheckout(
-                  "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
-                  "$89.99"
+                  "Complete 4-Volume Hardcover Library Set (Books 1–4 + 30-Day Pro Trial)",
+                  "$149.99"
                 )
               }
               className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#040c18] hover:bg-emerald-950/60 text-[#8affb8] border border-[#00ff66]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
             >
-              BOTH HARDCOVERS ($89.99 &bull; SAVE $10)
+              ALL 4 HARDCOVERS ($149.99 &bull; SAVE $50)
             </button>
           </div>
 
           <div className="text-[10px] font-mono text-cyan-200/70 pt-1 uppercase tracking-wider">
-            Instant PDF + EPUB + Kindle + Full Bonus Suites &bull; Every Print
-            Edition Includes Instant Digital Access
+            Instant PDF + EPUB + Kindle + Full Bonus Suites &bull; 30-Day Pro Trial Included on Print &amp; Hardcover Bundles
           </div>
         </div>
       </div>

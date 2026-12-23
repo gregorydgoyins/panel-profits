@@ -105,13 +105,13 @@ export default function BookPage() {
             type="button"
             onClick={() =>
               openCheckout(
-                "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
-                "$16.99"
+                "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                "$29.99"
               )
             }
             className="px-3.5 py-1.5 rounded-lg bg-emerald-950/75 border border-[#00ff66]/60 text-[#8affb8] hover:bg-emerald-900/70 text-[11px] font-mono uppercase tracking-wider font-bold cursor-pointer transition-colors"
           >
-            ★ Acquire Both Books Together ($16.99 Digital / $89.99 Hardcovers) &rarr;
+            ★ Complete 4-Volume Library ($29.99 Digital / $149.99 Hardcovers) &rarr;
           </button>
         </div>
 
@@ -365,7 +365,7 @@ export default function BookPage() {
                     .
                   </p>
 
-                  {/* Book Two Instant Digital + Two-Volume Bundle Bar */}
+                  {/* Book Two Instant Digital + Complete 4-Volume Bundle Bar */}
                   <div className="p-4 rounded-xl bg-[#040914]/90 border border-cyan-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-300 font-bold">
@@ -402,13 +402,13 @@ export default function BookPage() {
                       <button
                         onClick={() =>
                           openCheckout(
-                            "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
-                            "$16.99"
+                            "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                            "$29.99"
                           )
                         }
                         className="px-4 py-3 rounded bg-amber-950/70 hover:bg-amber-900/75 text-[#ffe066] border border-[#ffd147]/65 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
                       >
-                        Both Books ($16.99)
+                        All 4 Books ($29.99)
                       </button>
                     </div>
                   </div>
@@ -439,13 +439,13 @@ export default function BookPage() {
                     <button
                       onClick={() =>
                         openCheckout(
-                          "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
-                          "$89.99"
+                          "Complete 4-Volume Hardcover Library Set (Books 1–4 + 30-Day Pro Trial)",
+                          "$149.99"
                         )
                       }
                       className="px-3.5 py-2 rounded bg-cyan-950/60 hover:bg-cyan-900/65 text-cyan-200 border border-cyan-400/55 transition-colors cursor-pointer font-semibold"
                     >
-                      Both Hardcovers ($89.99 &bull; Save $10)
+                      All 4 Hardcovers ($149.99 &bull; Save $50)
                     </button>
                     <button
                       type="button"
@@ -655,6 +655,9 @@ export default function BookPage() {
             </div>
           </section>
 
+          {/* BOOK FOUR: Quantitative Supply Physics & Exchange Simulation Manual */}
+          <ManuscriptPreviewSection onOpenCheckout={openCheckout} />
+
           {/* Loaded 6-Card Free Digital Bonus Suite */}
           <section id="whats-included" className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#ffd147]/25">
@@ -714,8 +717,8 @@ export default function BookPage() {
                   key={item.num}
                   onClick={() =>
                     openCheckout(
-                      "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
-                      "$16.99"
+                      "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                      "$29.99"
                     )
                   }
                   className="group p-5 rounded-xl bg-[#060b14]/70 backdrop-blur-xl book-rim-gold cursor-pointer flex flex-col justify-between space-y-3"
@@ -749,16 +752,15 @@ export default function BookPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#ffd147]/25">
               <div>
                 <div className="text-[11px] font-mono uppercase tracking-widest text-[#ffd147]">
-                  Choose Your Edition &amp; Add-On Suite (Book One, Book Two, or
-                  Both)
+                  Choose Your Edition &amp; Add-On Suite (Book 1, Book 2, Book 3, Book 4, or Complete 4-Volume Library)
                 </div>
                 <h2 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide mt-0.5">
                   Acquire Gregory D. Goyins&apos;s Panel Profits Library
                 </h2>
               </div>
               <span className="text-[11px] font-mono text-slate-300 uppercase tracking-wider">
-                Single Volume ($9.99 / $19.99 / $49.99) &bull; Two-Volume
-                Bundles ($16.99 / $89.99)
+                Single Volume ($9.99 / $19.99 / $49.99) &bull; Complete 4-Volume
+                Library ($29.99 / $149.99)
               </span>
             </div>
 
@@ -780,7 +782,7 @@ export default function BookPage() {
                   <div className="text-3xl font-mono font-bold text-[#ffe066] flex items-baseline gap-2.5">
                     <span>$9.99</span>
                     <span className="text-xs font-mono text-cyan-300 font-normal">
-                      or $16.99 Both Books
+                      or $29.99 All 4 Books (Save $10)
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed font-light">
@@ -796,7 +798,7 @@ export default function BookPage() {
                         <strong className="text-white font-medium">
                           300 DPI Searchable PDF, EPUB &amp; Kindle
                         </strong>{" "}
-                        (Book One 25 Volumes or Book Two Prologue + 12 Chapters)
+                        (Book 1, Book 2, Book 3, or Book 4)
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
@@ -833,8 +835,8 @@ export default function BookPage() {
                   <button
                     onClick={() =>
                       openCheckout(
-                        "Two-Volume Complete Digital Vault Bundle (Book One + Book Two + All Bonuses)",
-                        "$16.99"
+                        "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                        "$29.99"
                       )
                     }
                     className="w-full py-2.5 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
@@ -843,7 +845,7 @@ export default function BookPage() {
                         "linear-gradient(90deg, #ffe066 0%, #fbbf24 55%, #d97706 100%)",
                     }}
                   >
-                    Both Books Digital Bundle ($16.99)
+                    Complete 4-Book Digital Library ($29.99 &bull; Save $10)
                   </button>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -855,7 +857,7 @@ export default function BookPage() {
                       }
                       className="py-2 rounded bg-white/10 hover:bg-white/20 text-[#ffe066] border border-[#ffd147]/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                     >
-                      Book One ($9.99)
+                      Book 1 ($9.99)
                     </button>
                     <button
                       onClick={() =>
@@ -866,7 +868,29 @@ export default function BookPage() {
                       }
                       className="py-2 rounded bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                     >
-                      Book Two ($9.99)
+                      Book 2 ($9.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Three Digital Edition + Full Bonus Suite",
+                          "$9.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-purple-300 border border-purple-400/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book 3 ($9.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Four Digital Edition + Full Bonus Suite",
+                          "$9.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/45 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book 4 ($9.99)
                     </button>
                   </div>
                 </div>
@@ -937,13 +961,13 @@ export default function BookPage() {
                         "$19.99"
                       )
                     }
-                    className="py-3 rounded text-slate-950 font-mono text-[11px] uppercase tracking-wider font-bold transition-all cursor-pointer hover:brightness-110"
+                    className="py-2.5 rounded text-slate-950 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer hover:brightness-110"
                     style={{
                       background:
                         "linear-gradient(90deg, #8affb8 0%, #00ff66 55%, #10b981 100%)",
                     }}
                   >
-                    Book One ($19.99)
+                    Book 1 ($19.99)
                   </button>
                   <button
                     onClick={() =>
@@ -952,9 +976,31 @@ export default function BookPage() {
                         "$19.99"
                       )
                     }
-                    className="py-3 rounded bg-emerald-950/80 hover:bg-emerald-900/80 text-[#8affb8] border border-[#00ff66]/65 font-mono text-[11px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    className="py-2.5 rounded bg-emerald-950/80 hover:bg-emerald-900/80 text-[#8affb8] border border-[#00ff66]/65 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                   >
-                    Book Two ($19.99)
+                    Book 2 ($19.99)
+                  </button>
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Book Three Annotated Study Paperback + Game Manual + 30-Day Pro Trial",
+                        "$19.99"
+                      )
+                    }
+                    className="py-2.5 rounded bg-emerald-950/80 hover:bg-emerald-900/80 text-purple-200 border border-purple-400/55 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                  >
+                    Book 3 ($19.99)
+                  </button>
+                  <button
+                    onClick={() =>
+                      openCheckout(
+                        "Book Four Annotated Study Paperback + 30-Day Pro Trial (PANELPROFITS30)",
+                        "$19.99"
+                      )
+                    }
+                    className="py-2.5 rounded bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-200 border border-emerald-400/55 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                  >
+                    Book 4 ($19.99)
                   </button>
                 </div>
               </div>
@@ -967,7 +1013,7 @@ export default function BookPage() {
                       Tier 03 &bull; Flagship Hardcover Vault
                     </span>
                     <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#ffd147] text-slate-950">
-                      Complete Set $89.99
+                      4-Book Set $149.99
                     </span>
                   </div>
                   <h3 className="text-lg font-normal text-white uppercase tracking-wide">
@@ -976,7 +1022,7 @@ export default function BookPage() {
                   <div className="text-3xl font-mono font-bold text-[#ffe066] flex items-baseline gap-2.5">
                     <span>$49.99</span>
                     <span className="text-xs font-mono text-amber-200/80 font-normal">
-                      or $89.99 Both Hardcovers
+                      or $149.99 All 4 Hardcovers
                     </span>
                   </div>
                   <p className="text-xs text-slate-200 leading-relaxed font-light">
@@ -1021,8 +1067,8 @@ export default function BookPage() {
                   <button
                     onClick={() =>
                       openCheckout(
-                        "Two-Volume Smyth-Sewn Hardcover Complete Vault Set (Book One + Book Two)",
-                        "$89.99"
+                        "Complete 4-Volume Hardcover Library Set (Books 1–4 + 30-Day Pro Trial)",
+                        "$149.99"
                       )
                     }
                     className="w-full py-2.5 rounded text-slate-950 font-mono text-xs uppercase tracking-widest font-bold transition-all cursor-pointer hover:brightness-110"
@@ -1032,7 +1078,7 @@ export default function BookPage() {
                       boxShadow: "0 0 18px rgba(251, 191, 36, 0.55)",
                     }}
                   >
-                    Reserve Both Hardcovers ($89.99 &bull; Save $10)
+                    All 4 Hardcovers ($149.99 &bull; Save $50)
                   </button>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -1044,7 +1090,7 @@ export default function BookPage() {
                       }
                       className="py-2 rounded bg-white/10 hover:bg-white/20 text-[#ffe066] border border-[#ffd147]/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                     >
-                      Book One ($49.99)
+                      Book 1 ($49.99)
                     </button>
                     <button
                       onClick={() =>
@@ -1055,7 +1101,29 @@ export default function BookPage() {
                       }
                       className="py-2 rounded bg-white/10 hover:bg-white/20 text-cyan-300 border border-cyan-400/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
                     >
-                      Book Two ($49.99)
+                      Book 2 ($49.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Three Hardcover Textbook Collector's Edition (All Add-Ons + 30-Day Pro Trial)",
+                          "$49.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-purple-300 border border-purple-400/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book 3 ($49.99)
+                    </button>
+                    <button
+                      onClick={() =>
+                        openCheckout(
+                          "Book Four Hardcover Textbook Collector's Edition (All Add-Ons + 30-Day Pro Trial)",
+                          "$49.99"
+                        )
+                      }
+                      className="py-2 rounded bg-white/10 hover:bg-white/20 text-emerald-300 border border-emerald-400/50 font-mono text-[10px] uppercase tracking-wider font-bold transition-all cursor-pointer"
+                    >
+                      Book 4 ($49.99)
                     </button>
                   </div>
                 </div>
@@ -1063,20 +1131,17 @@ export default function BookPage() {
             </div>
           </section>
 
-          {/* Interactive Two-Volume Sample Reader (Book One 5 Free Chapters + Book Two 3 Free Chapters) */}
+          {/* Interactive Sample Reader (Book One 5 Free Chapters + Book Two 3 Free Chapters) */}
           <BookExcerptsShowcase
             onOpenCheckout={openCheckout}
             requestedBookTab={requestedBookTab}
           />
-
-          {/* Inside the Manuscript — Chapter Preview & Methodology */}
-          <ManuscriptPreviewSection onOpenCheckout={openCheckout} />
         </main>
 
         {/* Footer — Mirrors /podcasts */}
         <footer className="mt-16 mb-10 max-w-xl mx-auto px-6 py-4 rounded-xl border border-[#ffd147]/30 bg-[#060b14]/60 backdrop-blur-xl text-center text-xs uppercase tracking-widest text-slate-300 shadow-2xl">
           <p className="mb-1 text-slate-200">
-            Panel Profits by Gregory D. Goyins &bull; Book One &amp; Book Two
+            Panel Profits by Gregory D. Goyins &bull; Book One &middot; Book Two &middot; Book Three &middot; Book Four
           </p>
           <p className="text-slate-400 text-[10px]">
             100% Virtual-Currency Educational Simulation &bull; Zero Real Money

@@ -6,6 +6,12 @@ import { CheckCircle2, ShoppingBag, X } from "lucide-react";
 
 function deriveBookMeta(format: string): { bookId: string; bookTitle: string } {
   const f = format.toLowerCase();
+  if (f.includes("4-volume") || f.includes("all 4") || f.includes("4-book") || f.includes("books 1–4") || f.includes("books 1-4")) {
+    return {
+      bookId: "BOOK_ALL_4_BUNDLE",
+      bookTitle: "Complete 4-Volume Library Bundle (Books 1–4)",
+    };
+  }
   if (f.includes("book four")) {
     return {
       bookId: "BOOK_04",
