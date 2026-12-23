@@ -120,6 +120,7 @@ export async function proxy(request: NextRequest) {
   const isCronRoute = path.startsWith("/api/cron/");
   const isProtectedSurface =
     under(path, ["/comics"]) || under(path, ["/api"]);
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
 
   // Block aggressive headless scraper User-Agents across /comics/* and /api/* (excluding /api/cron/* which verifies CRON_SECRET)
   if (
@@ -135,7 +136,7 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  // Sliding-window rate limiting: 20 req/min on /api/og/*, 60 req/min on /comics/* and /api/*
+  // Sliding-window rate limiting: 20 req/min on /api/og/*; 600 req/min for signed-in users (separate bucket) or 60 req/min anonymous on /comics/* and /api/*
   if (!isSearchBot) {
     const ip = getClientIp(request);
     if (under(path, ["/api/og"])) {
@@ -147,7 +148,9 @@ export async function proxy(request: NextRequest) {
         );
       }
     } else if (isProtectedSurface) {
-      const rl = checkRateLimit(ip, "api_comics", 60);
+      const rl = hasAuthCookie
+        ? checkRateLimit(ip, "api_comics_auth", 600)
+        : checkRateLimit(ip, "api_comics", 60);
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Rate limit exceeded" },
@@ -176,8 +179,6 @@ export async function proxy(request: NextRequest) {
   ) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-
-  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
 
   // Sign-in / sign-up / OAuth callback: public, but keep an existing session fresh.
   if (under(path, PUBLIC_AUTH_FLOW)) {

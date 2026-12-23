@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { PlayerPosition } from "@/lib/game/player-state";
 
 function money(value: number | null) {
@@ -43,9 +44,25 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
             </tr>
           </thead>
           <tbody>
-            {positions.map((position) => (
-              <tr key={position.id} className="border-b border-slate-900/80 last:border-0">
-                <td className="px-5 py-3 text-slate-200">{position.series}{position.issueNumber ? ` #${position.issueNumber}` : ""}</td>
+            {positions.map((position) => {
+              const issueId = position.instrumentId
+                ? position.instrumentId.replace(/^pc_/, "")
+                : "";
+              const label = `${position.series}${position.issueNumber ? ` #${position.issueNumber}` : ""}`;
+              return (
+              <tr key={position.id} className="border-b border-slate-900/80 last:border-0 hover:bg-white/[0.02]">
+                <td className="px-5 py-3 text-slate-200">
+                  {issueId ? (
+                    <Link
+                      href={`/comics/${encodeURIComponent(issueId)}`}
+                      className="text-slate-100 hover:text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 transition-colors"
+                    >
+                      {label}
+                    </Link>
+                  ) : (
+                    label
+                  )}
+                </td>
                 <td className="px-5 py-3 uppercase tracking-widest text-cyan-400">{position.instrumentType}</td>
                 <td className="px-5 py-3 text-slate-400">{position.grade}</td>
                 <td className="px-5 py-3 text-right text-slate-300">{position.quantity}</td>
@@ -53,7 +70,8 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
                 <td className="px-5 py-3 text-right text-slate-300">{money(position.totalMarketValue)}</td>
                 <td className="max-w-xs px-5 py-3 text-slate-500">{position.priceSource || "Unverified"}</td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

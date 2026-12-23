@@ -98,14 +98,36 @@ export default async function CollectionPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Page Title & Context */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-light tracking-wide text-slate-100">
-          Personal Portfolio
-        </h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Your private book: cash, granular equity lots, non-equity assets, cost basis, fills, and sourced valuations.
-        </p>
+      {/* Page Title & Quick Action Bar */}
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-light tracking-wide text-slate-100">
+            Personal Portfolio
+          </h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Your private book: cash, granular equity lots, non-equity assets, cost basis, fills, and sourced valuations.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/portfolio-audit"
+            className="rounded-lg border border-cyan-500/40 bg-cyan-950/35 px-3 py-1.5 text-xs font-mono text-cyan-300 hover:bg-cyan-900/40 transition-colors"
+          >
+            Scarcity Audit
+          </Link>
+          <Link
+            href="/watchlist"
+            className="rounded-lg border border-emerald-500/40 bg-emerald-950/35 px-3 py-1.5 text-xs font-mono text-emerald-300 hover:bg-emerald-900/40 transition-colors"
+          >
+            Watchlist
+          </Link>
+          <Link
+            href="/screeners"
+            className="rounded-lg border border-amber-500/40 bg-amber-950/35 px-3 py-1.5 text-xs font-mono text-amber-300 hover:bg-amber-900/40 transition-colors"
+          >
+            Supply Screeners
+          </Link>
+        </div>
       </div>
 
       <PlayerHoldingsTable positions={firmContext.positions} cashUsd={firmContext.cashUsd} />
