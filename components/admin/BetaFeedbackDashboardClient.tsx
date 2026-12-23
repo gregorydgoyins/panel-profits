@@ -67,6 +67,13 @@ export function BetaFeedbackDashboardClient({
 }) {
   const [activeTab, setActiveTab] = useState<"all" | "beta" | "orders" | "podcast">("all");
 
+  const pendingInvitesCount = betaRows.filter(
+    (b) => (b.invite_status || "PENDING").toUpperCase() === "PENDING"
+  ).length;
+  const activePodcastCount = podcastRows.filter(
+    (p) => p.active !== false
+  ).length;
+
   const completedOrders = orderRows.filter(
     (r) => (r.status || "").toUpperCase() === "COMPLETED"
   );
@@ -92,7 +99,7 @@ export function BetaFeedbackDashboardClient({
             {betaRows.length}
           </div>
           <div className="mt-1 text-xs text-slate-400">
-            {betaRows.filter((b) => (b.invite_status || "").toUpperCase() === "APPROVED").length} approved testers
+            {pendingInvitesCount} PENDING invites
           </div>
         </div>
 
@@ -102,10 +109,10 @@ export function BetaFeedbackDashboardClient({
             <Mail className="h-4 w-4" />
           </div>
           <div className="mt-2 text-3xl font-mono font-bold text-white">
-            {podcastRows.length}
+            {activePodcastCount}
           </div>
           <div className="mt-1 text-xs text-slate-400">
-            {podcastRows.filter((p) => p.active !== false).length} active episode alert emails
+            active subscribers ({podcastRows.length} total)
           </div>
         </div>
 

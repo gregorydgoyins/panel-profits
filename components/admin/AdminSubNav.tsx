@@ -7,7 +7,7 @@ import { ShieldCheck, Activity, Users } from "lucide-react";
 const ADMIN_LINKS = [
   {
     href: "/admin/beta-feedback",
-    label: "Beta, Orders & Podcast",
+    label: "Beta & Orders",
     icon: Users,
   },
   {
