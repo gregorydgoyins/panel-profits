@@ -73,20 +73,32 @@ export default function BookPage() {
           </div>
         )}
 
-        {/* Quick Two-Volume Jump Bar */}
+        {/* Quick Four-Book Jump Bar */}
         <div className="max-w-7xl mx-auto px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
             <a
               href="#book-one"
               className="px-3 py-1.5 rounded-lg bg-amber-950/70 border border-[#ffd147]/65 text-[#ffe066] hover:bg-amber-900/70 transition-colors font-bold"
             >
-              ◆ Book One: Sequential Art Equities (25 Volumes)
+              ◆ Book One: Sequential Art Equities
             </a>
             <a
               href="#book-two"
               className="px-3 py-1.5 rounded-lg bg-cyan-950/75 border border-cyan-400/65 text-cyan-300 hover:bg-cyan-900/70 transition-colors font-bold"
             >
-              ◆ Book Two: Persistent Financial Civilization (Quantitative Edition)
+              ◆ Book Two: Financial Civilization
+            </a>
+            <a
+              href="#book-three"
+              className="px-3 py-1.5 rounded-lg bg-purple-950/75 border border-purple-400/65 text-purple-200 hover:bg-purple-900/70 transition-colors font-bold"
+            >
+              ◆ Book Three: Valuation &amp; Game Manual
+            </a>
+            <a
+              href="#book-four"
+              className="px-3 py-1.5 rounded-lg bg-emerald-950/75 border border-emerald-400/65 text-emerald-200 hover:bg-emerald-900/70 transition-colors font-bold"
+            >
+              ◆ Book Four: Supply Physics &amp; Sim Manual
             </a>
           </div>
           <button
@@ -492,6 +504,86 @@ export default function BookPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </section>
+
+          {/* BOOK THREE: Empirical Valuation & Official Exchange Game Manual */}
+          <section
+            id="book-three"
+            className="scroll-mt-20 rounded-3xl border border-purple-400/35 bg-[#070914]/85 backdrop-blur-2xl p-6 sm:p-10 shadow-2xl space-y-6"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-purple-400/25 pb-5">
+              <div>
+                <div className="text-[11px] font-mono uppercase tracking-widest text-purple-300 font-bold">
+                  Book Three &bull; Empirical Valuation &amp; Official Exchange Game Manual
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">
+                  Empirical Valuation, Hedonic Surfaces &amp; Exchange Game Rules
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-2 leading-relaxed">
+                  Unifies the <strong className="text-white">Four-Dimensional Valuation Surface</strong>{" "}
+                  (<span className="font-mono text-purple-200">S: (k, g, X_k, t) &rarr; P(k, g, t)</span>) from Book III with the official Panel Profits Exchange &amp; Funded Training Game Manual (<span className="font-mono text-purple-200">S$10,000</span> bankroll mechanics, fractional-second settlement rules, bank collateralization rates, and firm custody operations).
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openCheckout(
+                      "Book Three Digital Edition (Empirical Valuation & Game Manual)",
+                      "$9.99"
+                    )
+                  }
+                  className="px-4 py-2 rounded-lg bg-purple-400 text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 cursor-pointer"
+                >
+                  Digital ($9.99)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openCheckout(
+                      "Book Three Quantitative Paperback + Game Manual + 30-Day Pro Trial",
+                      "$19.99"
+                    )
+                  }
+                  className="px-4 py-2 rounded-lg border border-purple-400/50 bg-purple-950/50 text-purple-200 font-mono text-xs font-bold uppercase tracking-wider hover:bg-purple-900/60 cursor-pointer"
+                >
+                  Paperback ($19.99)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openCheckout(
+                      "Book Three Hardcover Collector's Edition + 30-Day Pro Trial",
+                      "$49.99"
+                    )
+                  }
+                  className="px-4 py-2 rounded-lg border border-[#ffd147]/50 bg-amber-950/50 text-[#ffe066] font-mono text-xs font-bold uppercase tracking-wider hover:bg-amber-900/60 cursor-pointer"
+                >
+                  Hardcover ($49.99)
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
+                <div className="font-mono text-purple-300 font-bold uppercase">Part I &bull; 4D Hedonic Surface</div>
+                <p className="text-slate-300 leading-relaxed">
+                  Models asset identity, certified grade (0.5–10.0), hedonic census scarcity vectors, and macro time coordinates across 1.24M+ priced issues.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
+                <div className="font-mono text-purple-300 font-bold uppercase">Part II &bull; Exchange &amp; Bank Rules</div>
+                <p className="text-slate-300 leading-relaxed">
+                  Documents funded training balances, strict confirmed-close settlement, bank collateral ratios, and zero-synthetic-evidence rules.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#040710]/80 p-4 space-y-1.5">
+                <div className="font-mono text-purple-300 font-bold uppercase">Part III &bull; Institutional Desk Ops</div>
+                <p className="text-slate-300 leading-relaxed">
+                  Covers firm AUM allocation, ticket governance, margin haircuts, and sovereign custody ledgers for competitive desk play.
+                </p>
               </div>
             </div>
           </section>

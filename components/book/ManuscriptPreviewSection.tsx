@@ -61,22 +61,22 @@ export function ManuscriptPreviewSection({
 }) {
   return (
     <section
-      id="manuscript-methodology"
-      className="max-w-7xl mx-auto px-6 py-14"
+      id="book-four"
+      className="max-w-7xl mx-auto px-6 py-14 scroll-mt-20"
     >
       <div className="rounded-3xl border border-[#ffd147]/35 bg-[#050a14]/85 backdrop-blur-2xl p-6 sm:p-10 shadow-2xl space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-widest text-[#ffd147] font-bold">
-              Inside the Manuscript &bull; Quantitative Edition
+              Book Four &bull; Quantitative Supply Physics &amp; Exchange Simulation Manual
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">
-              Chapter Preview &amp; Methodology Architecture
+              Panel Profits: Quantitative Supply Physics &amp; Exchange Simulation Manual
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-2 leading-relaxed">
-              Every equation in the manuscript is wired directly into the live Panel Profits v5 engine. Choose the{" "}
+              Compiled from Chapters 1–4 and Appendices A–B (`docs/BOOK_04_QUANTITATIVE_EXCHANGE_MANUAL.md`). Every equation powers the live Panel Profits v5 engine. Choose the{" "}
               <strong className="text-[#ffd147]">$19.99 Complete Quantitative Edition</strong> or{" "}
-              <strong className="text-cyan-300">$49.99 Collector&apos;s Hardcover Bundle</strong> to unlock an automatic 30-day Panel Profits Pro trial.
+              <strong className="text-cyan-300">$49.99 Collector&apos;s Hardcover Bundle</strong> to unlock an automatic 30-day Panel Profits Pro trial (`PANELPROFITS30`).
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -84,19 +84,31 @@ export function ManuscriptPreviewSection({
               type="button"
               onClick={() =>
                 onOpenCheckout(
-                  "Complete Quantitative Edition + 30-Day Pro Trial",
-                  "$19.99"
+                  "Book Four Digital Edition (Supply Physics & Exchange Manual)",
+                  "$9.99"
                 )
               }
-              className="px-4 py-2 rounded-lg bg-[#ffd147] text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-emerald-400/50 bg-emerald-950/50 text-emerald-200 font-mono text-xs font-bold uppercase tracking-wider hover:bg-emerald-900/60 cursor-pointer"
             >
-              Get Quantitative Edition ($19.99)
+              Digital ($9.99)
             </button>
             <button
               type="button"
               onClick={() =>
                 onOpenCheckout(
-                  "Collector's Hardcover / Institutional Bundle + 30-Day Pro Trial",
+                  "Book Four Complete Quantitative Edition + 30-Day Pro Trial",
+                  "$19.99"
+                )
+              }
+              className="px-4 py-2 rounded-lg bg-[#ffd147] text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:brightness-110 cursor-pointer"
+            >
+              Quantitative Edition ($19.99)
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenCheckout(
+                  "Book Four Collector's Hardcover / Institutional Bundle + 30-Day Pro Trial",
                   "$49.99"
                 )
               }
