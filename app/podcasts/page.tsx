@@ -1348,10 +1348,11 @@ export default function PodcastsPage() {
                       <img
                         src="/brand/host-marcus-vance.jpg?v=2"
                         alt="Marcus Vance — Co-Host of The Four-Color Vault"
-                        className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="w-full h-full object-cover object-[50%_18%] scale-[1.48] block transition-transform duration-500 group-hover:scale-[1.54]"
                         loading="eager"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,transparent_28%,rgba(5,8,14,0.88)_92%)] pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/20 to-transparent pointer-events-none" />
                       <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-sky-400/55 text-[10px] font-mono uppercase tracking-widest text-sky-300">
                         CO-HOST · MARKET QUANT
                       </div>
@@ -1381,10 +1382,11 @@ export default function PodcastsPage() {
                       <img
                         src="/brand/host-elena-rostovo.jpg?v=2"
                         alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
-                        className="w-full h-full object-cover object-top block transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="w-full h-full object-cover object-[50%_18%] scale-[1.48] block transition-transform duration-500 group-hover:scale-[1.54]"
                         loading="eager"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/15 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,transparent_28%,rgba(5,8,14,0.88)_92%)] pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#05080e] via-[#05080e]/20 to-transparent pointer-events-none" />
                       <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#05080e]/80 backdrop-blur-md border border-rose-400/55 text-[10px] font-mono uppercase tracking-widest text-rose-300">
                         CO-HOST · ART HISTORIAN &amp; CONSERVATIONIST
                       </div>
