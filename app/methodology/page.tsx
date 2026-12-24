@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BarChart3, BookOpen, Calculator, Layers, ShieldCheck } from "lucide-react";
+import { FourVolumeLibraryCta } from "@/components/book/FourVolumeLibraryCta";
 
 export const revalidate = 3600;
 
@@ -292,11 +293,14 @@ export default function MethodologyPage() {
               What This Means in Practice
             </p>
             <p className="text-xs leading-relaxed text-slate-300">
-              You can always see whether a print run came from a sworn postal filing or a historical model—and if a grade has never recorded a verified sale, we leave it unpriced rather than guessing.
+              You can always see whether a print run came from a sworn postal filing or a historical model—and if a grade has never recorded a verified sale, we leave it unpriced rather than guessing. Across Books III and IV, this same epistemic discipline feeds our 25-firm autonomous agent surveillance, derivatives clearinghouse, and portfolio stress engine.
             </p>
           </div>
         </section>
       </div>
+
+      {/* Master the Full System: The 4-Volume Panel Profits Library */}
+      <FourVolumeLibraryCta />
     </main>
   );
 }

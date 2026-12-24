@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Download, FileText, Layers } from "lucide-react";
 import { RESEARCH_PAPERS_REGISTRY } from "@/lib/research/papers";
+import { FourVolumeLibraryCta } from "@/components/book/FourVolumeLibraryCta";
 
 export const revalidate = 3600;
 
@@ -125,31 +126,8 @@ export default async function ResearchPaperDetailPage({ params }: PaperDetailPag
         ))}
       </div>
 
-      {/* Further Reading: Panel Profits Book I & Book II */}
-      <section className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
-            Further Reading: Panel Profits Book I &amp; Book II
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            Explore the full historical narrative of newsprint oxidation, the 1973 Direct Market shift, 20% auction buyer premiums, and grade-stratified valuation lattices in Gregory D. Goyins&apos;s four-volume treatise.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Link
-            href="/book#book-one"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-xs font-mono font-semibold text-amber-200 hover:bg-amber-900/50 transition-colors"
-          >
-            Book I ↗
-          </Link>
-          <Link
-            href="/book#book-two"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 py-2 text-xs font-mono font-semibold text-cyan-200 hover:bg-cyan-900/50 transition-colors"
-          >
-            Book II ↗
-          </Link>
-        </div>
-      </section>
+      {/* Master the Full System: The 4-Volume Panel Profits Library */}
+      <FourVolumeLibraryCta />
 
       {/* Actions & Cross-Links */}
       <div className="flex flex-wrap items-center gap-3 border-t border-slate-800 pt-5">

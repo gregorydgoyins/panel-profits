@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createPublicReadOnlyClient } from "@/lib/supabase/admin";
 import { BookOpen, Layers, TrendingUp } from "lucide-react";
+import { FourVolumeLibraryCta } from "@/components/book/FourVolumeLibraryCta";
 
 export const revalidate = 3600;
 
@@ -298,9 +299,9 @@ export default async function MarketHubPage({
           </ul>
           <div className="mt-3 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
             <span>
-              Round-trip auction friction (20% buyer premiums + bid-ask spreads) &amp; 9-era history are covered in full inside{" "}
+              Round-trip auction friction (20% buyer premiums + bid-ask spreads), 9-era history, and autonomous clearinghouse mechanics are covered in full across{" "}
               <Link href="/book" className="text-amber-300 hover:underline">
-                Panel Profits Book I &amp; Book II ↗
+                Panel Profits Books I–IV ↗
               </Link>
             </span>
           </div>
@@ -401,6 +402,9 @@ export default async function MarketHubPage({
           </tbody>
         </table>
       </div>
+
+      {/* Master the Full System: The 4-Volume Panel Profits Library */}
+      <FourVolumeLibraryCta />
     </div>
   );
 }
