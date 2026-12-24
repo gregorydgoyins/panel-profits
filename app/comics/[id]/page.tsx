@@ -828,7 +828,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // Viewing a comic must never load PriceCharting or overwrite comics_market (it erased CGC census).
   const apiProduct = await Promise.race([
     fetchPriceChartingApiProduct(String(comic.id)),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000)),
   ]);
   const fullPage = null as Awaited<ReturnType<typeof fetchPriceChartingFullPage>>;
   if (fullPage) {
@@ -1428,12 +1428,15 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
     }
   }
   if (allSnapshotObservations.length < 12) {
-    const livePts = await fetchLivePriceChartingTimeline(
-      seriesLabel,
-      String(comic.issue_number || ""),
-      (comic as any).publication_year ?? null,
-      cleanSourceId || String(comic.id)
-    ).catch(() => []);
+    const livePts = await Promise.race([
+      fetchLivePriceChartingTimeline(
+        seriesLabel,
+        String(comic.issue_number || ""),
+        (comic as any).publication_year ?? null,
+        cleanSourceId || String(comic.id)
+      ).catch(() => []),
+      new Promise<[]>((resolve) => setTimeout(() => resolve([]), 1000)),
+    ]);
     for (const p of livePts) {
       if (p.priceUsd > 0 && p.observedAt) {
         allSnapshotObservations.push({
