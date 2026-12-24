@@ -115,6 +115,8 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#4ade80",
     children: [
       { href: "/learn", label: "Connoisseur Learning Hub", icon: GraduationCap },
+      { href: "/learn/nine-era-physical-survival", label: "9-Era Supply Physics", icon: FileText },
+      { href: "/learn/conditional-ev-grading-bmax", label: "EV Grading & B_max", icon: FileText },
       { href: "/methodology", label: "9-Era Supply Methodology", icon: FileText },
       { href: "/lexicon", label: "CBR Terminology Lexicon", icon: FileText },
     ],

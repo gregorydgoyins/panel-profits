@@ -40,6 +40,12 @@ const PUBLIC_STATIC_ROUTES = [
   "/wiki/terms",
   "/methodology",
   "/encyclopedia",
+  "/learn/nine-era-physical-survival",
+  "/learn/edition-channel-multipliers",
+  "/learn/cgc-115-slot-census-matrix",
+  "/learn/conditional-ev-grading-bmax",
+  "/learn/portfolio-scarcity-scoring",
+  "/learn/comic-equities-and-derivatives",
 ];
 
 const MARKET_HUB_SLUGS = [

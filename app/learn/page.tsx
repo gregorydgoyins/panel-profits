@@ -1,5 +1,6 @@
 import { Award, BookOpenCheck, GraduationCap } from "lucide-react";
 import { getLearningCatalog } from "@/lib/panel-profits/queries";
+import { FLAGSHIP_QUANT_MODULES } from "@/lib/learn/curriculum";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -89,8 +90,64 @@ export default async function LearnPage() {
       </section>
 
       <section className="mt-8 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-100">Course catalog</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{classes.map(course => <article key={course.id} id={`course-${course.id}`} className="scroll-mt-24 rounded border border-slate-800 bg-[#0b0f15] p-4"><p className="text-xs font-mono text-cyan-400">Level {course.level}</p><h3 className="mt-2 text-sm font-semibold text-slate-200">{course.name}</h3></article>)}</div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-100">
+              Quantitative Supply &amp; Trading Curriculum ({FLAGSHIP_QUANT_MODULES.length} Core Modules)
+            </h2>
+            <p className="text-xs text-slate-400">
+              Hands-on lessons covering 9-Era Physical Survival, Channel Multipliers, 115-Slot CGC Matrix, Conditional EV Grading (B_max), and Comic Derivatives.
+            </p>
+          </div>
+          <Link href="/methodology" className="text-xs font-mono text-emerald-300 hover:underline">
+            Full Methodology Appendix ↗
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {FLAGSHIP_QUANT_MODULES.map((mod) => (
+            <Link
+              key={mod.slug}
+              href={`/learn/${mod.slug}`}
+              className="group rounded-lg border border-emerald-500/30 bg-[#0b0f15] p-4 hover:border-emerald-400/70 transition-colors flex flex-col justify-between gap-3"
+            >
+              <div>
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span className="text-emerald-400 uppercase">{mod.track}</span>
+                  <span className="text-slate-500">{mod.estimatedMinutes} min</span>
+                </div>
+                <h3 className="mt-2 text-sm font-semibold text-slate-100 group-hover:text-emerald-300 transition-colors">
+                  {mod.title}
+                </h3>
+                <p className="mt-1.5 text-xs text-slate-400 line-clamp-2">{mod.subtitle}</p>
+              </div>
+              <span className="text-[11px] font-mono text-emerald-300">Start Module →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8 space-y-4">
+        <h2 className="text-lg font-semibold text-slate-100">Course catalog ({classes.length} Securities &amp; Valuation Classes)</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {classes.map((course) => (
+            <Link
+              key={course.id}
+              id={`course-${course.id}`}
+              href={`/learn/${course.id}`}
+              className="group scroll-mt-24 rounded border border-slate-800 bg-[#0b0f15] p-4 hover:border-cyan-500/50 transition-colors flex flex-col justify-between gap-2"
+            >
+              <div>
+                <p className="text-xs font-mono text-cyan-400">Level {course.level}</p>
+                <h3 className="mt-1.5 text-sm font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
+                  {course.name}
+                </h3>
+              </div>
+              <span className="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">
+                Open Lesson →
+              </span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* Career Pathway Levels */}
