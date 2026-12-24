@@ -45,6 +45,13 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
           "That single business change split comic history in two. From 1973 onward, a Direct Market copy ordered by a comic shop had zero wholesale return destruction. Even better for condition, adult collectors and shop owners immediately bagged and boarded those books—meaning a 1984 Direct Market issue survived at dramatically higher rates than a 1984 newsstand copy of the exact same story.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Using Era Survival on the Desk",
+        paragraphs: [
+          "Whenever you evaluate a key issue, start with its publication year and retail channel before looking at price. A 1965 Silver Age issue lived through 44% newsstand returns and sixty years of household attrition; a 1991 Direct Market issue lived through zero wholesale returns and immediate Mylar storage.",
+          "Open any comic's Supply Tear Sheet on Panel Profits to trace the entire funnel from original print run down to surviving physical copies and theoretical 9.8 candidates.",
+        ],
+      },
     ],
     workedExample: {
       title: "Amazing Spider-Man #252 (1984, Copper Age)",
@@ -64,6 +71,48 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Non-returnable Direct Market terms meant unsold shop inventory was discounted or held rather than stripped and pulped by wholesalers.",
+      },
+      {
+        prompt: "A 1963 Silver Age comic had a 300,000-copy print run. Roughly what share of those copies survived in any condition?",
+        options: ["About 68%", "About 11%", "About 85%"],
+        correctIndex: 1,
+        explanation: "Silver Age (1956–1969) books suffered heavy newsstand cover-stripping and decades of household wear, leaving roughly 11.2% overall survival.",
+      },
+      {
+        prompt: "What happened to unsold returnable newsstand comics at the end of each month?",
+        options: [
+          "Publishers stored them in climate-controlled vaults",
+          "Shopkeepers stripped the top half of the cover for credit and pulped or discarded the rest",
+          "They were automatically graded by CGC",
+        ],
+        correctIndex: 1,
+        explanation: "Wholesale distributors credited retailers based on stripped cover mastheads, destroying the remaining comic bodies.",
+      },
+      {
+        prompt: "Which era suffered the heaviest combined wartime paper-drive and household attrition?",
+        options: ["Copper Age (1984–1991)", "Platinum & Golden Ages (pre-1946)", "Independent Era (2002–2016)"],
+        correctIndex: 1,
+        explanation: "Pre-1938 Platinum (~3.5%) and 1938–1945 Golden Age (~5.8%) books experienced the steepest historical attrition.",
+      },
+      {
+        prompt: "Two copies of a 1978 Bronze Age key exist: one Newsstand, one Direct Market. Which has higher physical survival?",
+        options: [
+          "Direct Market, because non-returnable terms eliminated wholesale pulping",
+          "Newsstand, because drugstores stored comics in Mylar",
+          "Both have identical survival rates",
+        ],
+        correctIndex: 0,
+        explanation: "Post-1972 Direct Market copies bypassed newsstand return destruction, nearly doubling Bronze Age survival (~45% vs. ~23.4%).",
+      },
+      {
+        prompt: "Why is a comic's original print run misleading if used alone to judge rarity?",
+        options: [
+          "Because print runs never exceeded 10,000 copies",
+          "Because print runs ignore wholesale pulping and decades of post-sale physical loss",
+          "Because every printed copy was preserved equally",
+        ],
+        correctIndex: 1,
+        explanation: "Original print runs only measure the starting line before return stripping and household attrition.",
       },
     ],
     prevSlug: null,
@@ -115,6 +164,12 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
           "Whenever the scarcity gap between two editions is far wider than the price gap, patient collectors have a structural edge.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Auditing Edition Premiums",
+        paragraphs: [
+          "Before paying up for any variant, verify its exact distribution channel on the Supply Tear Sheet. Compare the surviving 9.8 pool of the Direct edition against the Newsstand, Canadian Price Variant, or Mark Jewelers edition—and check whether the market price premium actually reflects that physical scarcity.",
+        ],
+      },
     ],
     workedExample: {
       title: "Edition Mispricing Screener",
@@ -134,6 +189,48 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "By the 1990s, newsstands represented a shrinking slice of distribution and subjected copies to spinner racks and wholesale returns.",
+      },
+      {
+        prompt: "Roughly what share of a 1982–1986 print run was allocated to Canadian Price Variants?",
+        options: ["About 4.9%", "About 40%", "About 25%"],
+        correctIndex: 0,
+        explanation: "Canadian Price Variants accounted for roughly 4.9% of North American print runs during 1982–1986.",
+      },
+      {
+        prompt: "Where were Mark Jewelers insert comics originally sold?",
+        options: [
+          "Luxury jewelry boutiques in New York",
+          "U.S. military base PX exchanges and newsstands",
+          "Direct Market specialty shops only",
+        ],
+        correctIndex: 1,
+        explanation: "Mark Jewelers placed ad inserts in roughly 1.5% of print runs distributed to U.S. military bases.",
+      },
+      {
+        prompt: "Why do Whitman three-pack comics suffer extra spine and corner wear?",
+        options: [
+          "They were printed on tissue paper",
+          "Tightly shrink-wrapped polybags crushed spines and corners in toy aisles",
+          "They were never given staples",
+        ],
+        correctIndex: 1,
+        explanation: "Department-store multi-pack shrink-wrap and toy-aisle handling damaged spines before kids even opened the packs.",
+      },
+      {
+        prompt: "When does an Edition Mispricing opportunity appear?",
+        options: [
+          "When a scarce variant has 10× fewer surviving 9.8s than Direct but trades at only a 1.3× price premium",
+          "When the Direct edition costs 10× more than the rare variant",
+          "When both editions have identical print runs",
+        ],
+        correctIndex: 0,
+        explanation: "When physical scarcity vastly exceeds the market price multiple, the rarer edition is structurally underpriced.",
+      },
+      {
+        prompt: "Roughly what share of post-2001 comic distribution still went to newsstands?",
+        options: ["About 50%", "About 2%", "About 25%"],
+        correctIndex: 1,
+        explanation: "Late-era newsstand distribution collapsed to roughly 2% as supermarket and drugstore racks disappeared.",
       },
     ],
     prevSlug: "nine-era-physical-survival",
@@ -184,6 +281,12 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
           "Sometimes a public census summary gives a label total—say, 14 Restored copies—without publishing the exact grade-by-grade breakdown. Rather than inventing zeros or guessing which grades those 14 copies earned, disciplined analysts leave unrecorded cells blank so no downstream valuation is polluted.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Reading the 115-Slot Matrix",
+        paragraphs: [
+          "When you open the 115-Slot CGC Census Matrix on any Supply Tear Sheet, scan the Universal Blue column first, check the 9.8 vs. 9.6 ratio, and compare existing 9.8 slabs against the theoretical 9.8 pool to gauge whether new submissions can easily dilute the market.",
+        ],
+      },
     ],
     workedExample: {
       title: "115-Slot CGC Census Matrix in Action",
@@ -203,6 +306,56 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Once 20+ Universal copies are graded, an issue's real submission results capture black-cover, binding, and paper-stock sensitivity far better than a broad era average.",
+      },
+      {
+        prompt: "Why does Panel Profits separate Universal Blue labels from Qualified, Restored, Signature, and Conserved slabs?",
+        options: [
+          "Because each label represents a distinct market and restoration status with different buyer demand",
+          "Because Universal Blue slabs are always 10.0",
+          "Because Signature Series slabs have no census count",
+        ],
+        correctIndex: 0,
+        explanation: "Lumping restored, clipped-coupon (Qualified), and signed copies into one number hides true unrestored scarcity.",
+      },
+      {
+        prompt: "What does a green Qualified CGC label commonly indicate on a 1970s Marvel comic?",
+        options: [
+          "A pristine white-page pedigree",
+          "A missing Marvel Value Stamp or coupon clip on an otherwise clean copy",
+          "A signed creator copy",
+        ],
+        correctIndex: 1,
+        explanation: "Missing Marvel Value Stamps or clipped coupons trigger green Qualified labels.",
+      },
+      {
+        prompt: "If a 1991 copper key has 500 CGC 9.8 slabs out of 30,000 theoretical 9.8 survivors, what is its dilution risk?",
+        options: [
+          "High—a price rally can pull thousands of raw 9.8 candidates into grading",
+          "Zero—no more 9.8s can exist",
+          "Negative—9.8 slabs will disappear",
+        ],
+        correctIndex: 0,
+        explanation: "Low pool saturation in a high-survival era means plenty of ungraded raw 9.8s can be submitted during a price spike.",
+      },
+      {
+        prompt: "How should unrecorded non-Universal grade breakdowns be stored in the 115-slot matrix?",
+        options: [
+          "Filled in as zeros",
+          "Preserved as null/blank rather than fabricated",
+          "Copied from the Universal column",
+        ],
+        correctIndex: 1,
+        explanation: "Leaving unrecorded cells blank prevents fabricated zeros from distorting census analytics.",
+      },
+      {
+        prompt: "Why do full-bleed black covers often show much lower 9.8 yields than white covers?",
+        options: [
+          "Black ink shows every tiny spine tick, fingerprint, and corner rub",
+          "Graders dislike black artwork",
+          "Black covers were never bagged",
+        ],
+        correctIndex: 0,
+        explanation: "Dark ink highlights minor color-breaking creases and handling wear under grading lights.",
       },
     ],
     prevSlug: "edition-channel-multipliers",
@@ -253,6 +406,12 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
           "Grading only makes sense when the spread between a raw copy and a realistic 9.6/9.8 outcome comfortably clears grading fees, shipping, insurance, and the months your capital sits tied up at the grading company. On low-dollar modern books where a 9.8 brings $45, selling crisp raw copies directly to collectors often beats paying $45 to plastic-wrap them.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Running the EV Simulator Before You Bid",
+        paragraphs: [
+          "Before buying a raw key at a show or online auction, plug the seller's asking price and your grading cost into the EV Simulator on the Supply Tear Sheet. If expected net profit is negative or razor-thin under realistic 9.6/9.4 probabilities, walk away—there is always another box.",
+        ],
+      },
     ],
     workedExample: {
       title: "Live Grading Arbitrage Screener",
@@ -268,6 +427,52 @@ export const QUANT_MODULES_PART1: LearnLesson[] = [
         options: ["$195", "$120", "$75"],
         correctIndex: 2,
         explanation: "Half of $240 is $120; subtracting the $45 grading and shipping fee leaves a $75 walk-away ceiling.",
+      },
+      {
+        prompt: "Why is subtracting $45 from the CGC 9.8 price a dangerous way to evaluate a raw comic?",
+        options: [
+          "Because CGC fees are actually $500",
+          "Because clean raw books frequently grade 9.6 or 9.4, where market value can be half or less of 9.8",
+          "Because raw comics always grade 10.0",
+        ],
+        correctIndex: 1,
+        explanation: "Assuming a guaranteed 9.8 ignores condition variance and turns slight downgrades into immediate losses.",
+      },
+      {
+        prompt: "Which four grades does Panel Profits' Near-Mint+ EV Simulator weight?",
+        options: ["10.0, 9.9, 9.8, 9.6", "9.8, 9.6, 9.4, and 9.2", "8.0, 7.0, 6.0, 5.0"],
+        correctIndex: 1,
+        explanation: "Near-Mint+ conditional weighting models realistic outcomes across 9.8, 9.6, 9.4, and 9.2.",
+      },
+      {
+        prompt: "A modern variant sells for $50 in CGC 9.8. Should you pay $20 raw to submit it at a $45 grading fee?",
+        options: [
+          "Yes, guaranteed profit",
+          "No—total cost ($65) already exceeds the 9.8 ceiling ($50)",
+          "Only if it is polybagged",
+        ],
+        correctIndex: 1,
+        explanation: "Even a 9.8 outcome loses money when raw cost plus grading fee exceeds the 9.8 market price.",
+      },
+      {
+        prompt: "What hidden cost besides the grading fee reduces real-world grading ROI?",
+        options: [
+          "Two-way insured shipping, pressing, and months of tied-up capital",
+          "Printing a new barcode",
+          "Paying distributor return fees",
+        ],
+        correctIndex: 0,
+        explanation: "Shipping, insurance, pressing, and turnaround time all eat into net grading spread.",
+      },
+      {
+        prompt: "What should you do when a convention dealer asks $95 for a raw copy whose 50%-safety walk-away ceiling is $75?",
+        options: [
+          "Buy it anyway and hope for a 9.9",
+          "Pass disciplined and move to the next box",
+          "Assume the 9.8 price will triple next week",
+        ],
+        correctIndex: 1,
+        explanation: "Sticking to your walk-away ceiling protects you from overpaying for ungraded variance.",
       },
     ],
     prevSlug: "cgc-115-slot-census-matrix",

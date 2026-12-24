@@ -128,6 +128,14 @@ export default function MethodologyPage() {
             </tbody>
           </table>
         </div>
+        <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-4 space-y-1.5">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+            What This Means in Practice
+          </p>
+          <p className="text-xs leading-relaxed text-slate-300">
+            For the first 35 years of comics, unsold newsstand copies had their covers ripped off for distributor credit and the remaining pages were pulped—while copies that sold were read by kids, traded in backpacks, and eventually tossed during moves or wartime paper drives. That is why a 200,000-copy 1938 print run leaves only a handful of survivors today. Beginning in 1973, Phil Seuling&apos;s Direct Market let specialty comic shops buy issues non-returnable, cutting distributor pulping to zero for Direct editions and creating a permanent survival gap between Direct and Newsstand copies of the same issue.
+          </p>
+        </div>
       </section>
 
       {/* Section II & III: Edition Multipliers & EV Math */}
@@ -142,6 +150,14 @@ export default function MethodologyPage() {
           <p className="text-xs leading-relaxed text-slate-300">
             Parent gross print runs are partitioned across Direct Market, US Newsstand, Canadian Price Variants (<code className="text-cyan-300">4.9%</code>), Mark Jewelers inserts (<code className="text-cyan-300">1.5%</code>), and Whitman multi-packs (<code className="text-cyan-300">2.5%</code>). Every issue maps 23 numeric grades (10.0 to 0.5) × 5 label classes (Universal, Signature Series, Qualified, Restored, Conserved) to compute empirical 9.8 yield and lower-bound ungraded latent supply.
           </p>
+          <div className="rounded-lg border border-cyan-500/25 bg-cyan-950/15 p-3.5 space-y-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">
+              What This Means in Practice
+            </p>
+            <p className="text-xs leading-relaxed text-slate-300">
+              Two copies with the exact same cover art and issue number can have 20× different real-world scarcity depending on where they were sold. Newsstand racks, Canadian corner stores, military base exchanges (Mark Jewelers), and department-store Whitman packs were far rougher on paper than collector-focused comic shops.
+            </p>
+          </div>
           <Link
             href="/market/canadian-price-variants"
             className="inline-block text-xs font-mono text-cyan-300 hover:underline"
@@ -160,6 +176,14 @@ export default function MethodologyPage() {
           <p className="text-xs leading-relaxed text-slate-300">
             Each issue maps 23 numeric grades (10.0 to 0.5) × 5 label classes (Universal, Signature Series, Qualified, Restored, Conserved) into 115 census slots. Empirical 9.8 yield <code className="text-amber-300">Y_9.8 = C_9.8 / C_total</code> and theoretical 9.8 pool <code className="text-amber-300">P_9.8 = round(N_dist × phi_e)</code> yield lower-bound ungraded latent supply <code className="text-emerald-300">L_9.8 = max(0, P_9.8 - C_9.8)</code>.
           </p>
+          <div className="rounded-lg border border-amber-500/25 bg-amber-950/15 p-3.5 space-y-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
+              What This Means in Practice
+            </p>
+            <p className="text-xs leading-relaxed text-slate-300">
+              A headline &quot;total graded&quot; count mixes unrestored Blue labels with signed, restored, and incomplete copies. Separating all 115 slots reveals how hard it truly is to earn a Universal 9.8—and whether most high-grade survivors are already slabbed or still sitting raw in collections.
+            </p>
+          </div>
           <Link
             href="/market/copper-age-keys"
             className="inline-block text-xs font-mono text-amber-300 hover:underline"
@@ -213,6 +237,22 @@ export default function MethodologyPage() {
             </tbody>
           </table>
         </div>
+        <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-4 space-y-1.5">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+            What This Means in Practice
+          </p>
+          <p className="text-xs leading-relaxed text-slate-300">
+            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2), while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45 so collectors never overpay for raw bin finds.
+          </p>
+        </div>
+        <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-4 space-y-1.5">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+            What This Means in Practice
+          </p>
+          <p className="text-xs leading-relaxed text-slate-300">
+            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2), while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45 so collectors never overpay for raw bin finds.
+          </p>
+        </div>
       </section>
 
       {/* Section V & VI: Scarcity Valuation & Epistemic Provenance */}
@@ -224,6 +264,14 @@ export default function MethodologyPage() {
           <p className="text-xs leading-relaxed text-slate-300">
             Cross-era blue-chip rankings combine price magnitude, verified 9.8 liquidity depth, and pool tightness via <code className="text-cyan-300">SVS = (P_9.8 × ln(1 + N_9.8)) / ln(max(Pool_9.8, 1) + 10)</code>. Edition Mispricing Score (<code className="text-amber-300">MOS</code>) contrasts physical Direct-to-Variant allocation ratios against market price premiums, while Portfolio Audit weights holdings by <code className="text-emerald-300">S_i = clamp(1, 100, round(100 - 16 × log10(C_central,i)))</code>.
           </p>
+          <div className="rounded-lg border border-cyan-500/25 bg-cyan-950/15 p-3.5 space-y-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">
+              What This Means in Practice
+            </p>
+            <p className="text-xs leading-relaxed text-slate-300">
+              A Golden Age key with 4 surviving 9.8s and a Modern key with 4,000 surviving 9.8s cannot be ranked on raw counts alone. Logarithmic scaling lets collectors compare true scarcity fairly across all nine eras and spot which books in their own collection are genuinely rare versus replaceable.
+            </p>
+          </div>
         </section>
 
         <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-3">
@@ -233,6 +281,14 @@ export default function MethodologyPage() {
           <p className="text-xs leading-relaxed text-slate-300">
             Every record explicitly separates <code className="text-emerald-300">REPORTED</code> (publisher / USPS Form 3526 disclosures), <code className="text-sky-300">DERIVED</code> (interpolated series anchors), and <code className="text-purple-300">MODELED</code> (era priors). Missing prices and unrecorded CGC breakdowns remain <code className="text-slate-200">NULL</code>. All 341,596 rows are sealed with a 64-character <code className="text-cyan-300">full_row_sha256</code> digest and protected behind <code className="text-amber-300">service_role</code> RLS boundaries.
           </p>
+          <div className="rounded-lg border border-purple-500/25 bg-purple-950/15 p-3.5 space-y-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-purple-300 font-semibold">
+              What This Means in Practice
+            </p>
+            <p className="text-xs leading-relaxed text-slate-300">
+              You can always see whether a print run came from a sworn postal filing or a historical model—and if a grade has never recorded a verified sale, we leave it unpriced rather than guessing.
+            </p>
+          </div>
         </section>
       </div>
     </main>

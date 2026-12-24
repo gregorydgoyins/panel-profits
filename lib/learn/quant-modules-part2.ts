@@ -44,6 +44,12 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
           "When you evaluate a 1940s or early-1950s book, never judge it on a modern scale. A CGC 4.5 or 5.0 Golden Age key with white or off-white pages is often far scarcer—and more liquid—than a modern 9.8 with thousands of copies on the census.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Buying Pre-1956 History",
+        paragraphs: [
+          "On Golden and Atomic Age keys, prioritize eye appeal, complete pages, and unrestored Universal status over chasing an impossible 9.8. Check page quality and pedigree notes, and verify every transaction against completed auction sales rather than thin asking prices.",
+        ],
+      },
     ],
     workedExample: {
       title: "Golden & Atomic Cross-Era Leaders",
@@ -63,6 +69,52 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "With ~5.76% overall survival and almost no pristine survivors outside known pedigrees, supply is fundamentally inelastic.",
+      },
+      {
+        prompt: "What event in 1954 devastated Atomic Age crime and horror comic publishers?",
+        options: [
+          "The invention of the Direct Market",
+          "Televised Senate Subcommittee hearings on juvenile delinquency and the Comics Code",
+          "The launch of Showcase #4",
+        ],
+        correctIndex: 1,
+        explanation: "The 1954 Senate hearings and resulting Comics Code Authority forced wholesalers to drop pre-code horror and crime lines.",
+      },
+      {
+        prompt: "Roughly what share of Atomic Age (1946–1955) comics survived in any condition?",
+        options: ["About 7.8%", "About 68%", "About 93%"],
+        correctIndex: 0,
+        explanation: "Atomic Age comics survived at roughly 7.80% overall due to distributor returns and moral-panic destruction.",
+      },
+      {
+        prompt: "What is a 'pedigree' collection in Golden Age comics?",
+        options: [
+          "A collection reprinted in the 1990s",
+          "An original-owner hoard preserved flat and cool for decades, yielding most surviving 9.4–9.8 copies",
+          "A comic signed by a modern artist",
+        ],
+        correctIndex: 1,
+        explanation: "Famous original-owner pedigrees account for nearly all surviving high-grade pre-1956 books.",
+      },
+      {
+        prompt: "Why is a CGC 5.0 Golden Age key often more liquid than a modern 9.8?",
+        options: [
+          "Because mid-grade completeness is the realistic standard for 80-year-old newsprint",
+          "Because modern 9.8s cannot be sold at auction",
+          "Because CGC 5.0 is higher than 9.8",
+        ],
+        correctIndex: 0,
+        explanation: "Collectors of 1940s books actively compete for clean, complete mid-grade copies since high-grade copies rarely surface.",
+      },
+      {
+        prompt: "What happened to many Golden Age comics during WWII?",
+        options: [
+          "They were donated to neighborhood scrap-paper drives to support the war effort",
+          "They were printed on archival plastic",
+          "They were stored in Direct Market comic shops",
+        ],
+        correctIndex: 0,
+        explanation: "Wartime scrap-paper drives swept up millions of 1940s comics for recycling.",
       },
     ],
     prevSlug: "conditional-ev-grading-bmax",
@@ -112,6 +164,12 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
           "Because Bronze Age keys sit right between vintage scarcity and modern accessibility, clean 9.4 and 9.6 copies often offer the best risk-adjusted value in the hobby—giving you genuine 1970s newsprint history without paying Platinum-era prices.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Navigating 1956–1983 Keys",
+        paragraphs: [
+          "For Silver Age keys, inspect restoration and page quality closely. For post-1972 Bronze Age keys, always separate Direct Market from Newsstand copies—and double-check 1974–1976 Marvel issues for intact Marvel Value Stamps before bidding.",
+        ],
+      },
     ],
     workedExample: {
       title: "Silver & Bronze Grading Arbitrage",
@@ -131,6 +189,52 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Off-center staples, miscuts, and newsstand handling mean most surviving Silver Age copies top out well below 9.8.",
+      },
+      {
+        prompt: "Which 1956 DC comic is widely recognized as launching the Silver Age?",
+        options: ["Action Comics #1", "Showcase #4 (Flash)", "X-Men #1"],
+        correctIndex: 1,
+        explanation: "Showcase #4 (1956) introduced Barry Allen as the Silver Age Flash and kicked off the superhero revival.",
+      },
+      {
+        prompt: "How did the 1973 Direct Market break affect Bronze Age survival?",
+        options: [
+          "It cut survival in half",
+          "It raised survival from ~23.4% on newsstands to ~45.0% for Direct comic-shop copies",
+          "It only applied to Golden Age comics",
+        ],
+        correctIndex: 1,
+        explanation: "Eliminating return pulping on Direct Market orders nearly doubled Bronze Age survival.",
+      },
+      {
+        prompt: "Why do 1974–1976 Marvel Bronze Age keys require careful interior inspection?",
+        options: [
+          "Kids frequently clipped out the Marvel Value Stamp, triggering a Qualified green label",
+          "They have no staples",
+          "They were printed without covers",
+        ],
+        correctIndex: 0,
+        explanation: "Clipped Marvel Value Stamps downgrade an otherwise clean copy to a green Qualified label.",
+      },
+      {
+        prompt: "Why do 9.4 and 9.6 slabs often represent strong value in Bronze Age keys?",
+        options: [
+          "They combine genuine 1970s newsprint scarcity without paying extreme 9.8 convexity multiples",
+          "They are rarer than 9.8s",
+          "They have zero grading fees",
+        ],
+        correctIndex: 0,
+        explanation: "Avoiding the steep 9.6-to-9.8 multiplier gives vintage exposure at much lower cost per copy.",
+      },
+      {
+        prompt: "Were Silver Age (1956–1969) comics sold through non-returnable Direct Market shops?",
+        options: [
+          "No—Direct Market terms did not begin until 1973",
+          "Yes, starting in 1956",
+          "Only in Canada",
+        ],
+        correctIndex: 0,
+        explanation: "All Silver Age issues shipped into returnable newsstand distribution.",
       },
     ],
     prevSlug: "golden-atomic-age-attrition",
@@ -180,6 +284,12 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
           "Don't assume every post-1984 comic is an easy 9.8. Always check the empirical 9.8 grade yield before assuming you can buy a cheap raw copy and flip it into a gem slab.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Screening Modern Books",
+        paragraphs: [
+          "Use the Condition Sleepers screener to spot post-1984 issues where fewer than 35% of Universal submissions earn a 9.8, and always cross-check late-era newsstand editions against Direct Market print runs.",
+        ],
+      },
     ],
     workedExample: {
       title: "Condition Sleepers Screener",
@@ -199,6 +309,52 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Manufacturing and cover-ink sensitivity can push empirical 9.8 grade yields below 35% (or even 10%) even when raw copies are plentiful.",
+      },
+      {
+        prompt: "What happened to physical survival rates during the 1990s polybag speculator boom?",
+        options: [
+          "Survival dropped below 5%",
+          "Collectors bagged millions of copies on release day, pushing survival above 84%",
+          "Newsstands doubled their market share",
+        ],
+        correctIndex: 1,
+        explanation: "Immediate collector preservation pushed Modern survival to ~84.6% (and over 92% for Direct copies).",
+      },
+      {
+        prompt: "Why are post-2001 Newsstand copies often scarcer than 1:50 store variants?",
+        options: [
+          "Supermarket and bookstore racks shrank to roughly 2% of total print runs",
+          "Newsstands only sold hardcover omnibuses",
+          "Store variants were thrown away by shops",
+        ],
+        correctIndex: 0,
+        explanation: "Late-era newsstands represented a tiny 2% channel slice exposed to rough retail handling.",
+      },
+      {
+        prompt: "Before trusting an issue's low empirical 9.8 yield, what minimum graded sample size should you check?",
+        options: ["At least 2 copies", "At least 20 Universal graded copies", "Exactly 1 copy"],
+        correctIndex: 1,
+        explanation: "Panel Profits requires at least 20 Universal graded copies before replacing the era baseline with empirical yield.",
+      },
+      {
+        prompt: "Which physical defect commonly plagues square-bound 1990s prestige formats?",
+        options: [
+          "Spine corner chipping and paper-roll tears",
+          "Missing staples",
+          "WWII paper-drive pulping",
+        ],
+        correctIndex: 0,
+        explanation: "Square-bound glue spines chip and crack easily along the top and bottom edges.",
+      },
+      {
+        prompt: "If an issue has 93% physical survival and a 60% 9.8 grade yield, what happens when prices spike?",
+        options: [
+          "Fresh grading submissions flood the census and compress 9.8 premiums",
+          "No new 9.8s can be graded",
+          "The issue becomes a Golden Age pedigree",
+        ],
+        correctIndex: 0,
+        explanation: "Large untapped raw 9.8 pools create elastic supply that caps sustained price spikes.",
       },
     ],
     prevSlug: "silver-bronze-structural-break",
@@ -248,6 +404,12 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
           "Modern 1:50 or 1:100 retailer incentive covers are scarce only because publishers artificially gate them—and nearly 100% of them go straight into top-loaders. Historical CPVs, Mark Jewelers, and Whitmans are scarce because of real-world distribution attrition.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Authenticating Micro-Editions",
+        paragraphs: [
+          "Always verify the 75¢/95¢ Canadian price box on 1982–1986 CPVs, check that the Mark Jewelers centerfold ad is still stapled intact, and confirm Whitman diamond logos before paying variant multiples.",
+        ],
+      },
     ],
     workedExample: {
       title: "CPV & Specialty Variant Multiples",
@@ -267,6 +429,44 @@ export const QUANT_MODULES_PART2: LearnLesson[] = [
         ],
         correctIndex: 0,
         explanation: "1982–1986 CPVs were real newsstand-only printings subjected to returns and wear, unlike modern incentive covers preserved immediately by shops.",
+      },
+      {
+        prompt: "What window covers the classic 75¢/95¢ Canadian Price Variant era?",
+        options: ["1938–1945", "October 1982 – August 1986", "2017–Present"],
+        correctIndex: 1,
+        explanation: "Exchange-rate differences produced dedicated higher-priced Canadian newsstand covers from late 1982 to mid-1986.",
+      },
+      {
+        prompt: "What happens if a Mark Jewelers insert has been torn out of a Bronze Age comic?",
+        options: [
+          "It automatically upgrades to 10.0",
+          "It loses its Mark Jewelers status and can receive a Qualified/incomplete designation",
+          "It becomes a Canadian Price Variant",
+        ],
+        correctIndex: 1,
+        explanation: "An intact centerfold insert is essential to authentic Mark Jewelers provenance.",
+      },
+      {
+        prompt: "Roughly what share of eligible runs went into Whitman multi-pack bags?",
+        options: ["About 2.5%", "About 50%", "About 75%"],
+        correctIndex: 0,
+        explanation: "Whitman multi-pack distribution accounted for roughly 2.5% of eligible print runs.",
+      },
+      {
+        prompt: "Why do 1982–1986 CPVs often have 15× to 40× smaller 9.8 pools than Direct editions?",
+        options: [
+          "Tiny 4.9% starting share combined with returnable Canadian newsstand attrition",
+          "They were banned from CGC",
+          "They were only given to creators",
+        ],
+        correctIndex: 0,
+        explanation: "A small initial channel share compounded by rough newsstand handling leaves very few gem-mint survivors.",
+      },
+      {
+        prompt: "Which channel had the smallest initial print-run share among CPV (4.9%), Whitman (2.5%), and Mark Jewelers (1.5%)?",
+        options: ["Canadian Price Variants", "Whitman", "Mark Jewelers"],
+        correctIndex: 2,
+        explanation: "Mark Jewelers military-base inserts represent roughly 1.5% of parent runs.",
       },
     ],
     prevSlug: "copper-modern-sleepers",

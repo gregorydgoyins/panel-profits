@@ -27,25 +27,36 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     publicationDate: "2026-12-23",
     institution: "Panel Profits / Comic Book Stock Exchange",
     abstract:
-      "Empirical specification of the closed-form two-stage attrition identity S_total,e = (1 - R_e) × (1 - D_e) across 341,596 cataloged comic issues, edition channel multipliers (Direct Market, US Newsstand, CPV 4.9%, Mark Jewelers 1.5%, Whitman 2.5%), and Near-Mint+ conditional EV grading simulation with Show & Bin Radar B_max thresholds.",
+      "Empirical specification of the closed-form two-stage attrition model across 341,596 cataloged comic issues, edition channel multipliers (Direct Market, US Newsstand, Canadian Price Variants, Mark Jewelers, and Whitman), and Near-Mint+ conditional expected value grading simulation with Show & Bin Radar walk-away ceilings.",
     downloadUrl: null,
     readOnlineUrl: "/methodology",
     doiOrRef: "PP-V5-SUPPLY-2026",
     sections: [
       {
-        heading: "1. Two-Stage Physical Attrition Across Nine Publishing Eras",
-        body: "Physical comic supply decays through two sequential filters: wholesale return stripping (R_e) prior to retail sale, and post-sale household attrition (D_e) over subsequent decades. Across our 341,596-issue dataset, total survival S_total,e rises from 3.50% in Platinum (<1938) and 5.76% in Golden (1938–1945) to 11.20% in Silver (1956–1969), 23.40% in Bronze (1970–1983), 67.86% in Copper (1984–1991), and 97.02% in Post-Modern (2017+). For Direct Market exclusives from 1973 onward, non-returnable terms set R_e = 0.",
-        equation: "S_total,e = (1 - R_e) × (1 - D_e)   |   Direct Market (1973+): R_e = 0",
+        heading: "1. Executive Overview",
+        body: "Most collectible valuation models treat original print runs as if every printed comic book survived intact into modern dealer inventory. In reality, physical comic supply is governed by two severe sequential filters: wholesale return stripping on newsstands and decades of household wear. Across 341,596 cataloged comic issues and 12,783,975 CGC census cells, this white paper establishes a unified framework for estimating surviving physical float, partitioning parent print runs across five distinct distribution channels, and pricing raw grading risk without relying on optimistic 9.8 assumptions.",
       },
       {
-        heading: "2. Edition Channel Allocation & Mispricing Opportunity Score (MOS)",
-        body: "Parent print runs partition into five distinct physical channels: Direct Market, US Newsstand (declining from 100% pre-1973 to 2% post-2001), Canadian Price Variants (4.9% share), Mark Jewelers military-base inserts (1.5% share), and Whitman multi-packs (2.5% share). Comparing surviving 9.8 pools against observed price ratios isolates structural mispricings where variant scarcity far exceeds market premium.",
-        equation: "MOS = (G_direct / G_variant) / (P_9.8,variant / P_9.8,direct)",
+        heading: "2. Historical & Institutional Context",
+        body: "From 1938 through 1972, North American comic books were distributed almost exclusively through returnable newsstand wholesalers. Unsold issues had their top covers torn off for distributor credit and their pages pulped. In 1973, Phil Seuling's Direct Market agreement allowed specialty comic shops to purchase issues non-returnable—eliminating wholesale pulping overnight for Direct editions while leaving newsstand racks returnable. Meanwhile, WWII paper drives, the 1954 Senate Subcommittee hearings, and the 1990s polybag boom created nine distinct survival regimes.",
       },
       {
-        heading: "3. Conditional EV Grading & Show & Bin B_max Ceiling",
-        body: "Evaluating a raw copy against the 9.8 price alone overstates expected return when 9.8 grade yield is low. Our Conditional EV engine weights realized prices across Near-Mint+ grades (9.8, 9.6, 9.4, 9.2) using empirical census shares and sets a strict Show & Bin acquisition ceiling B_max with a 50% safety margin above grading fees.",
-        equation: "E[V] = Σ w_g × P_g (g ∈ {9.8, 9.6, 9.4, 9.2})   |   B_max = max(0, 0.50 × P_9.8 - $45)",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "Every issue begins with a parent print run classified as Reported (cited postal or publisher statement), Derived (interpolated between adjacent statements), or Modeled (era baseline). We apply an era-specific wholesale return rate (set to zero for post-1972 Direct Market issues) followed by a post-sale household attrition rate. That surviving physical float is then partitioned across Direct Market, US Newsstand, Canadian Price Variants (4.9% share), Mark Jewelers inserts (1.5%), and Whitman multi-packs (2.5%).",
+        equation: "Two-Stage Survival = (1 - Wholesale Return Share) × (1 - Household Attrition Share)",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Across our 3,277,024-record canonical clearinghouse and 341,596 modeled supply issues, total physical survival rises from 3.50% in Platinum (<1938) and 5.76% in Golden (1938–1945) to 11.20% in Silver (1956–1969), 23.40% in Bronze (1970–1983), 67.86% in Copper (1984–1991), and 97.02% in Post-Modern (2017+). Crucially, Direct Market copies of Bronze and Copper keys survive at roughly 1.3× to 1.9× the rate of their Newsstand counterparts, while empirical 9.8 yields diverge sharply from era averages on black-cover and square-bound keys.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "In Amazing Spider-Man #252 (1984, Copper Age), the Direct Market edition preserves roughly 87% of its allocated print run, whereas the US Newsstand (~68% survival) and 4.9%-share Canadian Price Variant (~68% survival on a tiny initial pool) leave far tighter 9.8 floats. Similarly, in our Conditional EV Simulator ($150 raw cost + $45 grading fee), Invincible #1 (2003, Direct) produces +$3,415.91 expected net profit because its high-grade realizations clear fees easily, whereas unpriced Golden Age issues with zero 9.8 comps are rejected cleanly.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Collectors should never subtract $45 from a 9.8 price and treat the remainder as guaranteed profit. By weighting expected slab value across 9.8, 9.6, 9.4, and 9.2 outcomes and enforcing a Show & Bin walk-away ceiling of half the verified 9.8 price minus $45, raw buyers protect themselves from spine-tick downgrades while targeting genuine edition mispricings.",
+        equation: "Walk-Away Raw Ceiling = max(0, 50% of Verified 9.8 Price - $45 Grading Fee)",
       },
     ],
   },
@@ -57,25 +68,36 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     publicationDate: "2026-12-23",
     institution: "Panel Profits Quantitative Research Group",
     abstract:
-      "Formalizes the 23-grade × 5-label (115-slot) census matrix across 12,783,975 CGC cells, separating Universal Blue slabs from Signature Series, Qualified, Restored, and Conserved labels to derive empirical 9.8 grade yield and lower-bound ungraded latent supply L_9.8 = max(0, P_9.8 - C_9.8) under SHA-256 epistemic provenance.",
+      "Formalizes the 23-grade by 5-label (115-slot) census matrix across 12,783,975 CGC cells, separating Universal Blue slabs from Signature Series, Qualified, Restored, and Conserved labels to derive empirical 9.8 grade yield and lower-bound ungraded latent supply under SHA-256 epistemic provenance.",
     downloadUrl: null,
     readOnlineUrl: "/methodology",
     doiOrRef: "PP-V5-CENSUS-2026",
     sections: [
       {
-        heading: "1. The 23 × 5 (115-Slot) Census Tensor",
-        body: "Treating total CGC population as a single scalar conflates unrestored Universal Blue copies with Signature Series, Restored, Qualified, and Conserved labels. Our normalized schema preserves 23 numerical grades (10.0 down to 0.5) across 5 label categories (115 slots per issue, totaling 12,783,975 cells) while retaining NULL for unrecorded non-Universal breakdowns instead of fabricating zeros.",
-        equation: "C_total = C_Universal + C_Signature + C_Restored + C_Qualified + C_Conserved",
+        heading: "1. Executive Overview",
+        body: "Treating total CGC graded population as a single headline number obscures critical differences in restoration, signature status, and grade concentration. This study decomposes third-party census data into 115 discrete slots per issue—23 numerical grades from 10.0 down to 0.5 across 5 label classes—enabling precise measurement of unrestored Universal 9.8 scarcity and remaining ungraded latent pools.",
       },
       {
-        heading: "2. Empirical 9.8 Grade Yield vs. Era Prior (φ_era)",
-        body: "Condition survival depends on paper stock, ink coverage, and distribution handling. When at least 20 Universal copies are graded, empirical 9.8 yield Y_9.8 = C_9.8 / C_Universal replaces the era prior φ_era (ranging from 0.05% in Platinum to 55.00% in Post-Modern), exposing low-yield modern traps with black or square-bound covers.",
-        equation: "Y_9.8 = C_9.8 / C_Universal (when C_Universal ≥ 20, else φ_era)",
+        heading: "2. Historical & Institutional Context",
+        body: "Since CGC's founding in 2000, millions of comic books have been encapsulated. However, public summary headers frequently aggregate Universal Blue labels alongside yellow Signature Series slabs, purple Restored books, green Qualified books (often missing Marvel Value Stamps or coupons), and Conserved copies. Conflating these categories distorts true unrestored supply.",
       },
       {
-        heading: "3. Latent Ungraded 9.8 Supply Lower Bound & Pool Saturation",
-        body: "Combining edition surviving supply with grade yield establishes a theoretical 9.8 candidate pool P_9.8. Subtracting existing graded 9.8 slabs yields the ungraded latent 9.8 pool L_9.8, while Pool Saturation measures how much of the theoretical 9.8 ceiling has already been encapsulated.",
-        equation: "L_9.8 = max(0, P_9.8 - C_9.8)   |   Pool Saturation = C_9.8 / max(P_9.8, 1)",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "For each issue, we ingest grade-by-grade counts for Universal copies and preserve separate slots for Signature, Restored, Qualified, and Conserved copies. Whenever a public source provides only a label total without a grade-level breakdown, unrecorded cells remain explicitly NULL rather than being fabricated as zeros. When 20 or more Universal copies are graded, the issue's real empirical 9.8 pass rate replaces the generic era prior.",
+        equation: "Total Graded = Universal + Signature + Restored + Qualified + Conserved",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Across 13.77 million census rows in the v5 database, empirical 9.8 grade yields range from near-zero in Golden and Silver Age books to over 55% in Post-Modern cardstock variants—with notable low-yield anomalies on dark-ink Copper and Modern issues where yields fall below 15% despite high raw survival.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Comparing a 1960s Silver Age key against a 1991 Copper Age key illustrates pool saturation: on Silver Age keys, existing 9.8 slabs often approach or exhaust the theoretical 9.8 survivor ceiling, leaving negligible latent ungraded 9.8 supply. On 1990s keys, thousands of theoretical 9.8 candidates remain ungraded, meaning price spikes rapidly induce new slab submissions.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Market makers and collectors should evaluate pool saturation alongside headline census counts. Low saturation in a high-survival era signals latent dilution risk if prices rally, whereas high saturation in a low-survival era confirms structural scarcity.",
+        equation: "Latent Ungraded 9.8 Pool = max(0, Theoretical 9.8 Pool - Existing CGC 9.8 Slabs)",
       },
     ],
   },
@@ -87,24 +109,34 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     publicationDate: "2026-09-12",
     institution: "Panel Profits Quantitative Research Group",
     abstract:
-      "A rigorous mathematical formulation of the 21 core quantitative financial metrics governing comic book assets. Covers PPIX index weighting, census float velocity, CGC/CBCS grade-delta spreads, FMV clearing yields, CIMA order book depth, and liquidity-adjusted carrying costs across raw and slabbed instruments.",
+      "A rigorous formulation of the 21 core quantitative financial metrics governing comic book assets. Covers PPIX index weighting, census float velocity, CGC/CBCS grade-delta spreads, FMV clearing yields, order-book depth, and liquidity-adjusted carrying costs across raw and slabbed instruments.",
     downloadUrl: "/research/white-papers/wp-2026-21m.pdf",
     doiOrRef: "PP-QUANT-2026-021",
     sections: [
       {
-        heading: "1. Price-Ladder Monotonicity & Verified Clearing Anchor",
-        body: "Across secondary collectible markets, thin order books frequently produce inverted grade pricing where an isolated 9.2 sale exceeds a stale 9.6 quote. The 21-Metric Framework enforces monotonic grade-lattice ordering across verified completed sales—separating Tier 1 realized auction anchors from unverified dealer asking prices.",
-        equation: "P_g ≤ P_g' for all canonical grades g < g' (Monotonicity Constraint)",
+        heading: "1. Executive Overview",
+        body: "Collectible comic books lack the continuous order books and standardized quarterly disclosures of public corporate equities. The 21-Metric Framework establishes a disciplined set of liquidity, valuation, and grade-dispersion indicators so analysts can compare issues consistently across eras without confusing wishful asking prices for market clearing levels.",
       },
       {
-        heading: "2. Census Float Velocity & Grade-Delta Spreads",
-        body: "Liquidity is measured by annual verified transaction turnover relative to graded Universal float (Census Float Velocity), paired with the Grade-Delta Spread quantifying the percentage step-up from 9.4 to 9.6 and 9.6 to 9.8. Steep 9.6→9.8 cliffs signal condition-sensitive keys where grading submission risk dominates.",
-        equation: "Float Velocity = N_sales,12m / max(C_Universal, 1)   |   Spread_9.6→9.8 = (P_9.8 - P_9.6) / P_9.6",
+        heading: "2. Historical & Institutional Context",
+        body: "For decades, comic book price guides relied on annual dealer surveys that lagged real auction realizations by months and routinely interpolated unrecorded grades using fixed ratios. As online auction houses and third-party grading matured, verified transaction ledgers made empirical microstructure analysis possible for the first time.",
       },
       {
-        heading: "3. Liquidity-Adjusted Carrying Cost & Index Weighting",
-        body: "Storage, insurance, grading turnaround fees, and bid-ask slippage create an explicit carrying cost between raw acquisition and slabbed liquidation. Benchmark indices (CE70, PPIX 100) weight constituents by verified market capitalization capped by realized turnover depth.",
-        equation: "Net Carry Yield = (P_9.8 - P_raw - Fee_grade - Slippage) / (P_raw + Fee_grade)",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "The framework enforces three core rules: first, realized completed sales always outrank unexecuted asking prices; second, grade ladders must remain monotonically ordered so thin-book outliers never invert 9.4 above 9.6; and third, liquidity is measured by 12-month transaction turnover relative to graded Universal float.",
+        equation: "Float Velocity = Annual Verified Sales / max(Universal Graded Population, 1)",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Analyzing 7.79 million price observations reveals dramatic dispersion in turnover across eras: flagship Copper and Modern keys turn over multiple times per month, while Golden Age keys may clear only once or twice a year, creating steep liquidity haircuts and wide bid-ask spreads.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Tracking the step-up from CGC 9.4 to 9.6 and 9.6 to 9.8 across Silver and Bronze keys demonstrates why grade-delta spreads matter: when a 9.8 trades at 4× the 9.6 price, raw submission variance dominates expected returns far more than broad index beta.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Active participants should size positions according to verified annual turnover rather than headline market capitalization, factoring grading fees, shipping, insurance, and turnaround latency into net expected carry.",
       },
     ],
   },
@@ -116,24 +148,34 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     publicationDate: "2026-08-14",
     institution: "Panel Profits Quantitative Research Group",
     abstract:
-      "This white paper introduces a standardized market capitalization methodology for evaluating individual comic book issues as atomic asset units. By aggregating CGC/CBCS census float, realized auction clearing prices, and FMV liquidity spreads, we construct an institutional valuation index for vintage and modern comic holdings.",
+      "This white paper introduces a standardized market capitalization methodology for evaluating individual comic book issues as atomic asset units. By aggregating CGC/CBCS census float, realized auction clearing prices, and liquidity spreads, we construct an institutional valuation index for vintage and modern comic holdings.",
     downloadUrl: "/research/white-papers/wp-2026-01.pdf",
     doiOrRef: "PP-WP-2026-001",
     sections: [
       {
-        heading: "1. Atomic Asset Unit Definition & Grade-Weighted Float",
-        body: "Unlike fungible corporate shares, a single comic issue trades across 23 discrete condition grades. Atomic market capitalization aggregates the census count in each graded tier multiplied by that tier's verified clearing price, establishing an observable encapsulated float value.",
-        equation: "Cap_encapsulated = Σ (C_g × P_g) across graded tiers g ∈ [0.5, 10.0]",
+        heading: "1. Executive Overview",
+        body: "Unlike fungible shares of a public corporation, every comic book issue trades across 23 discrete condition grades and multiple distribution editions. This paper defines an atomic market capitalization model that aggregates encapsulated value grade-by-grade while adjusting for free-float liquidity.",
       },
       {
-        heading: "2. Sovereign Seat Selection & Free-Float Haircuts",
-        body: "To prevent illiquid micro-caps or unverified outliers from distorting benchmark indices, constitutional seats (such as the 70-seat CE70) require verified multi-venue transaction history and apply free-float liquidity weights rather than raw surviving print-run estimates.",
-        equation: "Index Weight_i = (Cap_i × Liquidity_Factor_i) / Σ (Cap_j × Liquidity_Factor_j)",
+        heading: "2. Historical & Institutional Context",
+        body: "Early attempts to index collectible markets multiplied an issue's highest recorded 9.8 price by its entire census count—massively overstating true market value because lower-grade copies trade at steep discounts and ungraded raw copies carry restoration and condition risk.",
       },
       {
-        heading: "3. Cross-Era Scarcity Value Score (SVS) Normalization",
-        body: "Because Golden Age books trade in single-digit 9.8 populations while Modern keys trade in thousands, SVS normalizes realized 9.8 prices and transaction counts on a logarithmic surviving-pool denominator so cross-era rankings remain comparable.",
-        equation: "SVS = (P_9.8 × ln(1 + N_9.8)) / ln(max(Pool_9.8, 1) + 10)",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "Encapsulated market cap sums the observed census count at each grade multiplied by that exact grade's verified clearing price. Constitutional benchmark seats (such as CE70) further apply liquidity weights so illiquid single-sale anomalies cannot dominate index movements.",
+        equation: "Encapsulated Cap = Sum across grades (Census Count at Grade × Verified Clearing Price at Grade)",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Across the 70 constitutional CE70 seats and 118 equity-universe issues, value concentrates heavily in the top three grades (9.8, 9.6, 9.4) for post-1970 books, whereas Golden and Silver Age capitalization is spread across mid-grades from 3.0 through 8.5.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Comparing Action Comics #1 (1938) against Invincible #1 (2003) shows why Cross-Era Scarcity Value Scoring (SVS) normalizes surviving 9.8 pools logarithmically: both assets represent genuine cultural anchors despite three orders of magnitude difference in surviving copy counts.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Benchmark builders and portfolio managers must weight holdings by verified grade-level liquidity rather than headline 9.8 multiples, preserving strict separation between slabbed and ungraded assets.",
       },
     ],
   },
@@ -150,18 +192,29 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     doiOrRef: "PP-WP-2026-002",
     sections: [
       {
-        heading: "1. FOC Retailer Tiering & Artificial Print-Run Inflation",
-        body: "High-ratio retailer incentives (1:25, 1:50, 1:100) compel comic shops to over-order Cover A copies at Final Order Cutoff (FOC) to unlock scarce variants. This mechanic inflates Cover A surviving supply while flooding the secondary market with discounted base copies within 90 days of release.",
-        equation: "Implied Cover A Print Floor = N_variants × Ratio_tier",
+        heading: "1. Executive Overview",
+        body: "Modern comic publishers rely heavily on tiered retailer incentive variants (1:25, 1:50, 1:100) to boost pre-release Final Order Cutoff (FOC) orders. This study examines how artificial variant gating inflates Cover A supply and tests whether high-ratio modern variants hold secondary-market floors after release hype fades.",
       },
       {
-        heading: "2. Post-Release Decay Curves: Incentive vs. Distribution Channels",
-        body: "Empirical sales tracking distinguishes artificially gated modern variants (where Cover A and Cover B share identical Post-Modern cardstock survival) from historical distribution variants (Newsstand, Canadian Price Variants, Mark Jewelers) whose scarcity stems from permanent physical attrition.",
-        equation: "Retention Ratio_90d = P_secondary,t+90 / P_FOC_release",
+        heading: "2. Historical & Institutional Context",
+        body: "Whereas 1980s Canadian Price Variants and Mark Jewelers inserts emerged organically from regional and military retail channels, modern retailer incentives are manufactured inside comic-shop distribution where nearly 100% of copies are immediately bagged, boarded, and preserved in Near-Mint condition.",
       },
       {
-        heading: "3. Floor Resistance & Collector Liquidity Concentration",
-        body: "Once promotional hype fades, secondary floor resistance concentrates in the canonical first-printing Cover A or genuine low-census key appearances rather than mid-tier ratio variants lacking story or character catalyst significance.",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "We contrast 90-day and 12-month price retention on modern ratio variants against historical distribution variants, normalizing by implied Cover A print-run floors generated to unlock retailer tiers.",
+        equation: "Implied Cover A Print Floor = Unlocked Variants × Variant Ratio Tier",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Incentive variants on non-key story issues exhibit steep post-release price decay within 90 days as speculator supply hits auction marketplaces, whereas canonical first-printing Cover A issues and true distribution variants retain stronger collector liquidity.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Evaluating Post-Modern flagship issues alongside 1984 Copper Newsstands illustrates the divide: a 1984 CPV's scarcity cannot be replicated by a future printing, whereas a 1:50 cover without a major first appearance faces relentless competition from subsequent store exclusives.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Long-horizon collectors should distinguish organic physical attrition (Newsstands, CPVs, Mark Jewelers) from artificial FOC ratio scarcity before paying steep release-week premiums.",
       },
     ],
   },
@@ -178,18 +231,29 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     doiOrRef: "DOI:10.1016/j.jcae.2026.04.012",
     sections: [
       {
-        heading: "1. Event-Study Windows: Announcement, Trailer Drop & Theatrical Release",
-        body: "Across 1,200 key issue observations, abnormal returns cluster sharply between studio casting/SDCC announcement and official trailer release (t = -180 to -30 days), followed by classic 'buy the rumor, sell the news' mean reversion once theatrical box-office uncertainty resolves.",
-        equation: "CAR(t_1, t_2) = Σ (R_i,t - E[R_i,t | Benchmark_era])",
+        heading: "1. Executive Overview",
+        body: "Live-action film and streaming announcements are the single most visible price catalyst in collectible comics. Analyzing 1,200 key issue appearances across four decades, this paper measures abnormal returns from studio casting leaks through theatrical release and documents how ungraded latent supply dampens post-release gains in modern eras.",
       },
       {
-        heading: "2. Elastic Supply Response in Modern vs. Vintage Eras",
-        body: "When prices spike 3× during a media catalyst, Copper and Modern keys with large ungraded latent pools (L_9.8) experience rapid CGC submission surges that expand 9.8 supply and compress spreads within 6–12 months. Silver and Golden Age keys exhibit inelastic supply, sustaining higher post-catalyst floors.",
-        equation: "Supply Elasticity ε_9.8 = (%Δ C_9.8,t+6m) / (%Δ P_9.8,catalyst)",
+        heading: "2. Historical & Institutional Context",
+        body: "From Tim Burton's 1989 Batman to the modern Marvel Cinematic Universe and streaming adaptations, media catalysts pull mainstream attention—and speculative capital—into specific first appearances overnight.",
       },
       {
-        heading: "3. Post-Release Liquidity Contraction & Volatility Regimes",
-        body: "Bid-ask spreads widen significantly after theatrical release as speculative buyers exit, elevating realized volatility and shifting market regimes from momentum expansion to illiquid consolidation.",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "We measure cumulative abnormal returns across three event windows: rumor/announcement, official trailer release, and opening weekend, segmented by era supply elasticity (how fast collectors can submit raw copies for grading when prices surge).",
+        equation: "Supply Elasticity = (% Change in Graded 9.8 Supply at +6 Months) / (% Price Spike at Catalyst)",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "Abnormal returns concentrate heavily between casting announcement and trailer drop, followed by classic 'buy the rumor, sell the news' mean reversion after theatrical release. Modern keys with large ungraded pools experience rapid CGC submission surges within 6 months, compressing 9.8 premiums.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Contrasting Silver Age character debuts against Modern streaming-era debuts shows why Golden and Silver Age keys hold higher post-catalyst floors: their surviving physical supply is inelastic, whereas modern keys absorb price spikes through fresh grading volume.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Option traders and collectors should track implied volatility expansion ahead of major convention panels and respect latent ungraded pool size before chasing post-trailer momentum.",
       },
     ],
   },
@@ -206,18 +270,29 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
     doiOrRef: "DOI:10.1016/j.jcae.2026.01.005",
     sections: [
       {
-        heading: "1. Decadal Submission Saturation in Silver & Bronze Keys",
-        body: "Post-war Silver (1956–1969) and Bronze (1970–1983) issues face severe physical attrition (11.20% and 23.40% total survival) and low high-grade yields (0.35% and 2.50% era priors). As collector awareness matures, new 9.8 discoveries decelerate asymptotically toward zero.",
-        equation: "dC_9.8 / dt ∝ (P_9.8 - C_9.8) × Submission_Intensity",
+        heading: "1. Executive Overview",
+        body: "Post-war Silver (1956–1969) and Bronze (1970–1983) comic books occupy a unique middle ground in collectible economics: they survive in sufficient numbers to support active auction markets, yet flawless 9.8 examples remain extraordinarily scarce due to era printing tolerances and newsstand wear.",
       },
       {
-        heading: "2. The 9.6-to-9.8 Convexity Premium",
-        body: "Because Silver and Bronze printing defects (miscuts, spine ticks, staple stress, newsprint tanning) disproportionately cap clean copies at 9.4 or 9.6, the price multiple between CGC 9.6 and CGC 9.8 exhibits extreme convexity—frequently reaching 3× to 8× on major keys.",
-        equation: "Convexity Multiple = P_9.8 / P_9.6",
+        heading: "2. Historical & Institutional Context",
+        body: "High-speed 1960s and 1970s web presses produced off-center staples, miscut wraps, and soft newsprint edges before the books ever reached drugstore racks. Decades later, only a tiny fraction of surviving copies pass strict 9.8 inspection.",
       },
       {
-        heading: "3. Auction Clearing Dispersion & Provenance Verification",
-        body: "At the top of the census pyramid, eye-appeal variance within identical numerical grades (page-quality white vs. off-white, pedigree provenance) drives dispersion across Heritage, ComicConnect, and ComicLink auction realizations.",
+        heading: "3. Plain-English Methodology Walkthrough",
+        body: "We track decadal submission growth curves alongside the 9.6-to-9.8 convexity multiple—measuring how sharply realized auction prices accelerate at the very top of the Universal grade ladder.",
+        equation: "9.6-to-9.8 Convexity Multiple = Verified 9.8 Price / Verified 9.6 Price",
+      },
+      {
+        heading: "4. Empirical Findings from the 3.27M-Record Warehouse",
+        body: "With total survival at 11.20% in Silver and 23.40% on Bronze newsstands (45.00% on post-1972 Direct copies), 9.8 discovery rates taper asymptotically on flagship keys while 9.6-to-9.8 multiples frequently reach 3× to 8×.",
+      },
+      {
+        heading: "5. Worked Real-Issue Case Studies",
+        body: "Evaluating Bronze Age keys such as Moon Knight #1 (1980) alongside 1960s Silver Age Marvel keys demonstrates how the 1973 Direct Market break expanded 9.4–9.6 liquidity while leaving 9.8s fiercely contested.",
+      },
+      {
+        heading: "6. Practical Implications for Collectors & Market Makers",
+        body: "Collectors seeking vintage exposure with manageable downside often find superior risk-adjusted value in clean 9.4 and 9.6 slabs, avoiding extreme 9.8 convexity unless eye appeal and page quality are exceptional.",
       },
     ],
   },

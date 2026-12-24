@@ -43,6 +43,12 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
           "Once you audit your collection, look at concentration: what share of your value sits in Modern high-pool books where a market pullback triggers waves of new slab submissions, versus Silver, Bronze, or scarce micro-edition keys?",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Rebalancing Your Longboxes",
+        paragraphs: [
+          "Use the Portfolio Scarcity Audit to score every held book from 1 to 100 based on surviving supply, separate raw holdings from slabbed holdings honestly, and trim overprinted duplicates in favor of tighter-float keys.",
+        ],
+      },
     ],
     workedExample: {
       title: "Personal Portfolio Scarcity Audit",
@@ -62,6 +68,56 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Non-9.8 holdings must only be valued against verified completed transactions for that exact grade and edition.",
+      },
+      {
+        prompt: "Why can 500 comics in five longboxes still represent weak physical scarcity?",
+        options: [
+          "If most of them are common 1990s issues with tens of thousands of surviving 9.8 candidates",
+          "Because 500 is an odd number",
+          "Because longboxes destroy paper",
+        ],
+        correctIndex: 0,
+        explanation: "Raw issue count without surviving-pool scarcity creates an illusion of diversification.",
+      },
+      {
+        prompt: "How does Panel Profits compare scarcity fairly between a 1940 Golden Age key and a 2003 Independent key?",
+        options: [
+          "By scaling surviving 9.8 supply logarithmically on a 0–100 index",
+          "By multiplying Golden Age counts by 1,000",
+          "By ignoring Golden Age comics",
+        ],
+        correctIndex: 0,
+        explanation: "Logarithmic scaling keeps multi-order-of-magnitude differences comparable across eras.",
+      },
+      {
+        prompt: "If an issue in your collection has zero verified completed sales, how should it be priced?",
+        options: [
+          "Marked explicitly unpriced until verified sales occur",
+          "Copied from a 9.8 variant",
+          "Set to $100",
+        ],
+        correctIndex: 0,
+        explanation: "Unpriced issues remain unpriced rather than relying on synthetic guesses.",
+      },
+      {
+        prompt: "Why does concentrating heavily in high-pool Modern books increase downside risk?",
+        options: [
+          "Price rallies pull large ungraded raw pools into grading, diluting high-grade prices",
+          "Modern books cannot be sold online",
+          "Modern books have zero readers",
+        ],
+        correctIndex: 0,
+        explanation: "Elastic ungraded supply caps sustained appreciation in overprinted eras.",
+      },
+      {
+        prompt: "What should a quarterly collection audit check first?",
+        options: [
+          "Grade/edition accuracy and concentration in low-scarcity vs. high-scarcity eras",
+          "Alphabetical spine order",
+          "Cover artist birthdays",
+        ],
+        correctIndex: 0,
+        explanation: "Accurate grade-matched valuation and scarcity concentration drive real portfolio resilience.",
       },
     ],
     prevSlug: "cpv-and-specialty-inserts",
@@ -111,6 +167,12 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
           "Not every trading session is calm. Panel Profits monitors live order-book depth and stress indicators across four liquidity states—Open, Thin, Stressed, and Locked—so traders see immediately when spreads are widening.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Trading Around Catalysts",
+        paragraphs: [
+          "Track index seats on the Equities Floor, watch how news pressure widens option premiums ahead of studio announcements, and respect Thin or Stressed liquidity regimes before sizing large tickets.",
+        ],
+      },
     ],
     workedExample: {
       title: "CE70 Sovereign Index Dossier",
@@ -126,6 +188,56 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
         options: ["PPIX 100", "CE70", "GC-CPI"],
         correctIndex: 1,
         explanation: "CE70 is the 70-seat Sovereign Comic Equity benchmark.",
+      },
+      {
+        prompt: "What typically happens to 30-day comic option premiums ahead of a major studio trailer or SDCC panel?",
+        options: [
+          "Implied volatility expands, raising option premiums",
+          "Option premiums drop to zero",
+          "The underlying comic print run doubles",
+        ],
+        correctIndex: 0,
+        explanation: "News-catalyst uncertainty increases expected volatility and option pricing.",
+      },
+      {
+        prompt: "What do 3-month, 6-month, and 12-month forward carry curves price in physical collectibles?",
+        options: [
+          "Storage, insurance, financing carry cost, and expected catalyst momentum",
+          "Cover-price inflation from 1938",
+          "Wholesale newsstand return credits",
+        ],
+        correctIndex: 0,
+        explanation: "Forward curves reflect real holding/carrying costs alongside expected market demand.",
+      },
+      {
+        prompt: "Which four liquidity states does Panel Profits monitor on the trading floor?",
+        options: [
+          "Open, Thin, Stressed, and Locked",
+          "Bronze, Silver, Gold, Platinum",
+          "Raw, Pressed, Slabbed, Signed",
+        ],
+        correctIndex: 0,
+        explanation: "Liquidity telemetry classifies order-book depth across Open, Thin, Stressed, and Locked regimes.",
+      },
+      {
+        prompt: "Why do benchmark indices like CE70 and PPIX 100 help investors?",
+        options: [
+          "They smooth single-issue auction gaps into a diversified, liquidity-weighted market barometer",
+          "They guarantee every comic goes up",
+          "They hide constituent prices",
+        ],
+        correctIndex: 0,
+        explanation: "Baskets aggregate verified sales across dozens of flagship seats.",
+      },
+      {
+        prompt: "What is the 'buy the rumor, sell the news' pattern in comic media catalysts?",
+        options: [
+          "Prices rally ahead of trailers/announcements, then consolidate or fade after release",
+          "Prices only move 10 years after a movie",
+          "Trailers always lower prices beforehand",
+        ],
+        correctIndex: 0,
+        explanation: "Speculative run-ups before release often meet profit-taking and fresh slab supply afterward.",
       },
     ],
     prevSlug: "portfolio-scarcity-scoring",
@@ -176,6 +288,12 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
           "Before sizing a position, check how many verified sales actually occurred over the past twelve months. A book that trades forty times a year is liquid; a book that trades once every three years requires wide patience.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Checking Sales Velocity",
+        paragraphs: [
+          "Before buying any slabbed or raw key, scroll down to the Verified Sales Ledger on its Supply Tear Sheet. Confirm the venue, date, and grade of the last ten completed transactions so you never confuse a stale asking price for real market liquidity.",
+        ],
+      },
     ],
     workedExample: {
       title: "Sovereign Equities & Verified Sales",
@@ -195,6 +313,56 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Independent assaying removes information asymmetry between buyer and seller, tightening spreads and boosting liquidity.",
+      },
+      {
+        prompt: "Why are unexecuted online asking prices unreliable indicators of fair market value?",
+        options: [
+          "Sellers can list any wishful price for years without anyone ever buying at that level",
+          "Online marketplaces ban completed sales",
+          "Asking prices are always 50% below market",
+        ],
+        correctIndex: 0,
+        explanation: "Only completed, cleared transactions prove where real buyers and sellers agreed on value.",
+      },
+      {
+        prompt: "What does George Akerlof's 'market for lemons' explain in ungraded raw comic sales?",
+        options: [
+          "Buyers discount raw books because hidden restoration or defects are hard to verify online",
+          "Yellow comics sell for more than blue comics",
+          "Every raw comic is restored",
+        ],
+        correctIndex: 0,
+        explanation: "Information asymmetry forces buyers to price in hidden defect risk.",
+      },
+      {
+        prompt: "If a Golden Age comic trades only once every two years, what liquidity risk do you face?",
+        options: [
+          "Wide bid-ask spreads and long wait times to exit at fair value",
+          "Instant daily execution with zero spread",
+          "Automatic 9.8 upgrades",
+        ],
+        correctIndex: 0,
+        explanation: "Thin annual turnover requires wide patience and conservative exit assumptions.",
+      },
+      {
+        prompt: "Where should you verify actual clearing prices before placing a bid on Panel Profits?",
+        options: [
+          "The Verified Sales Ledger on the Supply Tear Sheet",
+          "Random social media comments",
+          "A different issue's 9.8 price",
+        ],
+        correctIndex: 0,
+        explanation: "The Verified Sales Ledger lists timestamped, grade-matched completed transactions.",
+      },
+      {
+        prompt: "Why do assayed slabs trade with tighter spreads than raw copies of the same issue?",
+        options: [
+          "Both buyer and seller share an objective, tamper-evident grade certification",
+          "Slabs are lighter to mail",
+          "Raw copies have more pages",
+        ],
+        correctIndex: 0,
+        explanation: "Shared grade certainty removes the guesswork that widens raw spreads.",
       },
     ],
     prevSlug: "comic-equities-and-derivatives",
@@ -244,6 +412,12 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
           "Every batch of physical supply and census data loaded into our Supabase warehouse is verified row-by-row with SHA-256 checksums and tracked in an immutable import manifest—ensuring what you see on screen matches the audited source dataset.",
         ],
       },
+      {
+        heading: "Unit 5: Field Playbook — Auditing Data Provenance",
+        paragraphs: [
+          "Whenever you inspect a Supply Tear Sheet or Analytics table, check the print-run status badge (Reported, Derived, or Modeled) and look for explicit dashes on unrecorded census slots. Honest gaps are a feature—they tell you where real evidence stops.",
+        ],
+      },
     ],
     workedExample: {
       title: "Live Warehouse Provenance & Analytics",
@@ -263,6 +437,56 @@ export const QUANT_MODULES_PART3: LearnLesson[] = [
         ],
         correctIndex: 1,
         explanation: "Panel Profits' Zero Synthetic Data Covenant requires missing prices to remain unpriced rather than fabricated.",
+      },
+      {
+        prompt: "What does a 'Reported' print-run badge mean on Panel Profits?",
+        options: [
+          "A figure cited directly from a publisher disclosure or sworn USPS Statement of Ownership",
+          "A random guess",
+          "An AI-invented number",
+        ],
+        correctIndex: 0,
+        explanation: "Reported records trace directly to primary circulation filings or publisher disclosures.",
+      },
+      {
+        prompt: "What is the difference between a 'Derived' and a 'Modeled' print-run estimate?",
+        options: [
+          "Derived interpolates between known figures for that series; Modeled uses historical era baselines",
+          "They are identical",
+          "Modeled is always higher than Reported",
+        ],
+        correctIndex: 0,
+        explanation: "Derived anchors to adjacent series disclosures, whereas Modeled applies era-level priors.",
+      },
+      {
+        prompt: "Why does Panel Profits leave unrecorded Restored or Signature grade cells as NULL instead of 0?",
+        options: [
+          "Because 'not broken down by grade' is different from 'zero copies exist'",
+          "Because databases cannot store zeros",
+          "To make tables taller",
+        ],
+        correctIndex: 0,
+        explanation: "Preserving NULL prevents unknown breakdowns from being misread as confirmed zeros.",
+      },
+      {
+        prompt: "How does Panel Profits verify that all 341,596 supply rows loaded cleanly without silent corruption?",
+        options: [
+          "Row-level and manifest-level SHA-256 checksums verified before commit",
+          "Manual spot-checks of 2 rows",
+          "Skipping database constraints",
+        ],
+        correctIndex: 0,
+        explanation: "Cryptographic SHA-256 digests validate every batch against the manifest.",
+      },
+      {
+        prompt: "Why is seeing 'Unpriced' on a rare Golden Age grade actually a sign of trustworthiness?",
+        options: [
+          "It proves the platform refuses to invent fake multipliers when no real sale has occurred",
+          "It means the comic is worthless",
+          "It means the server is offline",
+        ],
+        correctIndex: 0,
+        explanation: "Refusing to fabricate prices in thin markets is the core of the Zero Synthetic Data Covenant.",
       },
     ],
     prevSlug: "thin-market-microstructure",

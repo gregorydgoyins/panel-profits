@@ -326,12 +326,25 @@ export function LessonInteractiveLab({
 
       {/* Mastery Check */}
       {quiz.length > 0 && (
-        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-cyan-400" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-cyan-300">
-              Concept Mastery Check
-            </h3>
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-cyan-400" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-cyan-300">
+                Scenario Check ({quiz.length} Questions)
+              </h3>
+            </div>
+            <span className="text-xs font-mono tabular-nums text-slate-400">
+              Score:{" "}
+              <strong className="text-emerald-300">
+                {
+                  Object.entries(selectedAnswers).filter(
+                    ([idx, ans]) => quiz[Number(idx)]?.correctIndex === ans
+                  ).length
+                }
+              </strong>{" "}
+              / {Object.keys(selectedAnswers).length} answered
+            </span>
           </div>
           {quiz.map((q, qIdx) => {
             const chosen = selectedAnswers[qIdx];
