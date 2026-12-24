@@ -179,11 +179,70 @@ export function PrimaryNav() {
   function submitSearch(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (query.trim()) { setMobileOpen(false); router.push(`/comics?q=${encodeURIComponent(query.trim())}`); } }
 
   return <div className="min-w-0 flex-1 lg:-ml-3">
-    <div className="flex items-center gap-2">
-      <button type="button" aria-label="Open navigation menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="rounded border border-slate-700 p-2 text-slate-300 hover:border-cyan-300 hover:text-cyan-200 lg:hidden">{mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}</button>
+    <div className="flex items-center gap-2 py-1 lg:py-0">
+      <button type="button" aria-label="Open navigation menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen((value) => !value)} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded border border-slate-700 text-slate-300 hover:border-cyan-300 hover:text-cyan-200 lg:hidden">{mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
       <nav aria-label="Primary navigation" className="hidden min-w-0 items-center gap-0.5 overflow-visible lg:flex">{NAV_GROUPS.map((group) => <NavGroupMenu key={`${group.label}-${group.href}`} group={group} pathname={pathname} closeMobile={() => setMobileOpen(false)} />)}</nav>
-      <form onSubmit={submitSearch} className="relative min-w-0 flex-1 lg:ml-3 lg:max-w-sm"><Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input id="primary-search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search catalog" placeholder="Search comics..." className="h-8 w-full rounded border border-slate-700 bg-[#0b111c] pl-8 pr-12 text-xs text-slate-100 outline-none placeholder:text-slate-600 focus:border-cyan-300/70" /><kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-slate-700 bg-slate-900 px-1 text-[9px] text-slate-500">⌘K</kbd></form>
+      <form onSubmit={submitSearch} className="relative min-w-0 flex-1 lg:ml-3 lg:max-w-sm"><Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" /><input id="primary-search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search catalog" placeholder="Search comics..." className="h-10 sm:h-8 w-full rounded border border-slate-700 bg-[#0b111c] pl-8 pr-12 text-xs text-slate-100 outline-none placeholder:text-slate-600 focus:border-cyan-300/70" /><kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-slate-700 bg-slate-900 px-1 text-[9px] text-slate-500 sm:inline">⌘K</kbd></form>
     </div>
-    {mobileOpen && <nav aria-label="Mobile navigation" className="mt-3 grid gap-1 border-t border-slate-800 pt-3 lg:hidden">{NAV_GROUPS.flatMap((group) => [{ ...group }, ...group.children]).map((item) => { const Icon = item.icon; return <Link key={`${item.label}-${item.href}`} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 rounded px-3 py-2 text-xs uppercase tracking-[0.1em] ${active(pathname, item.href) ? "bg-slate-800 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"}`}><Icon className="h-4 w-4 text-cyan-300" />{item.label}</Link>; })}</nav>}
+    {mobileOpen && (
+      <nav aria-label="Mobile navigation" className="mt-2 max-h-[75vh] overflow-y-auto border-t border-slate-800 pb-4 pt-3 lg:hidden">
+        <div className="mb-3 grid grid-cols-2 gap-1.5 px-1">
+          {[
+            { href: "/methodology", label: "Methodology", icon: FileText },
+            { href: "/screeners", label: "Screeners", icon: BarChart3 },
+            { href: "/bin-radar", label: "Bin Radar", icon: Search },
+            { href: "/book", label: "The Book", icon: FileText },
+          ].map((quick) => {
+            const Icon = quick.icon;
+            return (
+              <Link
+                key={`quick-${quick.href}`}
+                href={quick.href}
+                aria-current={active(pathname, quick.href) ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={`flex min-h-[44px] items-center gap-2 rounded border px-3 py-2 text-xs font-semibold uppercase tracking-wider ${
+                  active(pathname, quick.href)
+                    ? "border-cyan-500/50 bg-cyan-950/40 text-cyan-200"
+                    : "border-slate-800 bg-[#0b111c] text-slate-300 hover:border-slate-700 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0 text-cyan-300" />
+                <span className="truncate">{quick.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="space-y-3">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: group.color }}>
+                {group.label}
+              </div>
+              <div className="grid gap-1">
+                {group.children.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={`${group.label}-${item.label}-${item.href}`}
+                      href={item.href}
+                      aria-current={active(pathname, item.href) ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-[44px] items-center gap-2.5 rounded px-3 py-2 text-xs uppercase tracking-[0.1em] ${
+                        active(pathname, item.href)
+                          ? "bg-slate-800 text-white"
+                          : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </nav>
+    )}
   </div>;
 }

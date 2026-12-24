@@ -254,7 +254,7 @@ export default function ScreenersPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0D1017] px-3 py-1.5 text-xs">
+          <label className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-lg border border-slate-800 bg-[#0D1017] px-3 py-1.5 text-xs">
             <span className="uppercase tracking-wider text-slate-400 font-semibold">Era</span>
             <select
               value={selectedEra}
@@ -273,7 +273,7 @@ export default function ScreenersPage() {
             <button
               type="button"
               onClick={() => setBinRadar((v) => !v)}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              className={`flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 binRadar
                   ? "border-emerald-500/50 bg-emerald-950/50 text-emerald-300"
                   : "border-slate-700 bg-[#0D1017] text-slate-300 hover:border-slate-500"
@@ -294,7 +294,7 @@ export default function ScreenersPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              className={`flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 isActive
                   ? "border-cyan-500/60 bg-cyan-950/40 text-cyan-200"
                   : "border-slate-800 bg-[#0D1017] text-slate-400 hover:text-slate-200 hover:border-slate-700"

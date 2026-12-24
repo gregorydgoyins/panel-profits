@@ -169,26 +169,26 @@ export function EquitiesTradingFloor({
           </div>
 
           {/* Controls: Search, Sort, Filter */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
             {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+            <div className="relative w-full sm:w-auto">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
               <input
                 type="text"
                 placeholder="Search series or ticker..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-48 sm:w-60 rounded border border-slate-800 bg-[#0A0E18] py-1.5 pl-8 pr-3 text-xs font-mono text-slate-200 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="min-h-[44px] sm:min-h-0 w-full sm:w-60 rounded border border-slate-800 bg-[#0A0E18] py-1.5 pl-8 pr-3 text-xs font-mono text-slate-200 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1 rounded border border-slate-800 bg-[#0A0E18] px-2 py-1 text-xs font-mono">
-              <ArrowUpDown className="h-3 w-3 text-slate-500" />
+            <div className="flex min-h-[44px] sm:min-h-0 w-full sm:w-auto items-center gap-1 rounded border border-slate-800 bg-[#0A0E18] px-2.5 py-1 text-xs font-mono">
+              <ArrowUpDown className="h-3 w-3 text-slate-500 shrink-0" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent text-slate-300 focus:outline-none cursor-pointer"
+                className="w-full sm:w-auto bg-transparent text-slate-300 focus:outline-none cursor-pointer"
               >
                 <option value="FMV" className="bg-[#0A0E18]">Price (High to Low)</option>
                 <option value="SEAT" className="bg-[#0A0E18]">Seat Number</option>
@@ -199,12 +199,12 @@ export function EquitiesTradingFloor({
         </div>
 
         {/* Era Filter Pills */}
-        <div className="mt-4 flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar">
+        <div className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {eraList.map((era) => (
             <button
               key={era}
               onClick={() => setSelectedEra(era)}
-              className={`rounded px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors ${
+              className={`shrink-0 min-h-[36px] rounded px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors ${
                 selectedEra === era
                   ? "bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40"
                   : "text-slate-500 hover:text-slate-300 border border-transparent"

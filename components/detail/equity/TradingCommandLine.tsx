@@ -245,20 +245,20 @@ export default function TradingCommandLine({
     <div className="relative mb-6">
       {/* ── TRADING TERMINAL COMMAND LINE (Inline Execution Strip) ── */}
       <div 
-        className="rounded-xl px-4 py-3 bg-[#0a0f1d]/95 backdrop-blur-md border border-white/10 shadow-lg flex flex-wrap items-center justify-between gap-3 relative overflow-visible"
+        className="rounded-xl px-3 py-3 sm:px-4 bg-[#0a0f1d]/95 backdrop-blur-md border border-white/10 shadow-lg flex flex-wrap items-center justify-between gap-3 relative overflow-visible"
         style={{
           boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
           borderLeft: `3px solid ${eraColors.border}`,
         }}
       >
         {/* Left Side: Key Prices Selector Dropdown & Live 24h Delta */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap w-full sm:w-auto">
           {/* Key Prices Selector Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setDropdownOpen((prev) => !prev)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 hover:border-cyan-400/50 hover:bg-white/[0.08] transition-all cursor-pointer select-none text-left"
+              className="flex min-h-[44px] items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 hover:border-cyan-400/50 hover:bg-white/[0.08] transition-all cursor-pointer select-none text-left"
             >
               <div className="flex flex-col">
                 <span className="text-[9px] uppercase tracking-wider font-bold text-slate-400">
@@ -278,7 +278,7 @@ export default function TradingCommandLine({
 
             {/* Dropdown Menu Choices */}
             {dropdownOpen && (
-              <div className="absolute top-full left-0 mt-1.5 w-64 rounded-xl bg-[#0d1527] border border-white/15 shadow-2xl py-1.5 z-50 animate-in fade-in-50 zoom-in-95 max-h-72 overflow-y-auto">
+              <div className="absolute top-full left-0 mt-1.5 w-[min(16rem,calc(100vw-2rem))] rounded-xl bg-[#0d1527] border border-white/15 shadow-2xl py-1.5 z-50 animate-in fade-in-50 zoom-in-95 max-h-72 overflow-y-auto">
                 <div className="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-slate-400 border-b border-white/10">
                   Select Grade Lattice Price
                 </div>
@@ -328,12 +328,12 @@ export default function TradingCommandLine({
         </div>
 
         {/* Right Side: ▲ BUY, ▼ SELL, and Watchlist Pill (on the same line) */}
-        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <div className="flex w-full sm:w-auto items-center gap-2 sm:gap-2.5 flex-wrap">
           {/* ▲ BUY Pill */}
           <button
             type="button"
             onClick={() => setOrderModal({ open: true, action: 'buy' })}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 transition-all duration-200 hover:shadow-[0_0_20px_rgba(52,211,153,0.7)] hover:bg-emerald-500 hover:text-white hover:border-emerald-300 hover:scale-[1.02] cursor-pointer select-none"
+            className="flex min-h-[44px] flex-1 sm:flex-initial justify-center items-center gap-1.5 px-4 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 transition-all duration-200 hover:shadow-[0_0_20px_rgba(52,211,153,0.7)] hover:bg-emerald-500 hover:text-white hover:border-emerald-300 hover:scale-[1.02] cursor-pointer select-none"
           >
             <span>▲</span>
             <span>BUY</span>
@@ -343,7 +343,7 @@ export default function TradingCommandLine({
           <button
             type="button"
             onClick={() => setOrderModal({ open: true, action: 'sell' })}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 border border-rose-500/40 transition-all duration-200 hover:shadow-[0_0_20px_rgba(244,63,94,0.7)] hover:bg-rose-600 hover:text-white hover:border-rose-300 hover:scale-[1.02] cursor-pointer select-none"
+            className="flex min-h-[44px] flex-1 sm:flex-initial justify-center items-center gap-1.5 px-4 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 border border-rose-500/40 transition-all duration-200 hover:shadow-[0_0_20px_rgba(244,63,94,0.7)] hover:bg-rose-600 hover:text-white hover:border-rose-300 hover:scale-[1.02] cursor-pointer select-none"
           >
             <span>▼</span>
             <span>SELL</span>
@@ -353,7 +353,7 @@ export default function TradingCommandLine({
           <button
             type="button"
             onClick={handleToggleWatchlist}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer select-none border ${
+            className={`flex min-h-[44px] flex-1 sm:flex-initial justify-center items-center gap-1.5 px-3.5 py-2 rounded-lg font-sans text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer select-none border ${
               watching
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(250,204,21,0.35)]'
                 : 'bg-white/5 text-slate-300 border-white/10 hover:border-amber-400/50 hover:text-amber-300 hover:bg-amber-500/10 hover:shadow-[0_0_15px_rgba(250,204,21,0.25)]'

@@ -595,7 +595,7 @@ export function SupplyTearSheet({
               <span>CGC Submission EV Simulator</span>
             </div>
 
-            <form onSubmit={runEvSimulation} className="grid grid-cols-2 gap-3">
+            <form onSubmit={runEvSimulation} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
                 <span className="text-[11px] uppercase tracking-wider text-slate-400">
                   Raw Cost (USD)
@@ -606,7 +606,7 @@ export function SupplyTearSheet({
                   min="0"
                   value={rawCost}
                   onChange={(e) => setRawCost(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
+                  className="min-h-[44px] w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
                 />
               </label>
               <label className="block space-y-1">
@@ -619,13 +619,13 @@ export function SupplyTearSheet({
                   min="0"
                   value={gradingFee}
                   onChange={(e) => setGradingFee(e.target.value)}
-                  className="w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
+                  className="min-h-[44px] w-full rounded-md border border-slate-700 bg-[#07080B] px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
                 />
               </label>
               <button
                 type="submit"
                 disabled={evLoading}
-                className="col-span-2 rounded-md bg-emerald-600/90 hover:bg-emerald-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50"
+                className="col-span-1 sm:col-span-2 min-h-[44px] rounded-md bg-emerald-600/90 hover:bg-emerald-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50"
               >
                 {evLoading ? "Simulating..." : "Run CGC Grading EV Simulation"}
               </button>
@@ -635,7 +635,7 @@ export function SupplyTearSheet({
 
             {evResult && evResult.found ? (
               <div className="space-y-3 border-t border-slate-800 pt-3">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <div className="rounded-md bg-[#07080B] p-2.5 border border-slate-800">
                     <div className="text-[10px] uppercase text-slate-400">Expected Value</div>
                     <div className="mt-0.5 text-sm font-bold font-mono text-white">
@@ -760,13 +760,13 @@ export function SupplyTearSheet({
             </span>
           </div>
 
-          <div className="max-h-96 overflow-auto rounded-lg border border-slate-800">
-            <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#141925] text-[10px] uppercase tracking-wider text-slate-400">
+          <div className="max-h-96 overflow-x-auto overflow-y-auto rounded-lg border border-slate-800">
+            <table className="min-w-[540px] w-full text-left text-xs">
+              <thead className="sticky top-0 z-20 bg-[#141925] text-[10px] uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-3 py-2">Grade</th>
+                  <th className="sticky left-0 z-30 bg-[#141925] px-3 py-2 shadow-[2px_0_4px_rgba(0,0,0,0.4)]">Grade</th>
                   {CGC_LABELS_ORDER.map((lbl) => (
-                    <th key={lbl} className="px-3 py-2 text-right">
+                    <th key={lbl} className="px-3 py-2 text-right whitespace-nowrap">
                       {lbl}
                     </th>
                   ))}
@@ -775,7 +775,7 @@ export function SupplyTearSheet({
               <tbody className="divide-y divide-slate-800/70">
                 {CGC_GRADES_ORDER.map((grade) => (
                   <tr key={grade} className="hover:bg-slate-800/40">
-                    <td className="px-3 py-1.5 font-mono font-semibold text-slate-200">
+                    <td className="sticky left-0 z-10 bg-[#0F131C] px-3 py-1.5 font-mono font-semibold text-slate-200 shadow-[2px_0_4px_rgba(0,0,0,0.4)]">
                       {grade}
                     </td>
                     {CGC_LABELS_ORDER.map((lbl) => {
