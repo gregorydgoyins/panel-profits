@@ -6,11 +6,18 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
 import { displayIssue, displaySeries } from "@/lib/comics/display";
 
-interface ComicCardProps {
-  comic: ComicRecord;
+export interface V5SupplyBadge {
+  editionScope: string;
+  yieldPct: number | null;
+  pool98: number | null;
 }
 
-export function ComicCard({ comic }: ComicCardProps) {
+interface ComicCardProps {
+  comic: ComicRecord;
+  v5Supply?: V5SupplyBadge | null;
+}
+
+export function ComicCard({ comic, v5Supply }: ComicCardProps) {
   const pricing = resolveComicPricing(comic);
   const seriesLabel = displaySeries(comic.series, comic.issue_number);
   const issueLabel = displayIssue(comic.issue_number);
@@ -64,6 +71,20 @@ export function ComicCard({ comic }: ComicCardProps) {
               <Badge variant="outline" className="text-[9px] px-1.5 py-0">
                 {comic.printing}PTG
               </Badge>
+            )}
+            {v5Supply && (
+              <>
+                {v5Supply.yieldPct !== null && (
+                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-emerald-500/40 text-emerald-300">
+                    9.8 YIELD {v5Supply.yieldPct.toFixed(1)}%
+                  </Badge>
+                )}
+                {v5Supply.pool98 !== null && (
+                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-cyan-500/40 text-cyan-300">
+                    POOL {v5Supply.pool98.toLocaleString()}
+                  </Badge>
+                )}
+              </>
             )}
           </div>
         </div>

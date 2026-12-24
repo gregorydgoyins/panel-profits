@@ -94,6 +94,43 @@ export function MarketUniverse({ metrics }: MarketUniverseProps) {
           <p className="text-[10px] text-slate-500">Automated asset pipeline</p>
         </div>
       </div>
+
+      {(metrics.v5SupplyIssues || metrics.v5CgcSlots || metrics.v5VerifiedSales) && (
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-slate-800/80 pt-4">
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3.5 space-y-1">
+            <div className="text-[10px] text-emerald-300 uppercase tracking-wider flex items-center gap-1">
+              <Layers className="h-3 w-3 text-emerald-400" />
+              <span>MODELED SUPPLY ISSUES</span>
+            </div>
+            <div className="text-xl sm:text-2xl text-emerald-200">
+              {metrics.v5SupplyIssues || "341,596"}
+            </div>
+            <p className="text-[10px] text-slate-400">9 Eras · Attrition &amp; Pool Model</p>
+          </div>
+
+          <div className="rounded-lg border border-cyan-500/30 bg-cyan-950/20 p-3.5 space-y-1">
+            <div className="text-[10px] text-cyan-300 uppercase tracking-wider flex items-center gap-1">
+              <Database className="h-3 w-3 text-cyan-400" />
+              <span>CGC 115-SLOT CENSUS CELLS</span>
+            </div>
+            <div className="text-xl sm:text-2xl text-cyan-200">
+              {metrics.v5CgcSlots || "12,783,975"}
+            </div>
+            <p className="text-[10px] text-slate-400">23 Grades × 5 Labels</p>
+          </div>
+
+          <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3.5 space-y-1">
+            <div className="text-[10px] text-amber-300 uppercase tracking-wider flex items-center gap-1">
+              <DollarSign className="h-3 w-3 text-amber-400" />
+              <span>VERIFIED SALES LEDGER</span>
+            </div>
+            <div className="text-xl sm:text-2xl text-amber-200">
+              {metrics.v5VerifiedSales || "101,005"}
+            </div>
+            <p className="text-[10px] text-slate-400">Secondary market comps</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ComicCard } from "@/components/comics/comic-card";
+import { ComicCard, type V5SupplyBadge } from "@/components/comics/comic-card";
 import type { ComicRecord } from "@/lib/comics/types";
 
 interface FeaturedComicUniverseProps {
   comics?: ComicRecord[];
+  v5SupplyMap?: Record<string, V5SupplyBadge>;
 }
 
 /**
@@ -12,7 +13,7 @@ interface FeaturedComicUniverseProps {
  * the cover and the PriceCharting 9.8 price are what is stored, and a book with no stored price shows "Unpriced".
  * With no rows the section does not render.
  */
-export function FeaturedComicUniverse({ comics }: FeaturedComicUniverseProps) {
+export function FeaturedComicUniverse({ comics, v5SupplyMap }: FeaturedComicUniverseProps) {
   if (!comics || comics.length === 0) return null;
 
   return (
@@ -25,7 +26,11 @@ export function FeaturedComicUniverse({ comics }: FeaturedComicUniverseProps) {
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {comics.map((comic) => (
-          <ComicCard key={comic.id} comic={comic} />
+          <ComicCard
+            key={comic.id}
+            comic={comic}
+            v5Supply={v5SupplyMap?.[String(comic.id)] ?? null}
+          />
         ))}
       </div>
     </section>

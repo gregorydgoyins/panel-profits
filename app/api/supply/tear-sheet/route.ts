@@ -5,25 +5,31 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const issueId = (searchParams.get("issueId") || "").trim();
-  if (!issueId) {
+  const rawIssueId = (searchParams.get("issueId") || "").trim();
+  const qSeries = (searchParams.get("series") || "").trim();
+  const qIssueNumber = (searchParams.get("issueNumber") || "").trim().replace(/^#/, "");
+  const qPubYearRaw = Number(searchParams.get("publicationYear") || 0);
+  const qPubYear = Number.isFinite(qPubYearRaw) && qPubYearRaw > 1800 ? qPubYearRaw : 0;
+
+  if (!rawIssueId) {
     return NextResponse.json({ error: "issueId is required" }, { status: 400 });
   }
 
+  const cleanId = rawIssueId.replace(/^pc_/, "");
   const supabase = createAdminServerClient();
 
   const [rpcRes, mvRes, tlRpcRes, obsRes] = await Promise.all([
-    supabase.rpc("get_issue_supply_tear_sheet", { p_issue_id: issueId }),
+    supabase.rpc("get_issue_supply_tear_sheet", { p_issue_id: cleanId }),
     supabase
       .from("panel_profits_scarcity_roi_mv5")
       .select("*")
-      .eq("issue_id", issueId)
+      .eq("issue_id", cleanId)
       .maybeSingle(),
-    supabase.rpc("get_issue_price_vs_census_timeline", { p_issue_id: issueId }),
+    supabase.rpc("get_issue_price_vs_census_timeline", { p_issue_id: cleanId }),
     supabase
       .from("monthly_timeline_observations")
       .select("track_grade, observed_date, price_usd")
-      .eq("catalog_id", issueId)
+      .in("catalog_id", rawIssueId === cleanId ? [cleanId] : [rawIssueId, cleanId])
       .order("observed_date", { ascending: true })
       .limit(240),
   ]);
@@ -31,14 +37,43 @@ export async function GET(request: Request) {
   let summary: Record<string, unknown> | null = null;
   let slots: unknown[] = [];
   let rpcWarning: string | null = null;
+  let resolvedTimeline: unknown[] = (tlRpcRes.data as { timeline?: unknown[] } | null)?.timeline || [];
 
-  if (!rpcRes.error && rpcRes.data) {
-    const payload = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-    summary = (payload?.summary ?? payload?.issue ?? payload) as Record<string, unknown>;
-    slots = (payload?.cgc_115_slots ?? payload?.census_slots ?? payload?.slots ?? []) as unknown[];
-  } else if (mvRes.data) {
-    rpcWarning = rpcRes.error?.message || "Loaded from MV5 fallback.";
-    const mvRow = mvRes.data as Record<string, unknown>;
+  const hydrateFromMvRow = async (mvRow: Record<string, unknown>, warningMsg: string | null) => {
+    const resolvedId = String(mvRow.issue_id || cleanId);
+    const [resolvedRpcRes, resolvedTlRes, slotRes] = await Promise.all([
+      resolvedId !== cleanId
+        ? supabase.rpc("get_issue_supply_tear_sheet", { p_issue_id: resolvedId })
+        : Promise.resolve({ data: null, error: null }),
+      resolvedId !== cleanId
+        ? supabase.rpc("get_issue_price_vs_census_timeline", { p_issue_id: resolvedId })
+        : Promise.resolve({ data: null, error: null }),
+      supabase
+        .from("panel_profits_cgc_115_slots_v5")
+        .select("label_category, grade, graded_count")
+        .eq("series", String(mvRow.series))
+        .eq("issue_number", String(mvRow.issue_number))
+        .eq("publication_year", Number(mvRow.publication_year)),
+    ]);
+
+    if (!resolvedRpcRes.error && resolvedRpcRes.data) {
+      const payload = Array.isArray(resolvedRpcRes.data)
+        ? resolvedRpcRes.data[0]
+        : resolvedRpcRes.data;
+      const candSummary = payload
+        ? ((payload.summary ?? payload.issue ?? (payload.issue_id ? payload : null)) as Record<string, unknown> | null)
+        : null;
+      if (candSummary && candSummary.issue_id && (payload as { found?: boolean }).found !== false) {
+        summary = candSummary;
+        slots = (payload?.cgc_115_slots ?? payload?.census_slots ?? payload?.slots ?? []) as unknown[];
+        if (resolvedTlRes.data && typeof resolvedTlRes.data === "object") {
+          resolvedTimeline = (resolvedTlRes.data as { timeline?: unknown[] }).timeline || resolvedTimeline;
+        }
+        return;
+      }
+    }
+
+    rpcWarning = warningMsg;
     const pool98 = mvRow.edition_theoretical_98_pool as number | null;
     const eff98 = mvRow.effective_cgc_98 as number | null;
     const satPct =
@@ -50,18 +85,82 @@ export async function GET(request: Request) {
       ...mvRow,
       pool_saturation_pct: satPct,
     };
+    slots = slotRes.data || [];
+    if (resolvedTlRes.data && typeof resolvedTlRes.data === "object") {
+      resolvedTimeline = (resolvedTlRes.data as { timeline?: unknown[] }).timeline || resolvedTimeline;
+    }
+  };
 
-    const { data: slotData } = await supabase
-      .from("panel_profits_cgc_115_slots_v5")
-      .select("label_category, grade, graded_count")
-      .eq("series", String(mvRow.series))
-      .eq("issue_number", String(mvRow.issue_number))
-      .eq("publication_year", Number(mvRow.publication_year));
+  const rpcPayload =
+    !rpcRes.error && rpcRes.data
+      ? Array.isArray(rpcRes.data)
+        ? rpcRes.data[0]
+        : rpcRes.data
+      : null;
+  const rpcSummary = rpcPayload
+    ? ((rpcPayload.summary ?? rpcPayload.issue ?? (rpcPayload.issue_id ? rpcPayload : null)) as Record<
+        string,
+        unknown
+      > | null)
+    : null;
 
-    slots = slotData || [];
+  if (
+    rpcPayload &&
+    (rpcPayload as { found?: boolean }).found !== false &&
+    rpcSummary &&
+    rpcSummary.issue_id
+  ) {
+    summary = rpcSummary;
+    slots = (rpcPayload?.cgc_115_slots ?? rpcPayload?.census_slots ?? rpcPayload?.slots ?? []) as unknown[];
+  } else if (mvRes.data) {
+    await hydrateFromMvRow(
+      mvRes.data as Record<string, unknown>,
+      rpcRes.error?.message || "Loaded from MV5 fallback."
+    );
   } else {
+    // Fallback 1: match by market_asset_id (rawIssueId or pc_<cleanId>)
+    const { data: assetMatch } = await supabase
+      .from("panel_profits_scarcity_roi_mv5")
+      .select("*")
+      .or(`market_asset_id.eq.${rawIssueId},market_asset_id.eq.pc_${cleanId}`)
+      .limit(1)
+      .maybeSingle();
+
+    if (assetMatch) {
+      await hydrateFromMvRow(
+        assetMatch as Record<string, unknown>,
+        "Resolved via market_asset_id fallback."
+      );
+    } else if (qSeries && qIssueNumber) {
+      // Fallback 2: match by (series, issue_number, publication_year)
+      let query = supabase
+        .from("panel_profits_scarcity_roi_mv5")
+        .select("*")
+        .ilike("series", qSeries)
+        .eq("issue_number", qIssueNumber);
+      if (qPubYear > 0) {
+        query = query.gte("publication_year", qPubYear - 1).lte("publication_year", qPubYear + 1);
+      }
+      const { data: seriesMatches } = await query
+        .order("effective_cgc_total", { ascending: false, nullsFirst: false })
+        .limit(5);
+
+      const bestMatch =
+        (seriesMatches || []).find((r) => r.edition_scope === "DIRECT") ||
+        (seriesMatches || [])[0];
+
+      if (bestMatch) {
+        await hydrateFromMvRow(
+          bestMatch as Record<string, unknown>,
+          "Resolved via (series, issue_number, publication_year) fallback."
+        );
+      }
+    }
+  }
+
+  if (!summary) {
     return NextResponse.json(
-      { error: mvRes.error?.message || `Issue ${issueId} not found.` },
+      { error: mvRes.error?.message || `Issue ${rawIssueId} not found.` },
       { status: 404 }
     );
   }
@@ -69,7 +168,7 @@ export async function GET(request: Request) {
   const series = String(summary.series || "");
   const issueNumber = String(summary.issue_number || "");
   const pubYear = Number(summary.publication_year || 0);
-  const marketAssetId = String(summary.market_asset_id || issueId);
+  const marketAssetId = String(summary.market_asset_id || rawIssueId);
 
   const [sibRes, cmRes] = await Promise.all([
     series && pubYear
@@ -96,7 +195,7 @@ export async function GET(request: Request) {
     rpcWarning,
     siblings: sibRes.data || [],
     market: cmRes.data || null,
-    timeline: (tlRpcRes.data as { timeline?: unknown[] } | null)?.timeline || [],
+    timeline: resolvedTimeline,
     monthlyObservations: obsRes.data || [],
   });
 }

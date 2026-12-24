@@ -13,6 +13,9 @@ export interface MarketUniverseMetrics {
   gcdBibliographicRecords: string;
   baselinePricedRecords: string;
   coverMigrationCoverage: string;
+  v5SupplyIssues?: string;
+  v5CgcSlots?: string;
+  v5VerifiedSales?: string;
 }
 
 export interface IntelligenceRailItem {

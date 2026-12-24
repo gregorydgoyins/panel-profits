@@ -24,6 +24,9 @@ import {
 
 export interface SupplyTearSheetProps {
   issueId: string;
+  series?: string;
+  issueNumber?: string;
+  publicationYear?: number | null;
   initialRawCostUsd?: number;
 }
 
@@ -175,7 +178,13 @@ function statusBadgeClass(status: string | null | undefined): string {
   }
 }
 
-export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetProps) {
+export function SupplyTearSheet({
+  issueId,
+  series,
+  issueNumber,
+  publicationYear,
+  initialRawCostUsd,
+}: SupplyTearSheetProps) {
   const [summary, setSummary] = useState<TearSheetSummary | null>(null);
   const [slots, setSlots] = useState<CgcSlotRow[]>([]);
   const [siblings, setSiblings] = useState<SiblingEditionRow[]>([]);
@@ -212,9 +221,13 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
       setBibSpecs(null);
 
       try {
-        const resp = await fetch(
-          `/api/supply/tear-sheet?issueId=${encodeURIComponent(issueId)}`
-        );
+        const qs = new URLSearchParams({ issueId });
+        if (series) qs.set("series", series);
+        if (issueNumber) qs.set("issueNumber", issueNumber);
+        if (publicationYear && publicationYear > 1800) {
+          qs.set("publicationYear", String(publicationYear));
+        }
+        const resp = await fetch(`/api/supply/tear-sheet?${qs.toString()}`);
         const payload = (await resp.json().catch(() => ({}))) as {
           summary?: TearSheetSummary & { edition_theoretical_98_pool?: number | null };
           slots?: CgcSlotRow[];
@@ -279,7 +292,7 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
     return () => {
       active = false;
     };
-  }, [issueId, initialRawCostUsd]);
+  }, [issueId, series, issueNumber, publicationYear, initialRawCostUsd]);
 
   async function runEvSimulation(e?: React.FormEvent) {
     if (e) e.preventDefault();
@@ -295,7 +308,11 @@ export function SupplyTearSheet({ issueId, initialRawCostUsd }: SupplyTearSheetP
       const resp = await fetch("/api/supply/tear-sheet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ issueId, rawCostUsd: rawNum, gradingFeeUsd: feeNum }),
+        body: JSON.stringify({
+          issueId: summary?.issue_id || issueId,
+          rawCostUsd: rawNum,
+          gradingFeeUsd: feeNum,
+        }),
       });
       const data = (await resp.json().catch(() => ({}))) as EvSimulationResponse & {
         error?: string;

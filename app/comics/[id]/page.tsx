@@ -2834,7 +2834,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                 </TierGate>
 
                 {/* Live 9-Era Physical Supply, 115-Slot CGC Census & EV Tear Sheet */}
-                <SupplyTearSheet issueId={String(comic.id)} />
+                <SupplyTearSheet
+                  issueId={String(comic.id)}
+                  series={displaySeries(comic.series, comic.issue_number)}
+                  issueNumber={displayIssue(comic.issue_number).replace(/^#/, "")}
+                  publicationYear={comic.publication_year ?? null}
+                />
               </div>
             ),
 
