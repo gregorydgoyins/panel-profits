@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Download, FileText, Layers } from "lucide-react";
-import { RESEARCH_PAPERS_REGISTRY, type ResearchPaperSection } from "@/lib/research/papers";
+import { RESEARCH_PAPERS_REGISTRY } from "@/lib/research/papers";
 
 export const revalidate = 3600;
 
@@ -26,28 +26,6 @@ export async function generateMetadata({ params }: PaperDetailPageProps): Promis
   };
 }
 
-function defaultSectionsForPaper(
-  paper: (typeof RESEARCH_PAPERS_REGISTRY)[number]
-): ResearchPaperSection[] {
-  if (paper.sections && paper.sections.length > 0) return paper.sections;
-  return [
-    {
-      heading: "1. Empirical Warehouse Scope & Provenance",
-      body: `This study is grounded in Panel Profits' canonical valuation clearinghouse (3,276,986 canonical records), 341,596 physical supply issues modeled across nine publishing eras, and 12,783,975 CGC 115-slot census cells. Every print-run and valuation input separates REPORTED primary disclosures, DERIVED adjacent-series interpolations, and MODELED era priors—never fabricating missing prices or unrecorded grade breakdowns.`,
-      equation: "S_total,e = (1 - R_e) × (1 - D_e)   |   For Direct Market (1973+): R_e = 0",
-    },
-    {
-      heading: "2. Edition Channel Multipliers & Conditional EV Decision Rules",
-      body: `Parent gross print runs are allocated across Direct Market, US Newsstand, Canadian Price Variants (4.9%), Mark Jewelers military inserts (1.5%), and Whitman multi-packs (2.5%). Submission and back-issue bin acquisition rules apply Near-Mint+ conditional census probabilities (9.8, 9.6, 9.4, 9.2) and the Show & Bin Radar ceiling B_max = max(0, 0.50 × P_9.8 - $45) alongside Cross-Era Scarcity Value Scoring (SVS).`,
-      equation: "B_max = max(0, 0.50 × P_9.8 - $45)   |   L_9.8 = max(0, P_9.8 - C_9.8)",
-    },
-    {
-      heading: "3. Applied Desk & Exchange Integration",
-      body: `Practitioners can inspect live issue-level calculations in the Supply & Scarcity Tear Sheet (#supply-tear-sheet), filter opportunities in the 4-tab Supply Screeners, and audit personal holdings in the Portfolio Scarcity Audit.`,
-    },
-  ];
-}
-
 export default async function ResearchPaperDetailPage({ params }: PaperDetailPageProps) {
   const { slug } = await params;
   const idx = RESEARCH_PAPERS_REGISTRY.findIndex((p) => p.id === slug);
@@ -56,7 +34,7 @@ export default async function ResearchPaperDetailPage({ params }: PaperDetailPag
   const paper = RESEARCH_PAPERS_REGISTRY[idx];
   const prev = idx > 0 ? RESEARCH_PAPERS_REGISTRY[idx - 1] : null;
   const next = idx < RESEARCH_PAPERS_REGISTRY.length - 1 ? RESEARCH_PAPERS_REGISTRY[idx + 1] : null;
-  const sections = defaultSectionsForPaper(paper);
+  const sections = paper.sections;
   const backHref =
     paper.category === "white-paper" ? "/research/white-papers" : "/research/scholarly-papers";
 

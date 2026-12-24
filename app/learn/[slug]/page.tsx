@@ -141,7 +141,31 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
       </section>
 
       {/* Interactive Calculator & Concept Mastery Check */}
-      <LessonInteractiveLab lessonSlug={lesson.slug} quiz={lesson.quiz} />
+      <LessonInteractiveLab
+        lessonSlug={lesson.slug}
+        labMode={lesson.labMode}
+        quiz={lesson.quiz}
+      />
+
+      {/* Cross-Asset Application on Panel Profits (for Certification Courses) */}
+      {lesson.crossAssetCallout && (
+        <section className="rounded-xl border border-emerald-500/25 bg-emerald-950/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
+              {lesson.crossAssetCallout.title}
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {lesson.crossAssetCallout.detail}
+            </p>
+          </div>
+          <Link
+            href={lesson.crossAssetCallout.href}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3.5 py-2 text-xs font-mono font-semibold text-emerald-200 hover:bg-emerald-900/50 transition-colors"
+          >
+            Open Exchange View ↗
+          </Link>
+        </section>
+      )}
 
       {/* Live Tool Links */}
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-5 text-xs font-mono">

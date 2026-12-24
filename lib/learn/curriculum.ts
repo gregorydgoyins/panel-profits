@@ -1,3 +1,7 @@
+import { resolveExamDomain, type LabMode } from "./exam-domains";
+
+export type { LabMode };
+
 export interface LearnSection {
   heading: string;
   paragraphs: string[];
@@ -20,9 +24,15 @@ export interface LearnLesson {
   title: string;
   subtitle: string;
   estimatedMinutes: number;
+  labMode?: LabMode;
   objectives: string[];
   sections: LearnSection[];
   workedExample: {
+    title: string;
+    detail: string;
+    href: string;
+  };
+  crossAssetCallout?: {
     title: string;
     detail: string;
     href: string;
@@ -343,86 +353,55 @@ export function buildCourseLesson(
   const prev = idx > 0 ? allCourses[idx - 1] : null;
   const next = idx >= 0 && idx < allCourses.length - 1 ? allCourses[idx + 1] : null;
   const track = course.name.split("—")[0]?.trim() || "Securities & Valuation";
+  const stageLabel = course.name.split("—").slice(1).join("—").trim() || `Level ${course.level}`;
+  const domain = resolveExamDomain(course.name);
+  const availableLevels = Object.keys(domain.levelFocus)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const resolvedLevelKey =
+    domain.levelFocus[course.level]
+      ? course.level
+      : availableLevels[Math.min(course.level - 1, availableLevels.length - 1)] || 1;
+  const levelSpec = domain.levelFocus[resolvedLevelKey];
 
-  const levelFocusMap: Record<number, { focus: string; moduleHref: string; moduleLabel: string }> = {
-    1: {
-      focus: "Nine-Era Physical Survival (S_total,e = (1 - R_e) × (1 - D_e)) and primary bibliographic identity.",
-      moduleHref: "/learn/nine-era-physical-survival",
-      moduleLabel: "Module 1: Nine-Era Survival",
-    },
-    2: {
-      focus: "Edition Channel Multipliers (Direct, Newsstand, CPV 4.9%, Mark Jewelers 1.5%) and the 115-Slot CGC Census Matrix.",
-      moduleHref: "/learn/cgc-115-slot-census-matrix",
-      moduleLabel: "Module 3: 115-Slot CGC Matrix",
-    },
-    3: {
-      focus: "Conditional EV Grading Simulation, Near-Mint+ probability weighting, and Show & Bin B_max risk limits.",
-      moduleHref: "/learn/conditional-ev-grading-bmax",
-      moduleLabel: "Module 4: Conditional EV & B_max",
-    },
-    4: {
-      focus: "Portfolio Scarcity Scoring (log-scaled surviving supply) and multi-era capital allocation.",
-      moduleHref: "/learn/portfolio-scarcity-scoring",
-      moduleLabel: "Module 5: Portfolio Scarcity",
-    },
-    5: {
-      focus: "Sovereign Equity execution, CE70 index telemetry, and Black-Scholes volatility regimes.",
-      moduleHref: "/learn/comic-equities-and-derivatives",
-      moduleLabel: "Module 6: Comic Equities & Derivatives",
-    },
-  };
-
-  const focusMeta = levelFocusMap[course.level] || levelFocusMap[1];
+  const qIdx = (course.level - 1) % domain.quizPool.length;
+  const primaryQuiz = domain.quizPool[qIdx];
+  const secondaryQuiz = domain.quizPool.length > 1 ? domain.quizPool[(qIdx + 1) % domain.quizPool.length] : null;
+  const quiz = secondaryQuiz ? [primaryQuiz, secondaryQuiz] : [primaryQuiz];
 
   return {
     slug: String(course.id),
     order: course.id,
-    track,
+    track: domain.discipline,
     level: course.level,
     title: course.name,
-    subtitle: `Level ${course.level} ${track} curriculum connecting institutional securities standards with Panel Profits' v5 physical supply and CGC census analytics.`,
-    estimatedMinutes: 8 + course.level * 2,
+    subtitle: `${domain.discipline} · ${stageLabel} — ${levelSpec.topic}.`,
+    estimatedMinutes: 10 + course.level * 3,
+    labMode: domain.labMode,
     objectives: [
-      `Master ${track} Level ${course.level} market standards and risk controls.`,
-      `Apply ${focusMeta.focus}`,
-      "Separate verified completed sales from guide estimates and ungraded latent supply.",
+      `Master ${track} (${stageLabel}): ${levelSpec.topic}.`,
+      ...domain.coreConcepts.slice(0, 2),
     ],
     sections: [
       {
-        heading: `1. ${track} Core Principles & Market Structure`,
+        heading: `1. ${levelSpec.topic}`,
         paragraphs: [
-          `In ${course.name}, practitioners translate traditional financial discipline—bid-ask liquidity, provenance verification, and capital-at-risk sizing—onto collectible comic equities. Every position starts with verifiable physical supply rather than ungrounded asking prices.`,
-          `At Level ${course.level}, your primary quantitative lens centers on ${focusMeta.focus}`,
+          levelSpec.detail,
+          domain.summary,
         ],
-        formulaLabel: "Core Decision Benchmark",
-        formulaText: "B_max = max(0, 0.50 × P_9.8 - $45)   |   SVS = (P_9.8 × ln(1 + N_9.8)) / ln(max(Pool_9.8, 1) + 10)",
+        formulaLabel: levelSpec.formulaLabel,
+        formulaText: levelSpec.formulaText,
       },
       {
-        heading: "2. Practical Desk Execution on Panel Profits",
+        heading: `2. ${track} Core Exam Framework & Standards`,
         paragraphs: [
-          `Before committing capital to a raw submission or sovereign equity ticket, inspect the issue's Supply Tear Sheet (#supply-tear-sheet), verify two-way sales liquidity, and benchmark edition scarcity against Direct Market baselines.`,
+          `At Level ${course.level} (${stageLabel}), candidates must apply ${domain.coreConcepts.join("; ")} with exact regulatory and quantitative precision.`,
         ],
       },
     ],
-    workedExample: {
-      title: `Explore ${focusMeta.moduleLabel}`,
-      detail:
-        "Pair this credential unit with the live Supply Screeners, Bin Radar, and Portfolio Scarcity Audit tools.",
-      href: focusMeta.moduleHref,
-    },
-    quiz: [
-      {
-        prompt: `When evaluating a comic equity or raw submission in ${track}, which price evidence takes precedence?`,
-        options: [
-          "Unverified seller asking prices",
-          "Verified completed transactions matched by exact edition and grade",
-          "Substituting a 9.8 price onto a raw or 8.0 copy",
-        ],
-        correctIndex: 1,
-        explanation:
-          "Panel Profits strictly separates verified completed sales by exact edition and grade, and never assigns a 9.8 valuation to non-9.8 holdings.",
-      },
-    ],
+    workedExample: domain.caseStudy,
+    crossAssetCallout: domain.crossAssetCallout,
+    quiz,
     prevSlug: prev ? String(prev.id) : null,
     prevTitle: prev ? prev.name : null,
     nextSlug: next ? String(next.id) : null,
