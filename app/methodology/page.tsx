@@ -242,7 +242,10 @@ export default function MethodologyPage() {
             What This Means in Practice
           </p>
           <p className="text-xs leading-relaxed text-slate-300">
-            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2), while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45 so collectors never overpay for raw bin finds.
+            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more—while real-world auction buyer premiums (often 20%) and wide bid-ask spreads add steep round-trip friction. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2) on a grade-stratified FMV lattice, while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45.{" "}
+            <Link href="/book#book-two" className="text-amber-300 hover:underline font-mono">
+              Further Reading: Panel Profits Book II ↗
+            </Link>
           </p>
         </div>
         <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/15 p-4 space-y-1.5">
@@ -250,7 +253,10 @@ export default function MethodologyPage() {
             What This Means in Practice
           </p>
           <p className="text-xs leading-relaxed text-slate-300">
-            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2), while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45 so collectors never overpay for raw bin finds.
+            Subtracting a $45 grading fee from a 9.8 price assumes perfection every time. In reality, a single hairline spine tick drops a submission to 9.6 or 9.4—cutting slab value by half or more—while real-world auction buyer premiums (often 20%) and wide bid-ask spreads add steep round-trip friction. Our EV Simulator weights all four Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2) on a grade-stratified FMV lattice, while Show &amp; Bin Radar enforces a strict walk-away ceiling of half the 9.8 price minus $45.{" "}
+            <Link href="/book#book-two" className="text-amber-300 hover:underline font-mono">
+              Further Reading: Panel Profits Book II ↗
+            </Link>
           </p>
         </div>
       </section>

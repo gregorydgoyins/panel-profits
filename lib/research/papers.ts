@@ -38,7 +38,7 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
       },
       {
         heading: "2. Historical & Institutional Context",
-        body: "From 1938 through 1972, North American comic books were distributed almost exclusively through returnable newsstand wholesalers. Unsold issues had their top covers torn off for distributor credit and their pages pulped. In 1973, Phil Seuling's Direct Market agreement allowed specialty comic shops to purchase issues non-returnable—eliminating wholesale pulping overnight for Direct editions while leaving newsstand racks returnable. Meanwhile, WWII paper drives, the 1954 Senate Subcommittee hearings, and the 1990s polybag boom created nine distinct survival regimes.",
+        body: "As documented in Panel Profits Book I and Book II, from 1938 through 1972 North American comic books shipped almost exclusively through returnable newsstand wholesalers on acidic groundwood newsprint prone to rapid oxidation. Unsold issues had their top covers torn off for distributor credit and their pages pulped. In 1973, Phil Seuling's Direct Market agreement allowed specialty comic shops to purchase issues non-returnable—eliminating wholesale pulping overnight for Direct editions while leaving newsstand racks returnable. Meanwhile, WWII paper drives, the 1954 Senate Subcommittee hearings, and the 1990s polybag boom created nine distinct survival regimes.",
       },
       {
         heading: "3. Plain-English Methodology Walkthrough",
@@ -55,7 +55,7 @@ export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
       },
       {
         heading: "6. Practical Implications for Collectors & Market Makers",
-        body: "Collectors should never subtract $45 from a 9.8 price and treat the remainder as guaranteed profit. By weighting expected slab value across 9.8, 9.6, 9.4, and 9.2 outcomes and enforcing a Show & Bin walk-away ceiling of half the verified 9.8 price minus $45, raw buyers protect themselves from spine-tick downgrades while targeting genuine edition mispricings.",
+        body: "Collectors should never subtract $45 from a 9.8 price and treat the remainder as guaranteed profit. Book II demonstrates how 20% auction buyer premiums, seller commissions, and wide thin-market bid-ask spreads turn naive flips into net losses. By weighting expected slab value across 9.8, 9.6, 9.4, and 9.2 outcomes on a grade-stratified FMV lattice and enforcing a Show & Bin walk-away ceiling of half the verified 9.8 price minus $45, raw buyers protect themselves from spine-tick downgrades and round-trip transaction friction.",
         equation: "Walk-Away Raw Ceiling = max(0, 50% of Verified 9.8 Price - $45 Grading Fee)",
       },
     ],

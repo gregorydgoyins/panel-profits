@@ -112,13 +112,44 @@ export default async function ResearchPaperDetailPage({ params }: PaperDetailPag
             <h2 className="text-lg font-bold text-white">{sec.heading}</h2>
             <p className="text-sm leading-relaxed text-slate-300">{sec.body}</p>
             {sec.equation && (
-              <div className="rounded-lg border border-emerald-500/30 bg-[#070A10] p-3 font-mono text-xs text-emerald-200 overflow-x-auto">
-                <code>{sec.equation}</code>
-              </div>
+              <details className="rounded-lg border border-slate-800 bg-[#070A10] p-3 text-xs text-slate-400">
+                <summary className="cursor-pointer font-mono uppercase tracking-wider text-emerald-300 hover:text-emerald-200">
+                  Under the Hood (Technical Formula)
+                </summary>
+                <div className="mt-2 font-mono text-emerald-200 overflow-x-auto">
+                  <code>{sec.equation}</code>
+                </div>
+              </details>
             )}
           </section>
         ))}
       </div>
+
+      {/* Further Reading: Panel Profits Book I & Book II */}
+      <section className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
+            Further Reading: Panel Profits Book I &amp; Book II
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Explore the full historical narrative of newsprint oxidation, the 1973 Direct Market shift, 20% auction buyer premiums, and grade-stratified valuation lattices in Gregory D. Goyins&apos;s four-volume treatise.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href="/book#book-one"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-xs font-mono font-semibold text-amber-200 hover:bg-amber-900/50 transition-colors"
+          >
+            Book I ↗
+          </Link>
+          <Link
+            href="/book#book-two"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 py-2 text-xs font-mono font-semibold text-cyan-200 hover:bg-cyan-900/50 transition-colors"
+          >
+            Book II ↗
+          </Link>
+        </div>
+      </section>
 
       {/* Actions & Cross-Links */}
       <div className="flex flex-wrap items-center gap-3 border-t border-slate-800 pt-5">

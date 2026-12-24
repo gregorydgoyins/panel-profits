@@ -296,6 +296,14 @@ export default async function MarketHubPage({
               <li key={idx}>{tip}</li>
             ))}
           </ul>
+          <div className="mt-3 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+            <span>
+              Round-trip auction friction (20% buyer premiums + bid-ask spreads) &amp; 9-era history are covered in full inside{" "}
+              <Link href="/book" className="text-amber-300 hover:underline">
+                Panel Profits Book I &amp; Book II ↗
+              </Link>
+            </span>
+          </div>
         </div>
       </section>
 
