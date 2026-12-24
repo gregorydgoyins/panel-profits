@@ -7,6 +7,7 @@ import { CollectionManager } from "@/components/collection/collection-manager";
 import { BrokerDiary, type DiaryEntry } from "@/components/account/broker-diary";
 import { PlayerHoldingsTable } from "@/components/collection/player-holdings-table";
 import { getPlayerFirmContext } from "@/lib/game/player-state";
+import { batchLookupMv5Supply } from "@/lib/supply/mv5-helpers";
 import Link from "next/link";
 
 export const metadata = {
@@ -96,6 +97,21 @@ export default async function CollectionPage({
   const diaryRows = await getDiaryEntries(user.id);
   const diaryEntries = diaryRows.map(toDiaryEntry);
 
+  const v5SupplyMap = await batchLookupMv5Supply([
+    ...result.items.map((item) => ({
+      key: item.id,
+      id: item.comic_id,
+      series: item.ppcf?.series_name || item.comic?.series || null,
+      issueNumber: item.ppcf?.issue_number || item.comic?.issue_number || null,
+    })),
+    ...firmContext.positions.map((pos) => ({
+      key: `pos:${pos.id}`,
+      id: pos.instrumentId ? pos.instrumentId.replace(/^pc_/, "") : null,
+      series: pos.series,
+      issueNumber: pos.issueNumber || null,
+    })),
+  ]);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Page Title & Quick Action Bar */}
@@ -130,7 +146,11 @@ export default async function CollectionPage({
         </div>
       </div>
 
-      <PlayerHoldingsTable positions={firmContext.positions} cashUsd={firmContext.cashUsd} />
+      <PlayerHoldingsTable
+        positions={firmContext.positions}
+        cashUsd={firmContext.cashUsd}
+        v5SupplyMap={v5SupplyMap}
+      />
 
       {/* Financial Portfolio Summary Banner */}
       <HoldingsSummaryBanner
@@ -146,6 +166,7 @@ export default async function CollectionPage({
         nextCursor={result.nextCursor}
         hasMore={result.hasMore}
         totalCount={result.totalCount}
+        v5SupplyMap={v5SupplyMap}
       />
 
       {/* Broker Diary (real account diary entries; no fabricated activity) */}

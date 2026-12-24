@@ -1,11 +1,20 @@
 import Link from "next/link";
 import type { PlayerPosition } from "@/lib/game/player-state";
+import type { Mv5SupplySnapshot } from "@/lib/supply/mv5-helpers";
 
 function money(value: number | null) {
   return value == null ? "—" : `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerPosition[]; cashUsd: number | null }) {
+export function PlayerHoldingsTable({
+  positions,
+  cashUsd,
+  v5SupplyMap,
+}: {
+  positions: PlayerPosition[];
+  cashUsd: number | null;
+  v5SupplyMap?: Record<string, Mv5SupplySnapshot>;
+}) {
   if (positions.length === 0 && cashUsd == null) return null;
 
   const entryTotal = positions.reduce((sum, position) => sum + (position.entryPriceUsd || 0) * position.quantity + position.entryFeeUsd, 0);
@@ -40,6 +49,7 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
               <th className="px-5 py-3 text-right font-normal">Qty</th>
               <th className="px-5 py-3 text-right font-normal">Entry</th>
               <th className="px-5 py-3 text-right font-normal">FMV</th>
+              <th className="px-5 py-3 font-normal">Supply / 9.8 Pool</th>
               <th className="px-5 py-3 font-normal">Source</th>
             </tr>
           </thead>
@@ -49,12 +59,13 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
                 ? position.instrumentId.replace(/^pc_/, "")
                 : "";
               const label = `${position.series}${position.issueNumber ? ` #${position.issueNumber}` : ""}`;
+              const supply = v5SupplyMap?.[`pos:${position.id}`] ?? null;
               return (
               <tr key={position.id} className="border-b border-slate-900/80 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 text-slate-200">
                   {issueId ? (
                     <Link
-                      href={`/comics/${encodeURIComponent(issueId)}`}
+                      href={`/comics/${encodeURIComponent(issueId)}#supply-tear-sheet`}
                       className="text-slate-100 hover:text-cyan-300 underline decoration-cyan-500/40 underline-offset-4 transition-colors"
                     >
                       {label}
@@ -68,6 +79,33 @@ export function PlayerHoldingsTable({ positions, cashUsd }: { positions: PlayerP
                 <td className="px-5 py-3 text-right text-slate-300">{position.quantity}</td>
                 <td className="px-5 py-3 text-right text-slate-300">{money(position.entryPriceUsd)}</td>
                 <td className="px-5 py-3 text-right text-slate-300">{money(position.totalMarketValue)}</td>
+                <td className="px-5 py-3 font-mono text-[11px]">
+                  {supply ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {supply.scarcityTier && (
+                        <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                          {supply.scarcityTier}
+                        </span>
+                      )}
+                      {supply.pool98 !== null && (
+                        <span className="text-cyan-300">{supply.pool98.toLocaleString()}</span>
+                      )}
+                      {supply.roiPct !== null && (
+                        <span className="text-emerald-300">
+                          ({supply.roiPct >= 0 ? "+" : ""}{supply.roiPct.toFixed(0)}%)
+                        </span>
+                      )}
+                      <Link
+                        href={`/comics/${encodeURIComponent(supply.issueId || issueId)}#supply-tear-sheet`}
+                        className="text-emerald-400 hover:text-emerald-300 underline"
+                      >
+                        EV ↗
+                      </Link>
+                    </div>
+                  ) : (
+                    <span className="text-slate-500">—</span>
+                  )}
+                </td>
                 <td className="max-w-xs px-5 py-3 text-slate-500">{position.priceSource || "Unverified"}</td>
               </tr>
               );

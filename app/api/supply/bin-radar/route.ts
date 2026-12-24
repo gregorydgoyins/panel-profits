@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { attachEquityTickers } from "@/lib/supply/mv5-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -41,5 +42,5 @@ export async function GET(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ rows: data || [] });
+  return NextResponse.json({ rows: await attachEquityTickers(data || []) });
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, getWatchlistItems } from "@/lib/account/queries";
 import { WatchlistManager } from "@/components/watchlist/watchlist-manager";
 import { TargetPriceWatchlist } from "@/components/watchlist/TargetPriceWatchlist";
+import { batchLookupMv5Supply } from "@/lib/supply/mv5-helpers";
 
 export const metadata = {
   title: "Watchlist | Panel Profits",
@@ -25,6 +26,15 @@ export default async function WatchlistPage({
     limit: 24,
   });
 
+  const v5SupplyMap = await batchLookupMv5Supply(
+    result.items.map((item) => ({
+      key: item.id,
+      id: item.comic_id,
+      series: item.ppcf?.series_name || item.comic?.series || null,
+      issueNumber: item.ppcf?.issue_number || item.comic?.issue_number || null,
+    }))
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6">
@@ -43,6 +53,7 @@ export default async function WatchlistPage({
         nextCursor={result.nextCursor}
         hasMore={result.hasMore}
         totalCount={result.totalCount}
+        v5SupplyMap={v5SupplyMap}
       />
     </div>
   );

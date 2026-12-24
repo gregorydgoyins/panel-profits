@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/account/queries";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { attachEquityTickers } from "@/lib/supply/mv5-helpers";
 
 type ScreenerTab = "arbitrage" | "mispricing" | "sleepers" | "bluechip";
 
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ rows: data || [] });
+    return NextResponse.json({ rows: await attachEquityTickers(data || []) });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load screener" },

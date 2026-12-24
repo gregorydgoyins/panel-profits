@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Trash2, Edit2, Search, ArrowUpDown, ChevronRight, ChevronLeft, Layers, Loader2, BookOpen } from "lucide-react";
 import Link from "next/link";
+import type { Mv5SupplySnapshot } from "@/lib/supply/mv5-helpers";
 
 interface CollectionManagerProps {
   collections: Collection[];
@@ -17,6 +18,7 @@ interface CollectionManagerProps {
   nextCursor: string | null;
   hasMore: boolean;
   totalCount: number;
+  v5SupplyMap?: Record<string, Mv5SupplySnapshot>;
 }
 
 export function CollectionManager({
@@ -26,6 +28,7 @@ export function CollectionManager({
   nextCursor,
   hasMore,
   totalCount,
+  v5SupplyMap,
 }: CollectionManagerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -366,7 +369,11 @@ export function CollectionManager({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {sortedItems.map((item) => (
-            <HoldingCard key={item.id} item={item} />
+            <HoldingCard
+              key={item.id}
+              item={item}
+              v5Supply={v5SupplyMap?.[item.id] ?? null}
+            />
           ))}
         </div>
       )}

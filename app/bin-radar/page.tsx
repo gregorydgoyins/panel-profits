@@ -18,6 +18,7 @@ interface BinRadarRow {
   avg_cgc_98_price: number | null;
   cgc_98_grade_yield_pct: number | null;
   net_98_grading_spread_usd: number | null;
+  equity_ticker?: string | null;
 }
 
 function fmtUsd(val: number | null | undefined): string {
@@ -152,32 +153,46 @@ export default function BinRadarPage() {
                 ? Math.max(0, r.avg_cgc_98_price * 0.5 - 45)
                 : null;
             return (
-              <Link
+              <div
                 key={r.issue_id}
-                href={`/comics/${r.issue_id}`}
                 className="block rounded-xl border border-slate-800 bg-[#0B0E14] p-4 hover:border-emerald-500/50 transition-colors"
               >
                 <div className="flex items-start gap-3">
-                  {r.cover_url ? (
-                    <img
-                      src={r.cover_url}
-                      alt={`${r.series} #${r.issue_number}`}
-                      className="h-16 w-12 rounded border border-slate-700 object-cover shrink-0"
-                    />
-                  ) : (
-                    <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded border border-slate-800 bg-[#121622]">
-                      <BookOpen className="h-4 w-4 text-slate-600" />
-                    </div>
-                  )}
+                  <Link href={`/comics/${r.issue_id}#supply-tear-sheet`} className="shrink-0">
+                    {r.cover_url ? (
+                      <img
+                        src={r.cover_url}
+                        alt={`${r.series} #${r.issue_number}`}
+                        className="h-16 w-12 rounded border border-slate-700 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-12 items-center justify-center rounded border border-slate-800 bg-[#121622]">
+                        <BookOpen className="h-4 w-4 text-slate-600" />
+                      </div>
+                    )}
+                  </Link>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="truncate text-sm font-bold text-white">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <Link
+                        href={`/comics/${r.issue_id}#supply-tear-sheet`}
+                        className="truncate text-sm font-bold text-white hover:text-emerald-300 transition-colors"
+                      >
                         {r.series} #{r.issue_number} ({r.publication_year})
-                      </h2>
-                      <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-cyan-300">
-                        {r.edition_scope}
-                      </span>
+                      </Link>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {r.equity_ticker && (
+                          <Link
+                            href={`/equity/${encodeURIComponent(r.equity_ticker)}`}
+                            className="rounded border border-emerald-500/40 bg-emerald-950/50 px-1.5 py-0.5 text-[10px] font-mono font-bold text-emerald-300 hover:bg-emerald-950/80 transition-colors"
+                          >
+                            Trade Equity [{r.equity_ticker}] ↗
+                          </Link>
+                        )}
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-cyan-300">
+                          {r.edition_scope}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
@@ -215,7 +230,7 @@ export default function BinRadarPage() {
                     </div>
                   </div>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>

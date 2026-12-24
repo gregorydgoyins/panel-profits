@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { 
   TrendingUp, 
   ChevronDown, 
@@ -12,7 +13,8 @@ import {
   SlidersHorizontal,
   DollarSign,
   ShieldCheck,
-  Zap
+  Zap,
+  Layers
 } from 'lucide-react';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import type { DetailResponse, GradePrice } from './types';
@@ -60,6 +62,71 @@ export default function TradingCommandLine({
   const [limitPriceInput, setLimitPriceInput] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const [v5Float, setV5Float] = useState<{
+    issueId: string;
+    scarcityTier: string | null;
+    survivingPool: number | null;
+    pool98: number | null;
+    yieldPct: number | null;
+    bMax: number | null;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadFloat() {
+      try {
+        const qs = new URLSearchParams({ issueId: variantId });
+        const seriesHint = (variant as any)?.series || variant?.productName;
+        if (seriesHint) qs.set('series', String(seriesHint));
+        if (variant?.issueNumber) qs.set('issueNumber', String(variant.issueNumber).replace(/^#/, ''));
+        if ((variant as any)?.publicationYear) {
+          qs.set('publicationYear', String((variant as any).publicationYear));
+        }
+        const resp = await fetch(`/api/supply/tear-sheet?${qs.toString()}`);
+        if (!resp.ok || !active) return;
+        const json = (await resp.json().catch(() => null)) as { summary?: Record<string, unknown> } | null;
+        const s = json?.summary;
+        if (!s || !active) return;
+        const pool98 = s.edition_theoretical_98_pool != null ? Number(s.edition_theoretical_98_pool) : null;
+        const survivingPool = s.parent_est_surviving_central != null ? Number(s.parent_est_surviving_central) : null;
+        const yieldPct = s.cgc_98_grade_yield_pct != null ? Number(s.cgc_98_grade_yield_pct) : null;
+        const avg98 = s.avg_cgc_98_price != null ? Number(s.avg_cgc_98_price) : null;
+        const rawTier = s.scarcity_tier ? String(s.scarcity_tier) : null;
+        const tierShort = rawTier?.includes('MICRO')
+          ? 'MICRO'
+          : rawTier?.includes('TIGHT')
+          ? 'TIGHT'
+          : rawTier?.includes('MOD')
+          ? 'MOD'
+          : rawTier?.includes('HIGH')
+          ? 'HIGH'
+          : pool98 != null
+          ? pool98 <= 250
+            ? 'MICRO'
+            : pool98 <= 2500
+            ? 'TIGHT'
+            : pool98 <= 25000
+            ? 'MOD'
+            : 'HIGH'
+          : null;
+        setV5Float({
+          issueId: String(s.issue_id || variantId),
+          scarcityTier: tierShort,
+          survivingPool,
+          pool98,
+          yieldPct,
+          bMax: avg98 && avg98 > 0 ? Math.max(0, Number((avg98 * 0.5 - 45).toFixed(2))) : null,
+        });
+      } catch {
+        // Non-blocking float strip
+      }
+    }
+    if (variantId) loadFloat();
+    return () => {
+      active = false;
+    };
+  }, [variantId, variant]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -306,6 +373,53 @@ export default function TradingCommandLine({
           </button>
         </div>
       </div>
+
+      {/* Physical Float & Scarcity Strip */}
+      {v5Float && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/25 bg-[#080C16]/90 px-3 py-2 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold uppercase tracking-wider">
+              <Layers className="w-3.5 h-3.5" />
+              Physical Float
+            </span>
+            {v5Float.scarcityTier && (
+              <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                {v5Float.scarcityTier}
+              </span>
+            )}
+            <span className="text-slate-400">
+              Surviving Pool:{' '}
+              <strong className="text-slate-100">
+                {v5Float.survivingPool != null ? v5Float.survivingPool.toLocaleString() : '—'}
+              </strong>
+            </span>
+            <span className="text-slate-400">
+              9.8 Pool:{' '}
+              <strong className="text-cyan-300">
+                {v5Float.pool98 != null ? v5Float.pool98.toLocaleString() : '—'}
+              </strong>
+            </span>
+            <span className="text-slate-400">
+              9.8 Yield:{' '}
+              <strong className="text-emerald-300">
+                {v5Float.yieldPct != null ? `${v5Float.yieldPct.toFixed(1)}%` : '—'}
+              </strong>
+            </span>
+            <span className="text-slate-400">
+              B_max:{' '}
+              <strong className="text-amber-300">
+                {v5Float.bMax != null ? `$${v5Float.bMax.toLocaleString()}` : '—'}
+              </strong>
+            </span>
+          </div>
+          <Link
+            href={`/comics/${encodeURIComponent(v5Float.issueId)}#supply-tear-sheet`}
+            className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+          >
+            Open Full Supply Tear Sheet ↗
+          </Link>
+        </div>
+      )}
 
       {/* ── TOAST NOTIFICATION ── */}
       {toastMessage && (

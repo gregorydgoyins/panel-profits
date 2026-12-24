@@ -20,7 +20,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const rawIssueId = (searchParams.get("issueId") || "").trim();
+  const rawIssueId = (
+    searchParams.get("issueId") ||
+    searchParams.get("issue_id") ||
+    ""
+  ).trim();
   const qSeries = (searchParams.get("series") || "").trim();
   const qIssueNumber = (searchParams.get("issueNumber") || "").trim().replace(/^#/, "");
   const qPubYearRaw = Number(searchParams.get("publicationYear") || 0);

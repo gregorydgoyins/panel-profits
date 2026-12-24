@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { WatchlistItem } from "@/lib/account/types";
+import type { Mv5SupplySnapshot } from "@/lib/supply/mv5-helpers";
 import { WatchlistCard } from "./watchlist-card";
 import { Button } from "@/components/ui/button";
 import { Bookmark, ChevronLeft, ChevronRight } from "lucide-react";
@@ -12,6 +13,7 @@ interface WatchlistManagerProps {
   nextCursor: string | null;
   hasMore: boolean;
   totalCount: number;
+  v5SupplyMap?: Record<string, Mv5SupplySnapshot>;
 }
 
 export function WatchlistManager({
@@ -19,6 +21,7 @@ export function WatchlistManager({
   nextCursor,
   hasMore,
   totalCount,
+  v5SupplyMap,
 }: WatchlistManagerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -58,7 +61,11 @@ export function WatchlistManager({
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((item) => (
-          <WatchlistCard key={item.id} item={item} />
+          <WatchlistCard
+            key={item.id}
+            item={item}
+            v5Supply={v5SupplyMap?.[item.id] ?? null}
+          />
         ))}
       </div>
 

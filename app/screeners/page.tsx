@@ -52,6 +52,7 @@ interface GradingArbitrageRow {
   avg_raw_price: number | null;
   net_98_grading_spread_usd: number | null;
   net_roi_pct: number | null;
+  equity_ticker?: string | null;
 }
 
 interface EditionMispricingRow {
@@ -71,6 +72,7 @@ interface EditionMispricingRow {
   supply_scarcity_multiple: number | null;
   price_premium_multiple: number | null;
   mispricing_opportunity_score: number | null;
+  equity_ticker?: string | null;
 }
 
 interface ConditionSleeperRow {
@@ -88,6 +90,7 @@ interface ConditionSleeperRow {
   avg_raw_price: number | null;
   net_98_grading_spread_usd: number | null;
   net_roi_pct: number | null;
+  equity_ticker?: string | null;
 }
 
 interface CrossEraIndexRow {
@@ -104,6 +107,7 @@ interface CrossEraIndexRow {
   effective_cgc_98: number | null;
   avg_cgc_98_price: number | null;
   scarcity_value_score: number | null;
+  equity_ticker?: string | null;
 }
 
 function fmtUsd(val: number | null | undefined): string {
@@ -131,34 +135,46 @@ function CoverCell({
   series,
   issueNumber,
   publicationYear,
+  equityTicker,
 }: {
   issueId: string;
   coverUrl?: string | null;
   series: string;
   issueNumber: string;
   publicationYear: number;
+  equityTicker?: string | null;
 }) {
   return (
-    <Link
-      href={`/comics/${issueId}`}
-      className="flex items-center gap-3 group"
-    >
-      {coverUrl ? (
-        <img
-          src={coverUrl}
-          alt={`${series} #${issueNumber}`}
-          className="h-11 w-8 rounded border border-slate-700 object-cover shrink-0"
-        />
-      ) : (
-        <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded border border-slate-800 bg-[#121622]">
-          <BookOpen className="h-3.5 w-3.5 text-slate-600" />
-        </div>
+    <div className="flex items-center gap-3">
+      <Link
+        href={`/comics/${issueId}#supply-tear-sheet`}
+        className="flex items-center gap-3 group"
+      >
+        {coverUrl ? (
+          <img
+            src={coverUrl}
+            alt={`${series} #${issueNumber}`}
+            className="h-11 w-8 rounded border border-slate-700 object-cover shrink-0"
+          />
+        ) : (
+          <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded border border-slate-800 bg-[#121622]">
+            <BookOpen className="h-3.5 w-3.5 text-slate-600" />
+          </div>
+        )}
+        <span className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
+          {series} #{issueNumber}{" "}
+          <span className="text-slate-400 font-normal">({publicationYear})</span>
+        </span>
+      </Link>
+      {equityTicker && (
+        <Link
+          href={`/equity/${encodeURIComponent(equityTicker)}`}
+          className="shrink-0 rounded border border-emerald-500/40 bg-emerald-950/50 px-1.5 py-0.5 text-[10px] font-mono font-bold text-emerald-300 hover:bg-emerald-950/80 transition-colors"
+        >
+          Trade Equity [{equityTicker}] ↗
+        </Link>
       )}
-      <span className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
-        {series} #{issueNumber}{" "}
-        <span className="text-slate-400 font-normal">({publicationYear})</span>
-      </span>
-    </Link>
+    </div>
   );
 }
 
@@ -346,6 +362,7 @@ export default function ScreenersPage() {
                       series={r.series}
                       issueNumber={r.issue_number}
                       publicationYear={r.publication_year}
+                      equityTicker={r.equity_ticker}
                     />
                   </td>
                   <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
@@ -408,6 +425,7 @@ export default function ScreenersPage() {
                       series={r.series}
                       issueNumber={r.issue_number}
                       publicationYear={r.publication_year}
+                      equityTicker={r.equity_ticker}
                     />
                   </td>
                   <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
@@ -473,6 +491,7 @@ export default function ScreenersPage() {
                       series={r.series}
                       issueNumber={r.issue_number}
                       publicationYear={r.publication_year}
+                      equityTicker={r.equity_ticker}
                     />
                   </td>
                   <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>
@@ -537,6 +556,7 @@ export default function ScreenersPage() {
                       series={r.series}
                       issueNumber={r.issue_number}
                       publicationYear={r.publication_year}
+                      equityTicker={r.equity_ticker}
                     />
                   </td>
                   <td className="px-4 py-2.5 text-slate-300">{r.era_name}</td>

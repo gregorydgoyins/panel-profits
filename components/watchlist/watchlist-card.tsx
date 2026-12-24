@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { WatchlistItem } from "@/lib/account/types";
+import type { Mv5SupplySnapshot } from "@/lib/supply/mv5-helpers";
 import { resolveBaselinePrice } from "@/lib/pricing/baseline";
 import { toggleWatchlistAction } from "@/lib/account/actions";
 import { ComicCover } from "@/components/comics/comic-cover";
@@ -11,9 +12,10 @@ import { Bookmark, ExternalLink, Loader2, Trash2 } from "lucide-react";
 
 interface WatchlistCardProps {
   item: WatchlistItem;
+  v5Supply?: Mv5SupplySnapshot | null;
 }
 
-export function WatchlistCard({ item }: WatchlistCardProps) {
+export function WatchlistCard({ item, v5Supply }: WatchlistCardProps) {
   const [loading, setLoading] = useState(false);
   const [removed, setRemoved] = useState(false);
 
@@ -97,6 +99,26 @@ export function WatchlistCard({ item }: WatchlistCardProps) {
               <Bookmark className="h-3 w-3 text-cyan-400" />
               <span>Added: {dateAdded}</span>
             </div>
+
+            {v5Supply && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                {v5Supply.scarcityTier && (
+                  <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 font-bold text-purple-300">
+                    {v5Supply.scarcityTier}
+                  </span>
+                )}
+                {v5Supply.pool98 !== null && (
+                  <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-1.5 py-0.5 text-cyan-300">
+                    9.8 POOL {v5Supply.pool98.toLocaleString()}
+                  </span>
+                )}
+                {v5Supply.roiPct !== null && (
+                  <span className="rounded border border-emerald-500/40 bg-emerald-950/40 px-1.5 py-0.5 text-emerald-300">
+                    ARB ROI {v5Supply.roiPct >= 0 ? "+" : ""}{v5Supply.roiPct.toFixed(0)}%
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Pricing Intelligence Dossier Display */}
@@ -138,12 +160,20 @@ export function WatchlistCard({ item }: WatchlistCardProps) {
           {loading ? "Removing..." : "Remove"}
         </Button>
 
-        <Link
-          href={detailHref}
-          className="flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 px-1"
-        >
-          View Full Dossier <ExternalLink className="h-3 w-3" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/comics/${encodeURIComponent(v5Supply?.issueId || item.comic_id)}#supply-tear-sheet`}
+            className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 px-1"
+          >
+            Simulate Grading EV ↗
+          </Link>
+          <Link
+            href={detailHref}
+            className="flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300 px-1"
+          >
+            Dossier <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
       </div>
     </div>
   );

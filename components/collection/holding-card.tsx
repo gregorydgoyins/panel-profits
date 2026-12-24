@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CollectionItem } from "@/lib/account/types";
+import type { Mv5SupplySnapshot } from "@/lib/supply/mv5-helpers";
 import { calculateItemValuation } from "@/lib/account/calculations";
 import { ComicCover } from "@/components/comics/comic-cover";
 import { EditHoldingModal } from "./edit-holding-modal";
@@ -13,9 +14,10 @@ import { SubmitGradingModal } from "./submit-grading-modal";
 
 interface HoldingCardProps {
   item: CollectionItem;
+  v5Supply?: Mv5SupplySnapshot | null;
 }
 
-export function HoldingCard({ item }: HoldingCardProps) {
+export function HoldingCard({ item, v5Supply }: HoldingCardProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isGradingOpen, setIsGradingOpen] = useState(false);
   const comic = item.comic;
@@ -101,6 +103,26 @@ export function HoldingCard({ item }: HoldingCardProps) {
                   </span>
                 )}
               </div>
+
+              {v5Supply && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                  {v5Supply.scarcityTier && (
+                    <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 font-bold text-purple-300">
+                      {v5Supply.scarcityTier}
+                    </span>
+                  )}
+                  {v5Supply.pool98 !== null && (
+                    <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-1.5 py-0.5 text-cyan-300">
+                      9.8 POOL {v5Supply.pool98.toLocaleString()}
+                    </span>
+                  )}
+                  {v5Supply.roiPct !== null && (
+                    <span className="rounded border border-emerald-500/40 bg-emerald-950/40 px-1.5 py-0.5 text-emerald-300">
+                      ARB ROI {v5Supply.roiPct >= 0 ? "+" : ""}{v5Supply.roiPct.toFixed(0)}%
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Financial Summary */}
@@ -164,7 +186,13 @@ export function HoldingCard({ item }: HoldingCardProps) {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link
+              href={`/comics/${encodeURIComponent(v5Supply?.issueId || item.comic_id)}#supply-tear-sheet`}
+              className="text-[10px] font-mono text-emerald-400 hover:text-emerald-300 px-1"
+            >
+              Simulate Grading EV ↗
+            </Link>
             {!item.grade && (
               <Button
                 variant="outline"
