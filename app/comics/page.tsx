@@ -1,12 +1,19 @@
 import Link from "next/link";
-import Image from "next/image";
-import { BookOpen, Search, Sparkles, TrendingUp, ShieldCheck, ArrowRight, Layers } from "lucide-react";
+import type { Metadata } from "next";
+import { BookOpen, Search, TrendingUp, ArrowRight, Layers } from "lucide-react";
 import { searchVerifiedEquitiesLive } from "@/lib/equity/verified-equities-live";
 import { searchPpcfComics } from "@/lib/ppcf/queries";
 import { PpcfCard } from "@/components/ppcf/ppcf-card";
-import { Badge } from "@/components/ui/badge";
+import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
+import { batchLookupMv5Supply } from "@/lib/supply/mv5-helpers";
 
 export const revalidate = 120;
+
+export const metadata: Metadata = {
+  title: "CBR Master Comic Catalog & v5 Supply Directory | Panel Profits",
+  description:
+    "Search verified canonical comic issues with authenticated cover art, v5 9-era supply tiers, theoretical 9.8 pools, and cleared secondary market pricing.",
+};
 
 interface ComicsPageProps {
   searchParams: Promise<{
@@ -42,6 +49,27 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
   // 2. Fetch PPCF records when in archival mode or searching
   const ppcfComics = currentView === "cbr" ? await searchPpcfComics(query, 48) : [];
 
+  // 3. Batch-match v5 supply signals for displayed market issues
+  const v5SupplyMap =
+    currentView === "issues" && verifiedComics.length > 0
+      ? await batchLookupMv5Supply(
+          verifiedComics.map((c) => ({
+            key: String(c.id),
+            id: String(c.id),
+            series: c.series,
+            issueNumber: String(c.issue_number || ""),
+          }))
+        )
+      : {};
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Panel Profits Master Comic Catalog",
+    description:
+      "Search verified canonical comic issues, 9.8 FMVs, and v5 supply scarcity tiers.",
+  };
+
   const totalResults = currentView === "cbr" ? ppcfComics.length : verifiedComics.length;
   const activeFilterSummary = [
     query ? `"${query}"` : null,
@@ -52,7 +80,11 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 space-y-8">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 space-y-8 overflow-x-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Header & Catalog Hero */}
       <header className="border-b border-cyan-500/40 pb-7 shadow-[0_4px_22px_rgba(6,182,212,0.1)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -69,13 +101,25 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/market"
+              href="/screeners"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-xs text-emerald-300 transition-colors font-mono"
+            >
+              <span>Supply Screeners ↗</span>
+            </Link>
+            <Link
+              href="/bin-radar"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs text-amber-300 transition-colors font-mono"
+            >
+              <span>Bin Radar ↗</span>
+            </Link>
+            <Link
+              href="/market/copper-age-keys"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-xs text-slate-200 transition-colors font-mono"
             >
               <TrendingUp className="h-3.5 w-3.5 text-cyan-400" />
-              <span>Markets Floor</span>
+              <span>Copper Age Keys</span>
             </Link>
             <Link
               href="/lexicon"
@@ -200,20 +244,12 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                     <div>
                       {/* Cover Image Container */}
                       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-slate-950 border border-slate-800/60 mb-3">
-                        {comic.cover_url ? (
-                          <img
-                            src={comic.cover_url}
-                            alt={`${comic.series} #${comic.issue_number}`}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 pointer-events-none"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center p-4 text-center text-xs text-slate-600">
-                            Cover Pending
-                          </div>
-                        )}
+                        <IssueCoverThumb
+                          coverUrl={comic.cover_url}
+                          series={comic.series}
+                          issueNumber={String(comic.issue_number || "1")}
+                          sizeClass="h-full w-full"
+                        />
 
                         {/* Top Overlay Badges */}
                         <div className="absolute top-2 left-2 flex items-center gap-1.5">
@@ -243,6 +279,21 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                         <p className="text-[11px] text-slate-400 line-clamp-1">
                           {comic.publisher || "Independent"} · {comic.publication_year || "—"}
                         </p>
+
+                        {v5SupplyMap[String(comic.id)] && (
+                          <div className="flex flex-wrap items-center gap-1 pt-1.5 font-mono text-[9px] tabular-nums">
+                            {v5SupplyMap[String(comic.id)].scarcityTier && (
+                              <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 font-bold text-purple-300">
+                                {v5SupplyMap[String(comic.id)].scarcityTier}
+                              </span>
+                            )}
+                            {v5SupplyMap[String(comic.id)].pool98 !== null && (
+                              <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-1.5 py-0.5 text-cyan-300">
+                                9.8 POOL {v5SupplyMap[String(comic.id)].pool98!.toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -252,7 +303,7 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                         <span className="text-[9px] uppercase tracking-wider text-slate-500 block">
                           9.8 SOVEREIGN FMV
                         </span>
-                        <span className="font-mono text-sm font-semibold text-emerald-400">
+                        <span className="font-mono tabular-nums text-sm font-semibold text-emerald-400">
                           {formattedPrice}
                         </span>
                       </div>

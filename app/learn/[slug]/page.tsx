@@ -54,7 +54,7 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
   if (!lesson) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8 space-y-8 overflow-x-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
         <Link
           href="/learn"

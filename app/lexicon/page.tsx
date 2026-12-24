@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { BookOpen, Scale, Calculator, TrendingUp, ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import { BookOpen, Scale, Calculator, ArrowRight } from "lucide-react";
 import { getCoreCanonTerms, getAllCbrCategories, getCbrTermsByCategory } from "@/lib/lexicon/cbr-lexicon";
 import { CbrTickerLegend } from "@/components/lexicon/cbr-ticker-legend";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "CBR Market Lexicon Dictionary | Panel Profits",
+  description:
+    "Over 4,650 institutional financial principles translated into comic equity mechanics, supply physics, and grading arbitrage.",
+};
 
 export default async function LexiconPage() {
   const coreCanon = getCoreCanonTerms();

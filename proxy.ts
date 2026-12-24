@@ -15,6 +15,7 @@ const PUBLIC_STANDALONE = [
   "/brand",
   "/images",
   "/comics",
+  "/catalog",
   "/market",
   "/markets",
   "/equities",
