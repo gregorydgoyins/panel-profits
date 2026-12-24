@@ -10,19 +10,23 @@ import {
   GraduationCap,
   Layers,
   ListChecks,
+  ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 import { getLearningCatalog } from "@/lib/panel-profits/queries";
 import {
-  buildCourseLesson,
   FLAGSHIP_QUANT_MODULES,
   slugifyCourseName,
   type LearnLesson,
 } from "@/lib/learn/curriculum";
+import { buildCourseSyllabus, type CourseSyllabus } from "@/lib/learn/syllabus-engine";
 import {
   getCrossAssetDeskInstruments,
   getQuantModuleWarehouseExamples,
 } from "@/lib/learn/live-data";
 import { LessonInteractiveLab } from "@/components/learn/LessonInteractiveLab";
+import { ClassGateExam } from "@/components/learn/ClassGateExam";
+import { FourVolumeLibraryCta } from "@/components/book/FourVolumeLibraryCta";
 
 export const revalidate = 3600;
 
@@ -30,53 +34,287 @@ interface LearnLessonPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function resolveLesson(slug: string): Promise<LearnLesson | null> {
+type ResolvedLearnPage =
+  | { kind: "flagship"; lesson: LearnLesson }
+  | { kind: "syllabus"; syllabus: CourseSyllabus };
+
+async function resolveLearnPage(slug: string): Promise<ResolvedLearnPage | null> {
   const clean = decodeURIComponent(slug).trim().toLowerCase();
   const flagship = FLAGSHIP_QUANT_MODULES.find((m) => m.slug === clean);
-  if (flagship) return flagship;
+  if (flagship) return { kind: "flagship", lesson: flagship };
 
   const { classes, certifications } = await getLearningCatalog();
   const numericId = Number(clean);
   const matched =
     (Number.isInteger(numericId) && numericId > 0
       ? classes.find((c) => c.id === numericId)
-      : undefined) ||
-    classes.find((c) => slugifyCourseName(c.name) === clean);
+      : undefined) || classes.find((c) => slugifyCourseName(c.name) === clean);
 
   if (!matched) return null;
   const matchedCert = certifications.find((ct) => ct.id === matched.certId);
-  return buildCourseLesson(matched, classes, matchedCert);
+  return {
+    kind: "syllabus",
+    syllabus: buildCourseSyllabus(matched, classes, matchedCert),
+  };
 }
 
 export async function generateMetadata({ params }: LearnLessonPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const lesson = await resolveLesson(slug);
-  if (!lesson) {
+  const resolved = await resolveLearnPage(slug);
+  if (!resolved) {
+    return { title: "Market Academy Class | Panel Profits" };
+  }
+  if (resolved.kind === "flagship") {
     return {
-      title: "Market Academy Lesson | Panel Profits",
+      title: `${resolved.lesson.title} | Panel Profits Market Academy`,
+      description: resolved.lesson.subtitle,
     };
   }
   return {
-    title: `${lesson.title} | Panel Profits Market Academy`,
-    description: lesson.subtitle,
+    title: `${resolved.syllabus.title} (${resolved.syllabus.certName}) | Panel Profits`,
+    description: `Class Syllabus for ${resolved.syllabus.title} (${resolved.syllabus.authority} · ${resolved.syllabus.certName}), Course ${resolved.syllabus.sequencePos} of ${resolved.syllabus.sequenceTotal}.`,
   };
 }
 
 export default async function LearnLessonPage({ params }: LearnLessonPageProps) {
   const { slug } = await params;
-  const lesson = await resolveLesson(slug);
-  if (!lesson) notFound();
+  const resolved = await resolveLearnPage(slug);
+  if (!resolved) notFound();
 
-  const [warehouseExamples, crossAssetInstruments] = await Promise.all([
-    lesson.isCertificationDesk
-      ? Promise.resolve([])
-      : getQuantModuleWarehouseExamples(lesson.slug),
-    lesson.isCertificationDesk
-      ? getCrossAssetDeskInstruments(lesson.labMode || "CFA_TVM_NPV")
-      : Promise.resolve([]),
-  ]);
+  // Branch A: 179 Certification Course Syllabi & Applied Desk Gates
+  if (resolved.kind === "syllabus") {
+    const { syllabus } = resolved;
+    const liveInstruments = await getCrossAssetDeskInstruments(syllabus.labMode);
 
-  const showSyllabus = !lesson.isCertificationDesk && lesson.sections.length > 1;
+    return (
+      <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8 space-y-8 overflow-x-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+          <Link
+            href="/learn"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 hover:text-cyan-200"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to 50-Certification Catalog
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-2 py-0.5 text-cyan-300 uppercase">
+              {syllabus.authority} · {syllabus.certName}
+            </span>
+            <span className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-0.5 text-emerald-300">
+              COURSE {syllabus.sequencePos} OF {syllabus.sequenceTotal}
+            </span>
+          </div>
+        </div>
+
+        {/* Syllabus Header */}
+        <header className="space-y-4">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
+            <GraduationCap className="h-4 w-4" />
+            <span>Class Syllabus // Institutional Clearinghouse Gate</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+            {syllabus.title}
+          </h1>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl border border-slate-800 bg-[#080C14] p-4 text-xs font-mono tabular-nums">
+            <div>
+              <span className="block text-[10px] text-slate-500 uppercase">Course ID</span>
+              <strong className="text-slate-100">#{syllabus.courseId}</strong>
+            </div>
+            <div>
+              <span className="block text-[10px] text-slate-500 uppercase">Parent Credential</span>
+              <strong className="text-cyan-300">{syllabus.certName}</strong>
+            </div>
+            <div>
+              <span className="block text-[10px] text-slate-500 uppercase">Track Sequence</span>
+              <strong className="text-emerald-300">
+                Unit {syllabus.sequencePos} of {syllabus.sequenceTotal}
+              </strong>
+            </div>
+            <div>
+              <span className="block text-[10px] text-slate-500 uppercase">Prerequisite Gate</span>
+              <strong className="text-slate-200">
+                {syllabus.prerequisiteCourseId ? (
+                  <Link
+                    href={`/learn/${syllabus.prerequisiteCourseId}`}
+                    className="text-amber-300 hover:underline"
+                  >
+                    Requires #{syllabus.prerequisiteCourseId}
+                  </Link>
+                ) : (
+                  "None (Entry Gate)"
+                )}
+              </strong>
+            </div>
+          </div>
+
+          {/* Direct 4-Volume Hook */}
+          <div className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
+                Direct Treatise Source: {syllabus.bookCitation}
+              </p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Scattered finance fragments exist across the internet, but the complete structural derivations, historical tables, and clearinghouse rules live directly inside Panel Profits Books I–IV—saving weeks of piecemeal research.
+              </p>
+            </div>
+            <Link
+              href="/book"
+              className="shrink-0 rounded-lg border border-amber-500/40 bg-amber-950/50 px-3.5 py-2 text-xs font-mono font-semibold text-amber-200 hover:bg-amber-900/50 transition-colors"
+            >
+              Read Books I–IV ↗
+            </Link>
+          </div>
+        </header>
+
+        {/* Module I — Market Finance & Regulatory Mechanics */}
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-4">
+          <h2 className="text-lg font-bold text-white">{syllabus.module1Finance.heading}</h2>
+          {syllabus.module1Finance.paragraphs.map((p, idx) => (
+            <p key={idx} className="text-sm leading-relaxed text-slate-300">
+              {p}
+            </p>
+          ))}
+          <details className="rounded-lg border border-slate-800 bg-[#070A10] p-3.5 text-xs text-slate-400">
+            <summary className="cursor-pointer font-mono uppercase tracking-wider text-emerald-300 hover:text-emerald-200">
+              Under the Hood ({syllabus.module1Finance.underTheHoodLabel})
+            </summary>
+            <p className="mt-2 font-mono text-emerald-200 overflow-x-auto">
+              {syllabus.module1Finance.underTheHoodFormula}
+            </p>
+          </details>
+        </section>
+
+        {/* Module II — Comic Book History & Physical Supply Context (Book I) */}
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-3">
+          <h2 className="text-lg font-bold text-white">{syllabus.module2History.heading}</h2>
+          {syllabus.module2History.paragraphs.map((p, idx) => (
+            <p key={idx} className="text-sm leading-relaxed text-slate-300">
+              {p}
+            </p>
+          ))}
+        </section>
+
+        {/* Module III — Live Warehouse Case Study (Supabase Data) */}
+        <section className="rounded-xl border border-cyan-500/30 bg-[#080C14] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
+              <Database className="h-4 w-4" />
+              <span>Module III — Live Warehouse Case Study (Supabase Data)</span>
+            </div>
+            <Link
+              href="/screeners"
+              className="text-xs font-mono text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1"
+            >
+              Open Supply Screeners <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {liveInstruments.map((inst) => (
+              <Link
+                key={inst.id}
+                href={inst.href}
+                className="rounded-lg border border-slate-800 bg-[#0B0E15] p-3.5 hover:border-cyan-500/50 transition-colors space-y-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-white truncate">{inst.label}</p>
+                  <p className="text-[10px] font-mono text-slate-500 truncate">{inst.sublabel}</p>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px] font-mono tabular-nums">
+                  <span className="text-slate-400">
+                    {inst.primaryMetricLabel}:{" "}
+                    <strong className="text-emerald-300">{inst.primaryMetricValue}</strong>
+                  </span>
+                  <span className="text-slate-400">
+                    {inst.secondaryMetricLabel}:{" "}
+                    <strong className="text-cyan-300">{inst.secondaryMetricValue}</strong>
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Module IV — Operational Ability Shift (Gained vs. Shed) */}
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <span>Module IV — Operational Ability Shift (Zero Cash Shortcuts)</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 text-xs">
+            <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/10 p-4 space-y-1.5">
+              <span className="text-[10px] font-mono uppercase text-emerald-300 font-semibold">
+                Privileges Gained Upon Clearing Gate
+              </span>
+              <ul className="list-disc list-inside space-y-1 text-slate-200">
+                {syllabus.module4AbilityShift.gained.map((g, idx) => (
+                  <li key={idx}>{g}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-lg border border-amber-500/25 bg-amber-950/10 p-4 space-y-1.5">
+              <span className="text-[10px] font-mono uppercase text-amber-300 font-semibold flex items-center gap-1">
+                <ShieldAlert className="h-3.5 w-3.5" /> Retail Protections Shed Upon Clearing Gate
+              </span>
+              <ul className="list-disc list-inside space-y-1 text-slate-200">
+                {syllabus.module4AbilityShift.shed.map((s, idx) => (
+                  <li key={idx}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Applied Desk & Simulation Gate Exam (Zero A/B/C Trivia) */}
+        <ClassGateExam
+          courseId={syllabus.courseId}
+          prerequisiteCourseId={syllabus.prerequisiteCourseId}
+          prerequisiteCourseTitle={syllabus.prerequisiteCourseTitle}
+          gateExam={syllabus.gateExam}
+          gainedAbilities={syllabus.module4AbilityShift.gained}
+          shedProtections={syllabus.module4AbilityShift.shed}
+        />
+
+        {/* 4-Volume Library CTA */}
+        <FourVolumeLibraryCta />
+
+        {/* Prev / Next Navigation */}
+        <nav className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-800 pt-6">
+          {syllabus.prevCourseId ? (
+            <Link
+              href={`/learn/${syllabus.prevCourseId}`}
+              className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0B0E15] px-4 py-3 text-xs hover:border-cyan-500/40 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4 text-cyan-400 shrink-0" />
+              <div>
+                <span className="block text-[10px] font-mono uppercase text-slate-500">Previous</span>
+                <span className="font-semibold text-slate-200">{syllabus.prevCourseTitle}</span>
+              </div>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {syllabus.nextCourseId && (
+            <Link
+              href={`/learn/${syllabus.nextCourseId}`}
+              className="flex items-center justify-end gap-2 rounded-lg border border-slate-800 bg-[#0B0E15] px-4 py-3 text-xs text-right hover:border-emerald-500/40 transition-colors"
+            >
+              <div>
+                <span className="block text-[10px] font-mono uppercase text-slate-500">Next Class</span>
+                <span className="font-semibold text-emerald-300">{syllabus.nextCourseTitle}</span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-emerald-400 shrink-0" />
+            </Link>
+          )}
+        </nav>
+      </main>
+    );
+  }
+
+  // Branch B: 12 Core Treatise Masterclasses
+  const { lesson } = resolved;
+  const warehouseExamples = await getQuantModuleWarehouseExamples(lesson.slug);
+  const showSyllabus = lesson.sections.length > 1;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-8 overflow-x-hidden">
@@ -100,11 +338,7 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
       <header className="space-y-3">
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
           <GraduationCap className="h-4 w-4" />
-          <span>
-            {lesson.isCertificationDesk
-              ? "Cross-Asset Securities & Valuation Reference Desk"
-              : "Panel Profits Quantitative Supply Masterclass"}
-          </span>
+          <span>Panel Profits Quantitative Supply Masterclass</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
           {lesson.title}
@@ -113,7 +347,6 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
       </header>
 
       <div className={showSyllabus ? "grid grid-cols-1 gap-8 lg:grid-cols-12" : "space-y-8 max-w-4xl"}>
-        {/* Course Syllabus Sidebar (for multi-unit masterclasses) */}
         {showSyllabus && (
           <aside className="lg:col-span-4 space-y-4">
             <div className="lg:sticky lg:top-6 rounded-xl border border-slate-800 bg-[#0B0E15] p-5 space-y-4">
@@ -150,47 +383,7 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
           </aside>
         )}
 
-        {/* Main Class Content */}
         <div className={showSyllabus ? "lg:col-span-8 space-y-6" : "space-y-6"}>
-          {/* Authentic Supabase Credential Record (for /learn/1..179) */}
-          {lesson.certMetadata && (
-            <section className="rounded-xl border border-cyan-500/30 bg-[#080C14] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-cyan-300">
-                <Database className="h-3.5 w-3.5" />
-                <span>Supabase Credential Record (certification_courses &amp; certifications_master)</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono tabular-nums">
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Course ID</span>
-                  <strong className="text-slate-100">#{lesson.certMetadata.courseId}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Credential</span>
-                  <strong className="text-cyan-300">{lesson.certMetadata.certName}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Authority</span>
-                  <strong className="text-slate-100">{lesson.certMetadata.authority}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Region</span>
-                  <strong className="text-slate-100">{lesson.certMetadata.region}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Track</span>
-                  <strong className="text-emerald-300">{lesson.certMetadata.track}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] text-slate-500 uppercase">Level / Tier</span>
-                  <strong className="text-slate-100">
-                    L{lesson.certMetadata.level} (Tier {lesson.certMetadata.difficultyLevel})
-                  </strong>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* Learning Objectives */}
           <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-5 space-y-2.5">
             <h2 className="text-xs font-mono uppercase tracking-wider text-cyan-300 font-semibold">
               What You Will Learn
@@ -202,7 +395,6 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             </ul>
           </section>
 
-          {/* Lesson Units */}
           <div className="space-y-6">
             {lesson.sections.map((sec, idx) => (
               <section
@@ -216,21 +408,10 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
                     {p}
                   </p>
                 ))}
-                {sec.formulaText && (
-                  <div className="rounded-lg border border-emerald-500/30 bg-[#070A10] p-3.5 font-mono text-xs overflow-x-auto">
-                    {sec.formulaLabel && (
-                      <span className="block text-[10px] uppercase tracking-wider text-emerald-400 mb-1">
-                        {sec.formulaLabel}
-                      </span>
-                    )}
-                    <code className="text-emerald-200">{sec.formulaText}</code>
-                  </div>
-                )}
               </section>
             ))}
           </div>
 
-          {/* Optional Under the Hood Note */}
           {lesson.underTheHood && (
             <details className="rounded-xl border border-slate-800 bg-[#080B12] p-4 text-xs text-slate-400">
               <summary className="cursor-pointer font-mono uppercase tracking-wider text-slate-300 hover:text-emerald-300">
@@ -240,7 +421,6 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             </details>
           )}
 
-          {/* Live Warehouse Examples for the 12 Quantitative Supply Modules */}
           {warehouseExamples.length > 0 && (
             <section
               id="warehouse-examples"
@@ -305,49 +485,6 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             </section>
           )}
 
-          {/* Live Matching Supabase Instruments for /learn/1..179 */}
-          {crossAssetInstruments.length > 0 && (
-            <section className="rounded-xl border border-cyan-500/30 bg-[#080C14] p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
-                  <Layers className="h-4 w-4" />
-                  <span>Live Matching Supabase Instruments</span>
-                </div>
-                <Link
-                  href={lesson.workedExample.href}
-                  className="text-xs font-mono text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1"
-                >
-                  Inspect Live Market <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {crossAssetInstruments.map((inst) => (
-                  <Link
-                    key={inst.id}
-                    href={inst.href}
-                    className="rounded-lg border border-slate-800 bg-[#0B0E15] p-3.5 hover:border-cyan-500/50 transition-colors space-y-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{inst.label}</p>
-                      <p className="text-[10px] font-mono text-slate-500 truncate">{inst.sublabel}</p>
-                    </div>
-                    <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px] font-mono tabular-nums">
-                      <span className="text-slate-400">
-                        {inst.primaryMetricLabel}:{" "}
-                        <strong className="text-emerald-300">{inst.primaryMetricValue}</strong>
-                      </span>
-                      <span className="text-slate-400">
-                        {inst.secondaryMetricLabel}:{" "}
-                        <strong className="text-cyan-300">{inst.secondaryMetricValue}</strong>
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Worked Example Callout */}
           <section className="rounded-xl border border-cyan-500/30 bg-cyan-950/15 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-mono uppercase text-cyan-300">
@@ -365,7 +502,6 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             </Link>
           </section>
 
-          {/* Interactive Calculator & Scenario Check */}
           <div id="scenario-check" className="scroll-mt-20">
             <LessonInteractiveLab
               lessonSlug={lesson.slug}
@@ -374,47 +510,8 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             />
           </div>
 
-          {/* Cross-Asset Application on Panel Profits (for Certification Courses) */}
-          {lesson.crossAssetCallout && (
-            <section className="rounded-xl border border-emerald-500/25 bg-emerald-950/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold">
-                  {lesson.crossAssetCallout.title}
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {lesson.crossAssetCallout.detail}
-                </p>
-              </div>
-              <Link
-                href={lesson.crossAssetCallout.href}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3.5 py-2 text-xs font-mono font-semibold text-emerald-200 hover:bg-emerald-900/50 transition-colors"
-              >
-                Open Exchange View ↗
-              </Link>
-            </section>
-          )}
+          <FourVolumeLibraryCta />
 
-          {/* Live Tool Links */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-5 text-xs font-mono">
-            <span className="text-slate-500 mr-1">Live Tools:</span>
-            <Link href="/methodology" className="rounded border border-slate-800 bg-[#0B0E15] px-2.5 py-1 text-emerald-300 hover:border-emerald-500/50">
-              Methodology
-            </Link>
-            <Link href="/screeners" className="rounded border border-slate-800 bg-[#0B0E15] px-2.5 py-1 text-cyan-300 hover:border-cyan-500/50">
-              Supply Screeners
-            </Link>
-            <Link href="/bin-radar" className="rounded border border-slate-800 bg-[#0B0E15] px-2.5 py-1 text-amber-300 hover:border-amber-500/50">
-              Bin Radar
-            </Link>
-            <Link href="/portfolio-audit" className="rounded border border-slate-800 bg-[#0B0E15] px-2.5 py-1 text-purple-300 hover:border-purple-500/50">
-              Portfolio Audit
-            </Link>
-            <Link href="/equities" className="rounded border border-slate-800 bg-[#0B0E15] px-2.5 py-1 text-slate-200 hover:border-slate-600">
-              Equities Floor
-            </Link>
-          </div>
-
-          {/* Previous / Next Navigation */}
           <nav className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-800 pt-6">
             {lesson.prevSlug ? (
               <Link

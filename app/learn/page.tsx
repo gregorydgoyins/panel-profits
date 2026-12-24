@@ -1,6 +1,8 @@
 import { Award, BookOpenCheck, GraduationCap } from "lucide-react";
 import { getLearningCatalog } from "@/lib/panel-profits/queries";
 import { FLAGSHIP_QUANT_MODULES } from "@/lib/learn/curriculum";
+import { OperationalLicensePanel } from "@/components/learn/OperationalLicensePanel";
+import { FourVolumeLibraryCta } from "@/components/book/FourVolumeLibraryCta";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -167,55 +169,13 @@ export default async function LearnPage() {
         })}
       </section>
 
-      <section className="mt-8 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-100">Course catalog ({classes.length} Securities &amp; Valuation Classes)</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {classes.map((course) => (
-            <Link
-              key={course.id}
-              id={`course-${course.id}`}
-              href={`/learn/${course.id}`}
-              className="group scroll-mt-24 rounded border border-slate-800 bg-[#0b0f15] p-4 hover:border-cyan-500/50 transition-colors flex flex-col justify-between gap-2"
-            >
-              <div>
-                <p className="text-xs font-mono text-cyan-400">Level {course.level}</p>
-                <h3 className="mt-1.5 text-sm font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
-                  {course.name}
-                </h3>
-              </div>
-              <span className="text-[11px] font-mono text-slate-400 group-hover:text-cyan-300">
-                Open Lesson →
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="mt-10">
+        <OperationalLicensePanel certifications={certifications} courses={classes} />
+      </div>
 
-      {/* Career Pathway Levels */}
-      <section className="mt-8 border border-slate-800 bg-[#0b0f15] shadow-sm">
-        <div className="border-b border-slate-800 p-5 flex items-center justify-between">
-          <h2 className="text-lg font-medium text-slate-100">Career Pathway Levels</h2>
-          <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">{levels.length} Levels Defined</span>
-        </div>
-        <div className="divide-y divide-slate-800">
-          {levels.map((level) => (
-            <div key={level.id} className="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between hover:bg-slate-900/30 transition-colors">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-400">
-                  Tier {level.level_number}
-                </span>
-                <h3 className="text-sm font-semibold text-slate-200 mt-0.5">{level.name}</h3>
-                {level.description && (
-                  <p className="text-xs text-slate-400 mt-1 max-w-xl leading-relaxed">{level.description}</p>
-                )}
-              </div>
-              <div className="text-xs font-mono text-slate-500 shrink-0">
-                {level.required_points} PTS REQUIRED
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="mt-10">
+        <FourVolumeLibraryCta />
+      </div>
     </main>
     </div>
   );
