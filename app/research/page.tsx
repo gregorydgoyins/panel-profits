@@ -163,6 +163,74 @@ export default async function ResearchPage() {
         )}
       </section>
 
+      {/* Quantitative Analytics & Telemetry Desks */}
+      <section className="mt-8 border-b border-slate-800 pb-8">
+        <h2 className="text-sm font-mono uppercase tracking-[0.16em] text-slate-400 mb-4">
+          Quantitative Analytics &amp; Telemetry Desks
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              href: "/analytics",
+              tag: "PPCF & v5 Supply",
+              title: "Quantitative Analytics",
+              desc: "Evidence density, 341,596 supply issues, 12.78M CGC cells, and edition MOS multiples.",
+              tone: "text-blue-300",
+            },
+            {
+              href: "/analysis",
+              tag: "Benchmark Indices",
+              title: "Market Analysis",
+              desc: "Clean index levels (CE70, PPIX 100), recovered historical baselines, and cross-era leaders.",
+              tone: "text-emerald-300",
+            },
+            {
+              href: "/telemetry",
+              tag: "Regime & Stress",
+              title: "Exchange Telemetry",
+              desc: "Live market tick, 4-state regime, drawdown, stress index, and tectonic tier barometers.",
+              tone: "text-cyan-300",
+            },
+            {
+              href: "/constellation",
+              tag: "C-Theory Matrix",
+              title: "Financial Constellation",
+              desc: "Gravitational cross-asset relative pricing anchored by Action Comics #1.",
+              tone: "text-amber-300",
+            },
+            {
+              href: "/screeners",
+              tag: "Live RPC Screens",
+              title: "Supply Screeners",
+              desc: "Grading arbitrage, edition mispricings, condition sleepers, and cross-era index.",
+              tone: "text-purple-300",
+            },
+            {
+              href: "/methodology",
+              tag: "6-Section Spec",
+              title: "9-Era Supply Methodology",
+              desc: "Closed-form physical attrition equations, channel multipliers, and B_max rules.",
+              tone: "text-emerald-200",
+            },
+          ].map((desk) => (
+            <Link
+              key={desk.href}
+              href={desk.href}
+              className="p-5 rounded border border-slate-800 bg-[#080C14] hover:border-cyan-500/50 hover:bg-[#0B101C] transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-mono uppercase tracking-wider ${desk.tone}`}>
+                  {desk.tag}
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-slate-400" />
+              </div>
+              <p className="mt-2 text-sm font-semibold text-slate-100">{desk.title}</p>
+              <p className="mt-1 text-xs text-slate-400">{desk.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Research Literature & Archives Hub */}
       <section className="mt-8 border-b border-slate-800 pb-8">
         <h2 className="text-sm font-mono uppercase tracking-[0.16em] text-slate-400 mb-4">Research & Literature Hub</h2>

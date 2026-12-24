@@ -100,12 +100,15 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#f472b6",
     children: [
       { href: "/research", label: "Research Hub", icon: Search },
+      { href: "/analytics", label: "Quantitative Analytics", icon: BarChart3 },
+      { href: "/analysis", label: "Market Analysis", icon: BarChart3 },
+      { href: "/telemetry", label: "Exchange Telemetry", icon: Activity },
       { href: "/methodology", label: "Quantitative Methodology", icon: FileText },
-      { href: "/analytics", label: "Analytics Desk", icon: BarChart3 },
-      { href: "/firms", label: "Firms & Operators", icon: BriefcaseBusiness },
-      { href: "/people", label: "People & Talent", icon: Users },
       { href: "/research/white-papers", label: "White Papers", icon: FileText },
       { href: "/research/scholarly-papers", label: "Scholarly Papers", icon: FileText },
+      { href: "/research/archive", label: "Historical Wire Archive", icon: Newspaper },
+      { href: "/firms", label: "Firms & Operators", icon: BriefcaseBusiness },
+      { href: "/people", label: "People & Talent", icon: Users },
     ],
   },
   {
