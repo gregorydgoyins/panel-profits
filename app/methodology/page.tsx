@@ -154,15 +154,11 @@ export default function MethodologyPage() {
           <div className="flex items-center gap-2">
             <Calculator className="h-5 w-5 text-amber-400" />
             <h2 className="text-lg font-bold text-white">
-              III. Conditional EV Grading &amp; Bin Radar Thresholds
+              III. The 115-Slot CGC Census Matrix &amp; Latent Supply Bounds
             </h2>
           </div>
           <p className="text-xs leading-relaxed text-slate-300">
-            Instead of naive 9.8 price subtraction, <code className="text-amber-300">simulate_cgc_grading_ev</code> weights Near-Mint+ outcomes (9.8, 9.6, 9.4, 9.2) using each issue&apos;s empirical census distribution. Show &amp; Bin Radar enforces a conservative safe raw buy ceiling:{" "}
-            <code className="rounded bg-slate-900 px-1.5 py-0.5 text-emerald-300">
-              B_max = max(0, P_9.8 × 0.50 - $45)
-            </code>
-            .
+            Each issue maps 23 numeric grades (10.0 to 0.5) × 5 label classes (Universal, Signature Series, Qualified, Restored, Conserved) into 115 census slots. Empirical 9.8 yield <code className="text-amber-300">Y_9.8 = C_9.8 / C_total</code> and theoretical 9.8 pool <code className="text-amber-300">P_9.8 = round(N_dist × phi_e)</code> yield lower-bound ungraded latent supply <code className="text-emerald-300">L_9.8 = max(0, P_9.8 - C_9.8)</code>.
           </p>
           <Link
             href="/market/copper-age-keys"
@@ -170,6 +166,73 @@ export default function MethodologyPage() {
           >
             Explore Copper Age Keys Hub →
           </Link>
+        </section>
+      </div>
+
+      {/* Section IV: Simulation Rules — Grading Arbitrage, EV & Bin Radar */}
+      <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-4">
+        <h2 className="text-xl font-bold text-white">
+          IV. Simulation Rules — Grading Arbitrage, Expected Value (EV) &amp; Bin Radar
+        </h2>
+        <p className="text-xs leading-relaxed text-slate-300">
+          For baseline screening, <code className="text-emerald-300">Spread_9.8 = P_9.8 - P_raw - $45</code>. Because condition skew varies sharply across black-cover and square-bound keys, <code className="text-cyan-300">simulate_cgc_grading_ev</code> weights Near-Mint+ conditional probabilities (9.8, 9.6, 9.4, 9.2) using empirical convexity step-downs (<code className="text-slate-200">1.00×, 0.48×, 0.30×, 0.20×</code>). Bin Radar enforces <code className="text-emerald-300">B_max = max(0, 0.50 × P_9.8 - $45)</code>.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs font-mono">
+            <thead className="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="py-2 px-3">Worked EV Case Study ($150 Raw + $45 Fee)</th>
+                <th className="py-2 px-3 text-right">Verified 9.8 Avg</th>
+                <th className="py-2 px-3 text-right">E[V_slab]</th>
+                <th className="py-2 px-3 text-right">E[Net Profit]</th>
+                <th className="py-2 px-3">Signal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              <tr>
+                <td className="py-2 px-3 text-white">Invincible #1 (2003, Direct, 2410063)</td>
+                <td className="py-2 px-3 text-right text-slate-300">$6,544.26</td>
+                <td className="py-2 px-3 text-right text-cyan-300">$3,610.91</td>
+                <td className="py-2 px-3 text-right text-emerald-300 font-bold">+$3,415.91</td>
+                <td className="py-2 px-3 text-emerald-400">Positive EV</td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 text-white">Amazing Spider-Man #252 (1984, CPV, 4991236)</td>
+                <td className="py-2 px-3 text-right text-slate-300">$3,279.68</td>
+                <td className="py-2 px-3 text-right text-cyan-300">$1,414.11</td>
+                <td className="py-2 px-3 text-right text-emerald-300 font-bold">+$1,219.11</td>
+                <td className="py-2 px-3 text-emerald-400">Positive EV</td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 text-white">Action Comics #1 (1938, Golden, 2313472)</td>
+                <td className="py-2 px-3 text-right text-slate-500">—</td>
+                <td className="py-2 px-3 text-right text-slate-400">$0.00</td>
+                <td className="py-2 px-3 text-right text-rose-400">-$195.00</td>
+                <td className="py-2 px-3 text-rose-400">No 9.8 Comp (Reject)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Section V & VI: Scarcity Valuation & Epistemic Provenance */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-3">
+          <h2 className="text-lg font-bold text-white">
+            V. Scarcity-Adjusted Valuation &amp; Exchange Telemetry
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-300">
+            Cross-era blue-chip rankings combine price magnitude, verified 9.8 liquidity depth, and pool tightness via <code className="text-cyan-300">SVS = (P_9.8 × ln(1 + N_9.8)) / ln(max(Pool_9.8, 1) + 10)</code>. Edition Mispricing Score (<code className="text-amber-300">MOS</code>) contrasts physical Direct-to-Variant allocation ratios against market price premiums, while Portfolio Audit weights holdings by <code className="text-emerald-300">S_i = clamp(1, 100, round(100 - 16 × log10(C_central,i)))</code>.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-slate-800 bg-[#0B0E15] p-6 space-y-3">
+          <h2 className="text-lg font-bold text-white">
+            VI. Epistemic Provenance &amp; Cryptographic Auditability
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-300">
+            Every record explicitly separates <code className="text-emerald-300">REPORTED</code> (publisher / USPS Form 3526 disclosures), <code className="text-sky-300">DERIVED</code> (interpolated series anchors), and <code className="text-purple-300">MODELED</code> (era priors). Missing prices and unrecorded CGC breakdowns remain <code className="text-slate-200">NULL</code>. All 341,596 rows are sealed with a 64-character <code className="text-cyan-300">full_row_sha256</code> digest and protected behind <code className="text-amber-300">service_role</code> RLS boundaries.
+          </p>
         </section>
       </div>
     </main>
