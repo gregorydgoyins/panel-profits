@@ -375,10 +375,10 @@ export default function BookPage() {
                       <div className="text-2xl sm:text-3xl font-mono font-bold text-white flex items-baseline gap-2.5 mt-0.5">
                         <span>$9.99</span>
                         <span className="text-xs font-mono line-through text-slate-400 font-normal">
-                          $29.99
+                          $24.99
                         </span>
                         <span className="text-[10px] font-mono text-cyan-200 font-bold bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-400/55">
-                          OR BOTH BOOKS $16.99
+                          OR ALL 4 BOOKS $29.99
                         </span>
                       </div>
                     </div>
