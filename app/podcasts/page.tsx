@@ -1346,9 +1346,9 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-sky-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 hover:border-sky-300 hover:shadow-[0_0_28px_rgba(56,189,248,0.42)] transition-all duration-300 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/host-marcus-vance.jpg?v=2"
+                        src="/brand/host-marcus-vance.jpg?v=3"
                         alt="Marcus Vance — Co-Host of The Four-Color Vault"
-                        className="w-full h-full object-cover object-[50%_18%] scale-[1.48] block transition-transform duration-500 group-hover:scale-[1.54]"
+                        className="w-full h-full object-cover object-[44%_24%] origin-[44%_34%] scale-[1.6] block transition-transform duration-500 group-hover:scale-[1.66]"
                         loading="eager"
                       />
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,transparent_28%,rgba(5,8,14,0.88)_92%)] pointer-events-none" />
@@ -1380,9 +1380,9 @@ export default function PodcastsPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-rose-400/50 bg-[#060b14]/75 backdrop-blur-2xl shadow-2xl shadow-black/80 hover:border-rose-300 hover:shadow-[0_0_28px_rgba(225,73,91,0.42)] transition-all duration-300 flex flex-col">
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-slate-950">
                       <img
-                        src="/brand/host-elena-rostovo.jpg?v=2"
+                        src="/brand/host-elena-rostovo.jpg?v=3"
                         alt="Dr. Elena Rostovo — Co-Host of The Four-Color Vault"
-                        className="w-full h-full object-cover object-[50%_18%] scale-[1.48] block transition-transform duration-500 group-hover:scale-[1.54]"
+                        className="w-full h-full object-cover object-[48%_20%] origin-[48%_30%] scale-[1.48] block transition-transform duration-500 group-hover:scale-[1.54]"
                         loading="eager"
                       />
                       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,transparent_28%,rgba(5,8,14,0.88)_92%)] pointer-events-none" />
