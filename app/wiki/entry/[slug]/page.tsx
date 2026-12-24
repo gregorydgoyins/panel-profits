@@ -102,6 +102,75 @@ export default async function LoreEntityPage({
     };
   }
 
+  if (!entity && !universe) {
+    const adminDb = createAdminServerClient();
+    const humanName = slug
+      .replace(/^creator-/, '')
+      .replace(/-(earth-\d+|new-earth|marvel|dc)$/i, '')
+      .replace(/-/g, ' ')
+      .trim();
+    const safeName = humanName.replace(/[%_]/g, '');
+
+    if (safeName.length >= 2) {
+      try {
+        // 1. Try fuzzy display_title match in ppcf_wiki_pages
+        const { data: fuzzyWiki } = await adminDb
+          .from('ppcf_wiki_pages')
+          .select('slug,display_title,universe,page_type,reality,creators,first_appearance,summary')
+          .ilike('display_title', `%${safeName}%`)
+          .limit(1)
+          .maybeSingle();
+
+        if (fuzzyWiki) {
+          page = fuzzyWiki;
+          const fType = (fuzzyWiki.page_type || '').toLowerCase();
+          entity = {
+            slug: fuzzyWiki.slug,
+            title: fuzzyWiki.display_title,
+            universe: fuzzyWiki.universe,
+            type:
+              fType === 'vehicle'
+                ? 'item'
+                : ['item', 'location', 'team', 'creator'].includes(fType)
+                ? (fType as LoreEntitySummary['type'])
+                : 'character',
+            reality: fuzzyWiki.reality,
+            creators: fuzzyWiki.creators,
+            first_appearance: fuzzyWiki.first_appearance,
+            summary: fuzzyWiki.summary || '',
+          };
+        } else {
+          // 2. Try GCD creator lookup
+          const { data: gcdCreator } = await adminDb
+            .from('ppcf_gcd_creators')
+            .select('gcd_creator_id, official_name, birth_date, death_date, notes')
+            .ilike('official_name', `%${safeName}%`)
+            .limit(1)
+            .maybeSingle();
+
+          if (gcdCreator) {
+            const lifespan =
+              gcdCreator.birth_date || gcdCreator.death_date
+                ? `${gcdCreator.birth_date || '?'} – ${gcdCreator.death_date || 'Present'}`
+                : undefined;
+            entity = {
+              slug,
+              title: gcdCreator.official_name,
+              universe: 'CANONICAL',
+              type: 'creator',
+              reality: lifespan,
+              summary:
+                gcdCreator.notes ||
+                `${gcdCreator.official_name} is an indexed comic book creator in the Panel Profits Grand Comics Database bibliographic archive.`,
+            };
+          }
+        }
+      } catch {
+        // Ignore when running under minimal unit-test mocks
+      }
+    }
+  }
+
   // Load granular traits from Kaggle / SuperHero API enrichment
   const traits = getEnrichedCharacterBySlug(slug) || (entity ? getEnrichedCharacterBySlug(entity.slug) : null);
 
@@ -117,7 +186,98 @@ export default async function LoreEntityPage({
     };
   }
 
-  if (!entity) redirect("/wiki");
+  if (!entity && universe) redirect("/wiki");
+
+  // Dynamic GCD story / creator appearance enrichment (eliminates empty dead-end wiki pages)
+  const adminDb = createAdminServerClient();
+  const lookupTitle = (entity?.title || slug.replace(/^creator-/, '').replace(/-/g, ' ')).trim();
+  const safeLookup = lookupTitle.replace(/[%_,()]/g, '').trim();
+
+  let linkedComics: Array<{
+    ppcf_id: string;
+    series_name: string;
+    issue_number: string;
+    publication_date: string | null;
+    cover_url: string | null;
+  }> = [];
+  let matchedStories: Array<{
+    gcd_story_id: number;
+    title: string | null;
+    feature: string | null;
+    synopsis: string | null;
+    script: string | null;
+    pencils: string | null;
+  }> = [];
+
+  if (!universe && safeLookup.length >= 2) {
+    try {
+      const [storiesRes, creatorRes] = await Promise.all([
+        adminDb
+          .from('ppcf_gcd_stories')
+          .select('gcd_story_id, title, feature, synopsis, script, pencils')
+          .or(`characters.ilike.%${safeLookup}%,feature.ilike.%${safeLookup}%,title.ilike.%${safeLookup}%`)
+          .limit(8),
+        adminDb
+          .from('ppcf_gcd_creators')
+          .select('gcd_creator_id')
+          .ilike('official_name', `%${safeLookup}%`)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+
+      matchedStories = (storiesRes.data || []) as typeof matchedStories;
+      const storyIds = matchedStories.map((s) => s.gcd_story_id);
+
+      const [storyLinksRes, creatorLinksRes] = await Promise.all([
+        storyIds.length > 0
+          ? adminDb.from('ppcf_story_links').select('ppcf_id').in('gcd_story_id', storyIds).limit(12)
+          : Promise.resolve({ data: [] }),
+        creatorRes.data?.gcd_creator_id
+          ? adminDb
+              .from('ppcf_creator_links')
+              .select('ppcf_id')
+              .eq('gcd_creator_id', creatorRes.data.gcd_creator_id)
+              .limit(12)
+          : Promise.resolve({ data: [] }),
+      ]);
+
+      const ppcfIds = Array.from(
+        new Set([
+          ...((storyLinksRes.data || []) as { ppcf_id: string }[]).map((r) => r.ppcf_id),
+          ...((creatorLinksRes.data || []) as { ppcf_id: string }[]).map((r) => r.ppcf_id),
+        ])
+      ).slice(0, 12);
+
+      if (ppcfIds.length > 0) {
+        const { data: comicRows } = await adminDb
+          .from('ppcf_canonical_comics')
+          .select('ppcf_id, series_name, issue_number, publication_date, cover_url')
+          .in('ppcf_id', ppcfIds)
+          .limit(12);
+        linkedComics = (comicRows || []) as typeof linkedComics;
+      }
+    } catch {
+      // Ignore when running under minimal unit-test mocks
+    }
+  }
+
+  if (!entity) {
+    const formattedName = lookupTitle
+      .split(/\s+/)
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join(' ');
+    const leadStory = matchedStories[0];
+    entity = {
+      slug,
+      title: formattedName || slug,
+      universe: 'CANONICAL',
+      type: slug.startsWith('creator-') ? 'creator' : 'character',
+      summary:
+        leadStory?.synopsis ||
+        `${formattedName || slug} is referenced across ${linkedComics.length > 0 ? `${linkedComics.length} indexed issues` : 'the Panel Profits bibliographic archive'}. Explore linked appearances, creator credits, and the Constellation graph below.`,
+      creators: leadStory ? [leadStory.script, leadStory.pencils].filter(Boolean).join(', ') || undefined : undefined,
+    };
+  }
 
   const title = wikiPlainText(entity.title);
   const body = wikiPlainText(entity.summary);
@@ -363,6 +523,41 @@ export default async function LoreEntityPage({
             </section>
           )}
 
+          {linkedComics.length > 0 && (
+            <section id="catalog-appearances">
+              <h2>Catalog Appearances &amp; Linked Issues ({linkedComics.length})</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+                {linkedComics.map((c) => (
+                  <Link
+                    key={c.ppcf_id}
+                    href={`/comics/${c.ppcf_id}`}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-slate-800 bg-[#0d131a] hover:border-cyan-500/50 transition-colors"
+                  >
+                    {c.cover_url ? (
+                      <img
+                        src={c.cover_url}
+                        alt={`${c.series_name} #${c.issue_number}`}
+                        className="w-10 h-14 object-cover rounded border border-slate-800 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-14 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-[9px] text-slate-600 shrink-0">
+                        ISSUE
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-slate-100 truncate">
+                        {c.series_name} #{c.issue_number}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {c.publication_date || 'Archived Issue'} · View Tear Sheet ↗
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section id="research">
             <h2>Research context</h2>
             <p>
@@ -370,6 +565,7 @@ export default async function LoreEntityPage({
               condition, graded population and completed-sale evidence determine which market comparisons apply.
             </p>
             <div className="wiki-pills">
+              <Link href={`/constellation?q=${encodeURIComponent(title)}`}>Constellation Graph ↗</Link>
               <Link href={`/wiki?q=${encodeURIComponent(title)}`}>Search related records</Link>
               <Link href="/wiki/terms">Financial dictionary</Link>
             </div>

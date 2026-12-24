@@ -1,5 +1,20 @@
 import { NextResponse } from "next/server";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { getComicById } from "@/lib/comics/queries";
+
+function normalizeSeriesName(raw: string): string {
+  return raw
+    .replace(/\s*\(\d{4}(?:[-–]\d{4})?\)\s*$/g, "")
+    .replace(/\s+Vol\.?\s*\d+\s*$/i, "")
+    .trim();
+}
+
+function normalizeIssueVariants(raw: string): string[] {
+  const clean = raw.trim().replace(/^#/, "");
+  if (!clean) return [];
+  const noLeadingZeros = clean.replace(/^0+/, "") || "0";
+  return Array.from(new Set([clean, noLeadingZeros]));
+}
 
 export const dynamic = "force-dynamic";
 
@@ -131,29 +146,97 @@ export async function GET(request: Request) {
         assetMatch as Record<string, unknown>,
         "Resolved via market_asset_id fallback."
       );
-    } else if (qSeries && qIssueNumber) {
-      // Fallback 2: match by (series, issue_number, publication_year)
-      let query = supabase
-        .from("panel_profits_scarcity_roi_mv5")
-        .select("*")
-        .ilike("series", qSeries)
-        .eq("issue_number", qIssueNumber);
-      if (qPubYear > 0) {
-        query = query.gte("publication_year", qPubYear - 1).lte("publication_year", qPubYear + 1);
+    } else {
+      // Fallback 2: resolve ticker / slug via getComicById if series/issueNumber weren't passed or ID is a ticker
+      let targetSeries = qSeries;
+      let targetIssueNumber = qIssueNumber;
+      let targetPubYear = qPubYear;
+      let resolvedCanonicalId: string | null = null;
+
+      if (!targetSeries || !targetIssueNumber || !/^(pc_)?\d+$/.test(rawIssueId)) {
+        const comic = await getComicById(rawIssueId).catch(() => null);
+        if (comic) {
+          resolvedCanonicalId = String(comic.id || "");
+          if (!targetSeries && comic.series) targetSeries = String(comic.series);
+          if (!targetIssueNumber && comic.issue_number) {
+            targetIssueNumber = String(comic.issue_number).replace(/^#/, "");
+          }
+          if (!targetPubYear && comic.publication_year) {
+            targetPubYear = Number(comic.publication_year);
+          }
+        }
       }
-      const { data: seriesMatches } = await query
-        .order("effective_cgc_total", { ascending: false, nullsFirst: false })
-        .limit(5);
 
-      const bestMatch =
-        (seriesMatches || []).find((r) => r.edition_scope === "DIRECT") ||
-        (seriesMatches || [])[0];
+      if (resolvedCanonicalId && resolvedCanonicalId !== cleanId) {
+        const { data: canonicalMv } = await supabase
+          .from("panel_profits_scarcity_roi_mv5")
+          .select("*")
+          .eq("issue_id", resolvedCanonicalId.replace(/^pc_/, ""))
+          .maybeSingle();
+        if (canonicalMv) {
+          await hydrateFromMvRow(
+            canonicalMv as Record<string, unknown>,
+            "Resolved via canonical ticker lookup."
+          );
+        }
+      }
 
-      if (bestMatch) {
-        await hydrateFromMvRow(
-          bestMatch as Record<string, unknown>,
-          "Resolved via (series, issue_number, publication_year) fallback."
+      // Fallback 3: match by normalized (series, issue_number, publication_year)
+      if (!summary && targetSeries && targetIssueNumber) {
+        const cleanSeries = normalizeSeriesName(targetSeries);
+        const issueCandidates = normalizeIssueVariants(targetIssueNumber);
+        const seriesCandidates = Array.from(
+          new Set([
+            cleanSeries,
+            cleanSeries.replace(/^The\s+/i, "").trim(),
+          ].filter(Boolean))
         );
+
+        let bestMatch: Record<string, unknown> | null = null;
+        for (const sCandidate of seriesCandidates) {
+          if (bestMatch) break;
+          let query = supabase
+            .from("panel_profits_scarcity_roi_mv5")
+            .select("*")
+            .ilike("series", sCandidate)
+            .in("issue_number", issueCandidates);
+          if (targetPubYear > 0) {
+            query = query
+              .gte("publication_year", targetPubYear - 1)
+              .lte("publication_year", targetPubYear + 1);
+          }
+          const { data: seriesMatches } = await query
+            .order("effective_cgc_total", { ascending: false, nullsFirst: false })
+            .limit(5);
+          if (seriesMatches && seriesMatches.length > 0) {
+            bestMatch =
+              (seriesMatches.find((r) => r.edition_scope === "DIRECT") as Record<string, unknown>) ||
+              (seriesMatches[0] as Record<string, unknown>);
+          }
+        }
+
+        // Broaden without year filter if year-window missed
+        if (!bestMatch && targetPubYear > 0) {
+          const { data: broadMatches } = await supabase
+            .from("panel_profits_scarcity_roi_mv5")
+            .select("*")
+            .ilike("series", cleanSeries)
+            .in("issue_number", issueCandidates)
+            .order("effective_cgc_total", { ascending: false, nullsFirst: false })
+            .limit(5);
+          if (broadMatches && broadMatches.length > 0) {
+            bestMatch =
+              (broadMatches.find((r) => r.edition_scope === "DIRECT") as Record<string, unknown>) ||
+              (broadMatches[0] as Record<string, unknown>);
+          }
+        }
+
+        if (bestMatch) {
+          await hydrateFromMvRow(
+            bestMatch,
+            "Resolved via (series, issue_number, publication_year) fallback."
+          );
+        }
       }
     }
   }

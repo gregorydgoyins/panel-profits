@@ -979,8 +979,19 @@ export default async function StorySummaryCard({
           </a>
           {summary.license ? ` · ${summary.license}` : ""}
         </div>
-        <div className="font-mono text-cyan-400/80">
-          PANEL PROFITS WIKI
+        <div className="flex flex-wrap items-center gap-3 font-mono">
+          <Link
+            href={`/constellation?q=${encodeURIComponent(series)}`}
+            className="text-purple-300 hover:text-purple-200 underline underline-offset-2"
+          >
+            Explore Constellation ↗
+          </Link>
+          <Link
+            href={`/wiki?q=${encodeURIComponent(series)}`}
+            className="text-cyan-400/90 hover:text-cyan-300 underline underline-offset-2"
+          >
+            PANEL PROFITS WIKI ↗
+          </Link>
         </div>
       </div>
     </section>

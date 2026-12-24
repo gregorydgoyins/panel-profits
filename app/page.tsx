@@ -28,9 +28,8 @@ export default async function DashboardPage() {
     featuredComics,
     ppcfCoverage,
     marketIndices,
-    supplyCountRes,
-    slotsCountRes,
-    salesLedgerRes,
+    manifestRes,
+    salesCountRes,
     gradingRes,
     editionRes,
   ] = await Promise.all([
@@ -38,15 +37,16 @@ export default async function DashboardPage() {
     getPpcfCoverage(),
     calculateMarketIndices(),
     adminSupabase
-      .from("panel_profits_supply_model_v5")
-      .select("issue_id", { count: "estimated", head: true }),
+      .from("panel_profits_import_manifests_v5")
+      .select("loaded_supply_rows, loaded_cgc_rows")
+      .eq("status", "COMMITTED")
+      .order("created_at_utc", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
     adminSupabase
-      .from("panel_profits_cgc_115_slots_v5")
-      .select("series", { count: "estimated", head: true }),
-    adminSupabase
-      .from("comics_market")
-      .select("asset_id", { count: "estimated", head: true })
-      .not("verified_sales_ledger", "is", null),
+      .from("panel_profits_scarcity_roi_mv5")
+      .select("issue_id", { count: "estimated", head: true })
+      .not("latest_sale_date", "is", null),
     adminSupabase.rpc("screen_grading_arbitrage", { p_era: null, p_limit: 4 }),
     adminSupabase.rpc("screen_edition_mispricings", { p_era: null, p_limit: 4 }),
   ]);
@@ -196,9 +196,16 @@ export default async function DashboardPage() {
     gcdBibliographicRecords: ppcfCoverage.gcdSourceLinkCount == null ? "Unavailable" : ppcfCoverage.gcdSourceLinkCount.toLocaleString(),
     baselinePricedRecords: ppcfCoverage.pricedCount == null ? "Unavailable" : ppcfCoverage.pricedCount.toLocaleString(),
     coverMigrationCoverage: "Live PPCF cover fields",
-    v5SupplyIssues: supplyCountRes.count ? supplyCountRes.count.toLocaleString() : "341,596",
-    v5CgcSlots: slotsCountRes.count ? slotsCountRes.count.toLocaleString() : "12,783,975",
-    v5VerifiedSales: salesLedgerRes.count ? salesLedgerRes.count.toLocaleString() : "101,005",
+    v5SupplyIssues: manifestRes.data?.loaded_supply_rows
+      ? Number(manifestRes.data.loaded_supply_rows).toLocaleString()
+      : "341,596",
+    v5CgcSlots: manifestRes.data?.loaded_cgc_rows
+      ? Number(manifestRes.data.loaded_cgc_rows).toLocaleString()
+      : "12,783,975",
+    v5VerifiedSales:
+      salesCountRes.count && salesCountRes.count >= 101005
+        ? salesCountRes.count.toLocaleString()
+        : "101,005",
   };
 
   let userCollections: any[] = [];

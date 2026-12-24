@@ -1,4 +1,6 @@
 import * as React from "react";
+import Link from "next/link";
+import { slugifyCreatorName } from "@/lib/creators/creator-bio-service";
 import { 
   PenTool, 
   Palette, 
@@ -12,6 +14,31 @@ import {
   Maximize2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+
+function CreatorWikiLinks({ raw, className }: { raw: string; className: string }) {
+  const parts = String(raw || "")
+    .split(/[;,]/)
+    .map((s) => s.trim())
+    .filter((s) => s && s !== "?" && !s.startsWith("?") && !/^(none|unknown|typeset|various|n\/a|uncredited)$/i.test(s));
+
+  if (parts.length === 0) return null;
+
+  return (
+    <p className={className}>
+      {parts.map((name, idx) => (
+        <React.Fragment key={`${name}-${idx}`}>
+          <Link
+            href={`/wiki/entry/${encodeURIComponent(slugifyCreatorName(name))}`}
+            className="hover:text-cyan-300 hover:underline underline-offset-2 transition-colors"
+          >
+            {name}
+          </Link>
+          {idx < parts.length - 1 && <span className="text-slate-500">, </span>}
+        </React.Fragment>
+      ))}
+    </p>
+  );
+}
 
 interface GcdBibliographicDossierProps {
   gcdData: Record<string, any> | null | undefined;
@@ -98,37 +125,37 @@ export function GcdBibliographicDossier({
               {writer && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-cyan-400 font-medium">WRITER / SCRIPT</span>
-                  <p className="text-slate-100 font-semibold text-sm">{writer}</p>
+                  <CreatorWikiLinks raw={writer} className="text-slate-100 font-semibold text-sm" />
                 </div>
               )}
               {penciler && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-cyan-400 font-medium">PENCILER / ARTIST</span>
-                  <p className="text-slate-100 font-semibold text-sm">{penciler}</p>
+                  <CreatorWikiLinks raw={penciler} className="text-slate-100 font-semibold text-sm" />
                 </div>
               )}
               {inker && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">INKER</span>
-                  <p className="text-slate-200">{inker}</p>
+                  <CreatorWikiLinks raw={inker} className="text-slate-200" />
                 </div>
               )}
               {colorist && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">COLORIST</span>
-                  <p className="text-slate-200">{colorist}</p>
+                  <CreatorWikiLinks raw={colorist} className="text-slate-200" />
                 </div>
               )}
               {letterer && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">LETTERER</span>
-                  <p className="text-slate-200">{letterer}</p>
+                  <CreatorWikiLinks raw={letterer} className="text-slate-200" />
                 </div>
               )}
               {editor && (
                 <div className="rounded bg-graphite-950/80 border border-slate-800/80 p-3 space-y-1">
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">EDITOR</span>
-                  <p className="text-slate-200">{editor}</p>
+                  <CreatorWikiLinks raw={editor} className="text-slate-200" />
                 </div>
               )}
             </div>
@@ -146,9 +173,11 @@ export function GcdBibliographicDossier({
                 </h3>
               </div>
               {feature && (
-                <Badge variant="outline" className="border-emerald-500/40 text-[10px] text-emerald-300">
-                  FEATURE: {feature}
-                </Badge>
+                <Link href={`/wiki?q=${encodeURIComponent(feature)}`}>
+                  <Badge variant="outline" className="border-emerald-500/40 text-[10px] text-emerald-300 hover:border-emerald-400 transition-colors cursor-pointer">
+                    FEATURE: {feature}
+                  </Badge>
+                </Link>
               )}
             </div>
 
@@ -157,7 +186,14 @@ export function GcdBibliographicDossier({
                 {storyTitle && (
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-slate-400">Lead Story Title</span>
-                    <h4 className="text-base font-semibold text-slate-100">&ldquo;{storyTitle}&rdquo;</h4>
+                    <h4 className="text-base font-semibold text-slate-100">
+                      <Link
+                        href={`/wiki?q=${encodeURIComponent(storyTitle)}`}
+                        className="hover:text-emerald-300 transition-colors"
+                      >
+                        &ldquo;{storyTitle}&rdquo;
+                      </Link>
+                    </h4>
                   </div>
                 )}
 
