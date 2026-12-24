@@ -119,16 +119,24 @@ export function MarketBarometerBar({ indices = [] }: MarketBarometerBarProps) {
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800/70 flex items-baseline justify-between font-mono">
+              <div className="mt-4 pt-3 border-t border-slate-800/70 flex items-baseline justify-between font-mono tabular-nums">
                 <div>
                   <span className="text-[9px] text-slate-500 uppercase block tracking-wider">
                     Index Level
                   </span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-xl font-bold text-slate-100">
-                      {baro.value != null ? baro.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"}
-                    </span>
-                    {baro.value != null && <span className="text-[10px] text-slate-500 font-normal">pts</span>}
+                    {baro.value != null ? (
+                      <>
+                        <span className="text-xl font-bold text-slate-100">
+                          {baro.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                        <span className="text-[10px] text-slate-500 font-normal">pts</span>
+                      </>
+                    ) : (
+                      <span className="text-xs font-medium text-slate-400">
+                        {baro.code === "GC-CPI" ? "Syncing Wed" : "Awaiting Tick"}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -142,7 +150,7 @@ export function MarketBarometerBar({ indices = [] }: MarketBarometerBarProps) {
                       <span>{isPositive ? "+" : ""}{baro.changePercent.toFixed(2)}%</span>
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-600">—</span>
+                    <span className="text-[10px] text-slate-500">Standby</span>
                   )}
                 </div>
               </div>

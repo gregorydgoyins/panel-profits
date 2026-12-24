@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { SupplyTearSheet } from "@/components/SupplyTearSheet";
+import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
 import {
   Award,
   BarChart2,
-  BookOpen,
   Eye,
   Flame,
   Layers,
@@ -150,17 +150,12 @@ function CoverCell({
         href={`/comics/${issueId}#supply-tear-sheet`}
         className="flex items-center gap-3 group"
       >
-        {coverUrl ? (
-          <img
-            src={coverUrl}
-            alt={`${series} #${issueNumber}`}
-            className="h-11 w-8 rounded border border-slate-700 object-cover shrink-0"
-          />
-        ) : (
-          <div className="flex h-11 w-8 shrink-0 items-center justify-center rounded border border-slate-800 bg-[#121622]">
-            <BookOpen className="h-3.5 w-3.5 text-slate-600" />
-          </div>
-        )}
+        <IssueCoverThumb
+          coverUrl={coverUrl}
+          series={series}
+          issueNumber={issueNumber}
+          sizeClass="h-11 w-8"
+        />
         <span className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
           {series} #{issueNumber}{" "}
           <span className="text-slate-400 font-normal">({publicationYear})</span>

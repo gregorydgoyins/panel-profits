@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Flame, Layers, Radar, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Flame, Radar, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
 
 export interface SpotlightGradingItem {
   issue_id: string;
@@ -97,19 +98,11 @@ export function SupplySpotlightSection({
                 href={`/comics/${item.issue_id}`}
                 className="flex items-center gap-3 rounded-lg border border-slate-800 bg-[#0F121C] p-3 hover:border-emerald-500/50 transition-colors group"
               >
-                <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-slate-900 border border-slate-800">
-                  {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
-                      alt={`${item.series} #${item.issue_number}`}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[9px] text-slate-600 font-mono">
-                      NO IMG
-                    </div>
-                  )}
-                </div>
+                <IssueCoverThumb
+                  coverUrl={item.cover_url}
+                  series={item.series}
+                  issueNumber={item.issue_number}
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="truncate text-sm font-medium text-slate-100 group-hover:text-emerald-300 transition-colors">
@@ -175,19 +168,11 @@ export function SupplySpotlightSection({
                 href={`/comics/${item.variant_issue_id}`}
                 className="flex items-center gap-3 rounded-lg border border-slate-800 bg-[#0F121C] p-3 hover:border-amber-500/50 transition-colors group"
               >
-                <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-slate-900 border border-slate-800">
-                  {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
-                      alt={`${item.series} #${item.issue_number}`}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[9px] text-slate-600 font-mono">
-                      NO IMG
-                    </div>
-                  )}
-                </div>
+                <IssueCoverThumb
+                  coverUrl={item.cover_url}
+                  series={item.series}
+                  issueNumber={item.issue_number}
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="truncate text-sm font-medium text-slate-100 group-hover:text-amber-300 transition-colors">

@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Flame, Radar, Search, ShieldAlert } from "lucide-react";
+import { Flame, Radar, Search, ShieldAlert } from "lucide-react";
+import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
 
 type PresetKey = "under25" | "copper_newsstand" | "low_yield_modern";
 
@@ -159,17 +160,12 @@ export default function BinRadarPage() {
               >
                 <div className="flex items-start gap-3">
                   <Link href={`/comics/${r.issue_id}#supply-tear-sheet`} className="shrink-0">
-                    {r.cover_url ? (
-                      <img
-                        src={r.cover_url}
-                        alt={`${r.series} #${r.issue_number}`}
-                        className="h-16 w-12 rounded border border-slate-700 object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-12 items-center justify-center rounded border border-slate-800 bg-[#121622]">
-                        <BookOpen className="h-4 w-4 text-slate-600" />
-                      </div>
-                    )}
+                    <IssueCoverThumb
+                      coverUrl={r.cover_url}
+                      series={r.series}
+                      issueNumber={r.issue_number}
+                      sizeClass="h-16 w-12"
+                    />
                   </Link>
 
                   <div className="flex-1 min-w-0">

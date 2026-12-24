@@ -426,7 +426,19 @@ export async function getCleanNewsIntelligence(limit = 32): Promise<CleanNewsInt
  * Rows come straight from the database. When none qualify the grid is empty.
  */
 async function fetchFeaturedUniverseComicsRaw(limit = 18): Promise<ComicRecord[]> {
-  return getFeaturedComics(Math.min(Math.max(limit, 1), 18));
+  const safeLimit = Math.min(Math.max(limit, 1), 18);
+  const rows = await getFeaturedComics(Math.min(safeLimit * 2, 36));
+  const seen = new Set<string>();
+  const deduped: ComicRecord[] = [];
+  for (const row of rows) {
+    const issueNorm = String(row.issue_number || "").replace(/^#/, "").trim();
+    const key = `${String(row.series || "").toLowerCase().trim()}#${issueNorm}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(row);
+    if (deduped.length >= safeLimit) break;
+  }
+  return deduped;
 }
 
 

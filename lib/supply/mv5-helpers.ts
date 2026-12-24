@@ -170,7 +170,7 @@ const CE70_BY_SERIES_ISSUE: Map<string, string> = (() => {
 })();
 
 export async function attachEquityTickers<
-  T extends { series?: string; issue_number?: string }
+  T extends { issue_id?: string; variant_issue_id?: string; series?: string; issue_number?: string; cover_url?: string | null }
 >(rows: T[]): Promise<Array<T & { equity_ticker: string | null }>> {
   const sovereignMap = new Map<string, string>();
   try {
@@ -185,11 +185,41 @@ export async function attachEquityTickers<
     // Non-blocking fallback to CE70 map
   }
 
+  // Enrich missing cover_url values from comics_market by asset_id
+  const missingCoverIds = rows
+    .filter((r) => !r.cover_url)
+    .map((r) => String(r.issue_id || r.variant_issue_id || "").trim())
+    .filter(Boolean);
+  const coverMap = new Map<string, string>();
+  if (missingCoverIds.length > 0) {
+    try {
+      const sb = createAdminServerClient();
+      const { data: cmRows } = await sb
+        .from("comics_market")
+        .select("asset_id, cover_url")
+        .in(
+          "asset_id",
+          missingCoverIds.flatMap((id) => [id, `pc_${id}`])
+        )
+        .not("cover_url", "is", null);
+      for (const cm of (cmRows || []) as { asset_id: string; cover_url: string | null }[]) {
+        if (cm.cover_url && cm.asset_id) {
+          coverMap.set(cm.asset_id, cm.cover_url);
+          coverMap.set(cm.asset_id.replace(/^pc_/, ""), cm.cover_url);
+        }
+      }
+    } catch {
+      // Non-blocking cover fallback
+    }
+  }
+
   return rows.map((r) => {
     const normIssue = String(r.issue_number || "").replace(/^#/, "").replace(/^0+/, "") || "0";
     const key = r.series ? `${r.series.toLowerCase().trim()}#${normIssue}` : "";
+    const rowId = String(r.issue_id || r.variant_issue_id || "").trim();
     return {
       ...r,
+      cover_url: r.cover_url || (rowId ? coverMap.get(rowId) : null) || null,
       equity_ticker:
         (key ? sovereignMap.get(key) || CE70_BY_SERIES_ISSUE.get(key) : null) ?? null,
     };
