@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight, Database, Search } from "lucide-react";
+import { ArrowUpRight, Database, Layers, Search } from "lucide-react";
 import { getMarketIntelligence } from "@/lib/dashboard/queries";
 import { getFirms } from "@/lib/panel-profits/queries";
+import { createAdminServerClient } from "@/lib/supabase/admin";
 
 export const revalidate = 300;
 
@@ -13,8 +14,37 @@ export const metadata: Metadata = {
 };
 
 export default async function ResearchPage() {
-  const [assets, rawFirms] = await Promise.all([getMarketIntelligence(30), getFirms()]);
+  const adminDb = createAdminServerClient();
+  const [assets, rawFirms, manifestRes, indexRes] = await Promise.all([
+    getMarketIntelligence(30),
+    getFirms(),
+    adminDb
+      .from("panel_profits_import_manifests_v5")
+      .select("loaded_supply_rows, loaded_cgc_rows")
+      .eq("status", "COMMITTED")
+      .order("created_at_utc", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    adminDb.rpc("screen_cross_era_index", { p_era: null, p_limit: 4 }),
+  ]);
   const firms = rawFirms.filter(Boolean);
+  const supplyCount = manifestRes.data?.loaded_supply_rows
+    ? Number(manifestRes.data.loaded_supply_rows).toLocaleString()
+    : "341,596";
+  const cgcSlotCount = manifestRes.data?.loaded_cgc_rows
+    ? Number(manifestRes.data.loaded_cgc_rows).toLocaleString()
+    : "12,783,975";
+  const topScarcityIndex = Array.isArray(indexRes.data)
+    ? (indexRes.data as Array<{
+        issue_id: string;
+        series: string;
+        issue_number: string;
+        publication_year: number;
+        era_name: string;
+        edition_theoretical_98_pool: number | null;
+        avg_cgc_98_price: number | null;
+      }>)
+    : [];
 
   return (
     <div className="relative min-h-screen text-[#e0e6ed] font-sans antialiased selection:bg-sky-500 selection:text-black">
@@ -54,8 +84,84 @@ export default async function ResearchPage() {
           >
             Supply Screeners ↗
           </Link>
+          <Link
+            href="/bin-radar"
+            className="rounded border border-slate-700 bg-slate-900/80 px-3 py-1 text-xs font-mono text-slate-200 hover:border-emerald-500/50"
+          >
+            Bin Radar ↗
+          </Link>
+          <Link
+            href="/portfolio-audit"
+            className="rounded border border-slate-700 bg-slate-900/80 px-3 py-1 text-xs font-mono text-purple-300 hover:border-purple-500/50"
+          >
+            Portfolio Audit ↗
+          </Link>
+          <Link
+            href="/book"
+            className="rounded border border-slate-700 bg-slate-900/80 px-3 py-1 text-xs font-mono text-amber-200 hover:border-amber-500/50"
+          >
+            4-Volume Book ↗
+          </Link>
+          <Link
+            href="/podcasts"
+            className="rounded border border-slate-700 bg-slate-900/80 px-3 py-1 text-xs font-mono text-sky-300 hover:border-sky-500/50"
+          >
+            Podcasts ↗
+          </Link>
         </div>
       </header>
+
+      {/* Live v5 Supply & CGC Census Warehouse Telemetry */}
+      <section className="mt-8 rounded-xl border border-emerald-500/30 bg-[#080C14] p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-emerald-400" />
+            <h2 className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-300">
+              Live v5 Supply &amp; CGC Census Warehouse
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs font-mono tabular-nums">
+            <span className="text-slate-300">
+              Modeled Issues: <strong className="text-emerald-300">{supplyCount}</strong>
+            </span>
+            <span className="text-slate-300">
+              115-Slot CGC Cells: <strong className="text-cyan-300">{cgcSlotCount}</strong>
+            </span>
+          </div>
+        </div>
+        {topScarcityIndex.length > 0 && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {topScarcityIndex.map((row) => (
+              <Link
+                key={row.issue_id}
+                href={`/comics/${row.issue_id}#supply-tear-sheet`}
+                className="rounded border border-slate-800 bg-[#0B101C] p-3 hover:border-emerald-500/50 transition-colors"
+              >
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                  <span>{row.era_name}</span>
+                  <span>{row.publication_year}</span>
+                </div>
+                <p className="mt-1 text-xs font-semibold text-white truncate">
+                  {row.series} #{row.issue_number}
+                </p>
+                <div className="mt-2 flex items-center justify-between text-[11px] font-mono tabular-nums">
+                  <span className="text-cyan-300">
+                    9.8 Pool:{" "}
+                    {row.edition_theoretical_98_pool != null
+                      ? row.edition_theoretical_98_pool.toLocaleString()
+                      : "—"}
+                  </span>
+                  <span className="text-emerald-300">
+                    {row.avg_cgc_98_price != null
+                      ? `$${Number(row.avg_cgc_98_price).toLocaleString()}`
+                      : "—"}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Research Literature & Archives Hub */}
       <section className="mt-8 border-b border-slate-800 pb-8">

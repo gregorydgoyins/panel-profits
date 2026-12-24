@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FileText, GraduationCap, Download, ArrowLeft, BookOpen } from "lucide-react";
 import { RESEARCH_PAPERS_REGISTRY } from "@/lib/research/papers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export const metadata = {
   title: "White Papers // Research Terminal | Panel Profits",
@@ -39,14 +39,24 @@ export default function WhitePapersPage() {
             <h2 className="mt-2 text-xl font-semibold text-slate-100">{paper.title}</h2>
             <p className="mt-1 text-xs text-slate-400 font-mono">Authors: {paper.authors.join(", ")}</p>
             <p className="mt-3 text-sm text-slate-300 leading-relaxed">{paper.abstract}</p>
-            <div className="mt-5 flex items-center gap-4">
-              <a
-                href={paper.downloadUrl}
-                download
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider bg-sky-950/60 border border-sky-500/50 text-sky-300 hover:bg-sky-900/60 transition-colors"
-              >
-                <Download className="h-3.5 w-3.5" /> Download PDF White Paper
-              </a>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {paper.downloadUrl && (
+                <a
+                  href={paper.downloadUrl}
+                  download
+                  className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider bg-sky-950/60 border border-sky-500/50 text-sky-300 hover:bg-sky-900/60 transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download PDF White Paper
+                </a>
+              )}
+              {paper.readOnlineUrl && (
+                <Link
+                  href={paper.readOnlineUrl}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/60 transition-colors"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Read Full Quantitative Specification ↗
+                </Link>
+              )}
             </div>
           </article>
         ))}

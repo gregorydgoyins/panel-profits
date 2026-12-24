@@ -1,9 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Archive, ArrowUpRight, Newspaper } from "lucide-react";
 import { getNewsStories } from "@/lib/news/feed";
 import { shortNewsSource } from "@/lib/news/feed";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Historical Wire Archive // Research Terminal | Panel Profits",
+  description:
+    "Archived comic market news wire, studio catalyst reports, and historical research records.",
+};
 
 export default async function NewsArchivePage() {
   const stories = await getNewsStories(60, true);

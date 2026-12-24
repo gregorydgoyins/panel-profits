@@ -6,11 +6,36 @@ export interface ResearchPaper {
   publicationDate: string;
   institution: string;
   abstract: string;
-  downloadUrl: string;
+  downloadUrl: string | null;
+  readOnlineUrl?: string;
   doiOrRef: string;
 }
 
 export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [
+  {
+    id: "wp-2026-v5-supply",
+    title: "Nine-Era Physical Supply Physics, Edition Channel Multipliers & Conditional EV Grading (B_max)",
+    category: "white-paper",
+    authors: ["Gregory D. Goyins", "Panel Profits Quantitative Research Group"],
+    publicationDate: "2026-12-23",
+    institution: "Panel Profits / Comic Book Stock Exchange",
+    abstract: "Empirical specification of the closed-form two-stage attrition identity S_total,e = (1 - R_e) × (1 - D_e) across 341,596 cataloged comic issues, edition channel multipliers (Direct Market, US Newsstand, CPV 4.9%, Mark Jewelers 1.5%, Whitman 2.5%), and Near-Mint+ conditional EV grading simulation with Show & Bin Radar B_max thresholds.",
+    downloadUrl: null,
+    readOnlineUrl: "/methodology",
+    doiOrRef: "PP-V5-SUPPLY-2026"
+  },
+  {
+    id: "sp-2026-v5-census",
+    title: "115-Slot CGC Census Decomposition & Latent Ungraded 9.8 Pool Bounds Across Nine Publishing Eras",
+    category: "scholarly-paper",
+    authors: ["Gregory D. Goyins", "Panel Profits Quantitative Research Group"],
+    publicationDate: "2026-12-23",
+    institution: "Panel Profits Quantitative Research Group",
+    abstract: "Formalizes the 23-grade × 5-label (115-slot) census matrix across 12,783,975 CGC cells, separating Universal Blue slabs from Signature Series, Qualified, Restored, and Conserved labels to derive empirical 9.8 grade yield and lower-bound ungraded latent supply L_9.8 = max(0, P_9.8 - C_9.8) under SHA-256 epistemic provenance.",
+    downloadUrl: null,
+    readOnlineUrl: "/methodology",
+    doiOrRef: "PP-V5-CENSUS-2026"
+  },
   // --- 21 METRICS & QUANTITATIVE COMIC FINANCIAL PAPERS (ZERO MYTHOLOGY) ---
   {
     id: "wp-2026-21m",
