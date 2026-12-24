@@ -8,6 +8,7 @@ import { resolveBaselinePrice } from "@/lib/pricing/baseline";
 import { toggleWatchlistAction } from "@/lib/account/actions";
 import { ComicCover } from "@/components/comics/comic-cover";
 import { Button } from "@/components/ui/button";
+import { formatIssueNumber } from "@/lib/comics/display";
 import { Bookmark, ExternalLink, Loader2, Trash2 } from "lucide-react";
 
 interface WatchlistCardProps {
@@ -25,7 +26,7 @@ export function WatchlistCard({ item, v5Supply }: WatchlistCardProps) {
 
   const series = ppcf?.series_name || comic?.series || "Unknown Series";
   const issueNumber = ppcf?.issue_number || comic?.issue_number || "";
-  const issue = issueNumber ? `#${issueNumber}` : "";
+  const issue = formatIssueNumber(issueNumber);
   const publisher = comic?.publisher || "Unknown Publisher";
   const year = comic?.publication_year;
   const variant = comic?.cover_variant || comic?.direct_or_variant;

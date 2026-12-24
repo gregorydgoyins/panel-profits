@@ -7,6 +7,7 @@ import { formatComicEquityTicker } from "@/lib/equity/ticker-formatting";
 import { getVerifiedEquityByIdOrTicker } from "@/lib/equity/verified-equities-service";
 import { resolveComicBaseRecord } from "@/lib/comics/comicbase-service";
 import { resolveAuthoritativePublisher } from "@/lib/comics/publisher-authority";
+import { formatSeriesIssue, isCollectedEditionRecord } from "@/lib/comics/display";
 import benchmarksJson from "@/lib/pricing/pricecharting-cgc-benchmarks.json";
 import { parseComicSlug, getSeriesFromTicker, getVolumeYearFilter } from "@/lib/equity/slug";
 import seededEquitiesData from "@/lib/equity/seeded-equities.json";
@@ -20,7 +21,8 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
 
   let query = supabase
     .from("pp_comics")
-    .select("*");
+    .select("*")
+    .not("issue_number", "is", null);
 
   const hasSearch = Boolean(params.q && params.q.trim());
 
@@ -53,6 +55,7 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
     let exactQuery = supabase
       .from("pp_comics")
       .select("*")
+      .not("issue_number", "is", null)
       .eq("series", cleanQ);
     if (targetIssue) exactQuery = exactQuery.eq("issue_number", targetIssue);
     if (params.cursor && params.cursor.trim()) exactQuery = exactQuery.gt("id", params.cursor.trim());
@@ -60,8 +63,8 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
 
     const { data: exactRows, error: exactErr } = await exactQuery;
     if (!exactErr && exactRows && exactRows.length > 0) {
-      const items: ComicRecord[] = exactRows as ComicRecord[];
-      const hasMore = items.length > limit;
+      const items: ComicRecord[] = (exactRows as ComicRecord[]).filter((r) => !isCollectedEditionRecord(r));
+      const hasMore = exactRows.length > limit;
       const comics = (hasMore ? items.slice(0, limit) : items).map(finalizeComic);
       const nextCursor = hasMore && comics.length > 0 ? comics[comics.length - 1].id : null;
       return {
@@ -76,6 +79,7 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
     let ilikeQuery = supabase
       .from("pp_comics")
       .select("*")
+      .not("issue_number", "is", null)
       .ilike("series", `%${escaped}%`);
     if (targetIssue) ilikeQuery = ilikeQuery.eq("issue_number", targetIssue);
     if (params.cursor && params.cursor.trim()) ilikeQuery = ilikeQuery.gt("id", params.cursor.trim());
@@ -91,8 +95,8 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
       };
     }
 
-    const items: ComicRecord[] = ilikeRows as ComicRecord[];
-    const hasMore = items.length > limit;
+    const items: ComicRecord[] = (ilikeRows as ComicRecord[]).filter((r) => !isCollectedEditionRecord(r));
+    const hasMore = ilikeRows.length > limit;
     const comics = (hasMore ? items.slice(0, limit) : items).map(finalizeComic);
     const nextCursor = hasMore && comics.length > 0 ? comics[comics.length - 1].id : null;
     return {
@@ -136,8 +140,8 @@ async function getComicsUncached(params: ComicSearchParams): Promise<ComicQueryR
     };
   }
 
-  const items: ComicRecord[] = (data as ComicRecord[]) || [];
-  const hasMore = items.length > limit;
+  const items: ComicRecord[] = ((data as ComicRecord[]) || []).filter((r) => !isCollectedEditionRecord(r));
+  const hasMore = (data?.length ?? 0) > limit;
   const comics = (hasMore ? items.slice(0, limit) : items).map(finalizeComic);
   const nextCursor = hasMore && comics.length > 0 ? comics[comics.length - 1].id : null;
 
@@ -928,7 +932,10 @@ async function fetchFeaturedComicsRaw(limit = 12): Promise<ComicRecord[]> {
     // 0ms instant lookup from verified sovereign equities seed bundle
     const seededEquities = (await import("@/lib/equity/seeded-equities.json")).default as any[];
     if (seededEquities && seededEquities.length > 0) {
-      return seededEquities.slice(0, limit).map((item) => ({
+      return seededEquities
+        .filter((item) => !isCollectedEditionRecord(item))
+        .slice(0, limit)
+        .map((item) => ({
         id: item.canonicalIssueId || item.id,
         series: item.series,
         issue_number: item.issueNumber,
@@ -955,19 +962,22 @@ async function fetchFeaturedComicsRaw(limit = 12): Promise<ComicRecord[]> {
     const supabase = createAdminServerClient();
     const { data, error } = await supabase
       .from("rail_books")
-      .select("comics_id,series,issue_number,publisher,year,cover_url,cb_price")
+      .select("comics_id,series,issue_number,publisher,year,cover_url,cb_price,variant_label")
       .not("cover_url", "is", null)
+      .not("issue_number", "is", null)
       .not("cover_url", "like", "%526.jpg%")
       .not("cover_url", "like", "%files1.comics.org%")
       .order("cb_price", { ascending: false, nullsFirst: false })
       .limit(limit);
 
     if (!error && data && data.length > 0) {
-      return data.map((row) => ({
+      return data
+        .filter((row) => !isCollectedEditionRecord({ issue_number: row.issue_number, variant: row.variant_label, series: row.series }))
+        .map((row) => ({
         id: row.comics_id,
         series: row.series || "Comic",
         issue_number: row.issue_number || "1",
-        title: `${row.series} #${row.issue_number}`,
+        title: formatSeriesIssue(row.series || "Comic", row.issue_number),
         publication_year: row.year,
         publisher: row.publisher,
         baseline_grade_9_8_value: Number(row.cb_price) || 0,

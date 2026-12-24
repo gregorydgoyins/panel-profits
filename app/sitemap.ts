@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { isCollectedEditionRecord } from "@/lib/comics/display";
 
 export const revalidate = 86400;
 
@@ -129,7 +130,8 @@ export default async function sitemap(props: {
     offsets.map((start) =>
       supabase
         .from("panel_profits_supply_model_v5")
-        .select("issue_id, gross_printed")
+        .select("issue_id, gross_printed, issue_number, variant")
+        .not("issue_number", "is", null)
         .order("publication_year", { ascending: true })
         .order("issue_id", { ascending: true })
         .range(start, Math.min(start + PAGE_SIZE - 1, chunkEnd))
@@ -141,6 +143,7 @@ export default async function sitemap(props: {
       break;
     }
     for (const row of page.data) {
+      if (isCollectedEditionRecord(row)) continue;
       entries.push({
         url: `${baseUrl}/comics/${row.issue_id}`,
         changeFrequency: "weekly",

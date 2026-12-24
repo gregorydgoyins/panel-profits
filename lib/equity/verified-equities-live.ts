@@ -4,6 +4,7 @@ import { TICKER_TO_SERIES_MAP } from "./slug";
 import { formatComicEquityTicker } from "./ticker-formatting";
 import { resolveProductionAge } from "./ticker-utils";
 import { resolveAuthoritativePublisher } from "@/lib/comics/publisher-authority";
+import { formatSeriesIssue, isCollectedEditionRecord } from "@/lib/comics/display";
 
 // Catalog search against the Supabase `verified_equities` AND `pp_comics` tables.
 
@@ -169,6 +170,7 @@ export async function searchVerifiedEquitiesLive(
   );
 
   const applyVeFilters = (q: any) => {
+    q = q.not("issue_number", "is", null);
     if (cleanEra) {
       if (years) {
         if (years[0] != null) q = q.gte("publication_year", years[0]);
@@ -199,11 +201,12 @@ export async function searchVerifiedEquitiesLive(
       .order("fmv_usd", { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return (data ?? []) as VerifiedEquityRecord[];
+    return ((data ?? []) as VerifiedEquityRecord[]).filter((r) => !isCollectedEditionRecord(r));
   }
 
   const resultsMap = new Map<string, VerifiedEquityRecord>();
   const addVeRow = (r: VerifiedEquityRecord) => {
+    if (isCollectedEditionRecord(r)) return;
     const key = `${(r.series || "").toLowerCase().replace(/^the\s+/, "")}|${r.issue_number}|${r.publication_year || ""}|${r.variant || ""}`;
     if (!resultsMap.has(key)) {
       resultsMap.set(key, r);
@@ -240,7 +243,8 @@ export async function searchVerifiedEquitiesLive(
     const buildPpQuery = (exactSeries = false) => {
       let q = adminDb
         .from("pp_comics")
-        .select("id,series,title,issue_number,publication_year,variant,cover_url,pp_grade_9_8_price,raw,sales_volume");
+        .select("id,series,title,issue_number,publication_year,variant,cover_url,pp_grade_9_8_price,raw,sales_volume")
+        .not("issue_number", "is", null);
       if (parsed.seriesTerm) {
         const stripped = parsed.seriesTerm.replace(/^The\s+/i, "").trim();
         if (exactSeries) {
@@ -276,6 +280,7 @@ export async function searchVerifiedEquitiesLive(
     const ppRows = [...(exactRes.data || []), ...(broadRes.data || [])];
     if (ppRows.length > 0) {
       for (const row of ppRows as any[]) {
+        if (isCollectedEditionRecord(row)) continue;
         const fmv98 = Number(row.pp_grade_9_8_price || row["9.8"] || 0);
         const rawVal = Number(row.raw || 0);
         const fmv = fmv98 > 0 ? fmv98 : rawVal;
@@ -290,7 +295,7 @@ export async function searchVerifiedEquitiesLive(
           id: String(row.id),
           series: row.series,
           issue_number: String(row.issue_number),
-          title: row.title || `${row.series} #${row.issue_number}`,
+          title: row.title || formatSeriesIssue(row.series, row.issue_number),
           publication_year: row.publication_year,
           publisher: pub,
           fmv_usd: fmv,

@@ -6,6 +6,7 @@ import { addOrUpdateHoldingAction, removeHoldingAction } from "@/lib/account/act
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { X, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { formatSeriesIssue } from "@/lib/comics/display";
 
 interface EditHoldingModalProps {
   item: CollectionItem;
@@ -85,7 +86,7 @@ export function EditHoldingModal({ item, isOpen, onClose }: EditHoldingModalProp
 
         <h2 className="text-base font-light text-slate-100 mb-1">Edit Holding</h2>
         <p className="text-xs text-slate-400 mb-4 truncate">
-          {comic ? `${comic.series || "Comic"} #${comic.issue_number || ""}` : "Collection Item"}
+          {comic ? formatSeriesIssue(comic.series, comic.issue_number) : "Collection Item"}
         </p>
 
         {error && (

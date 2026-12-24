@@ -6,6 +6,7 @@ import { searchPpcfComics } from "@/lib/ppcf/queries";
 import { PpcfCard } from "@/components/ppcf/ppcf-card";
 import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
 import { batchLookupMv5Supply } from "@/lib/supply/mv5-helpers";
+import { formatIssueNumber, isCollectedEditionRecord } from "@/lib/comics/display";
 
 export const revalidate = 120;
 
@@ -38,16 +39,19 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
   const filterVariant = params.variant?.trim() || undefined;
 
   // 1. Fetch verified market issues from Supabase verified_equities + pp_comics
-  const verifiedComics = await searchVerifiedEquitiesLive(query, 48, {
+  const verifiedComics = (await searchVerifiedEquitiesLive(query, 48, {
     era: selectedEra,
     issue: filterIssue,
     publisher: filterPublisher,
     year: filterYear,
     variant: filterVariant,
-  });
+  })).filter((c) => !isCollectedEditionRecord(c));
 
   // 2. Fetch PPCF records when in archival mode or searching
-  const ppcfComics = currentView === "cbr" ? await searchPpcfComics(query, 48) : [];
+  const ppcfComics =
+    currentView === "cbr"
+      ? (await searchPpcfComics(query, 48)).filter((c) => !isCollectedEditionRecord(c))
+      : [];
 
   // 3. Batch-match v5 supply signals for displayed market issues
   const v5SupplyMap =
@@ -247,7 +251,7 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                         <IssueCoverThumb
                           coverUrl={comic.cover_url}
                           series={comic.series}
-                          issueNumber={String(comic.issue_number || "1")}
+                          issueNumber={formatIssueNumber(comic.issue_number, { prefix: false })}
                           sizeClass="h-full w-full"
                         />
 
@@ -272,7 +276,7 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                             {comic.series}
                           </h2>
                           <span className="text-xs font-mono text-cyan-400 shrink-0 font-medium">
-                            #{comic.issue_number}
+                            {formatIssueNumber(comic.issue_number)}
                           </span>
                         </div>
 

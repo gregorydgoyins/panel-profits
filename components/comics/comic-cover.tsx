@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { ImageOff, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatSeriesIssue } from "@/lib/comics/display";
 
 interface ComicCoverProps {
   coverUrl?: string | null;
@@ -96,7 +97,7 @@ export function ComicCover({
     >
       <Image
         src={resolvedUrl}
-        alt={`${series} #${issueNumber}`}
+        alt={formatSeriesIssue(series, issueNumber)}
         fill
         sizes={size === "sm" ? "80px" : size === "lg" ? "256px" : size === "full" ? "(max-width: 448px) 100vw, 448px" : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"}
         priority={priority}

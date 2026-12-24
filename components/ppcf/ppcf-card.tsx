@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PpcfComicRecord } from "@/lib/ppcf/queries";
+import { formatIssueNumber } from "@/lib/comics/display";
 
 export function PpcfCard({ comic }: { comic: PpcfComicRecord }) {
   return (
@@ -18,7 +19,9 @@ export function PpcfCard({ comic }: { comic: PpcfComicRecord }) {
         </div>
         <h2 className="mt-3 text-sm font-medium leading-snug text-slate-100 group-hover:text-cyan-100 transition-colors">
           {comic.series_name || "Untitled Series"}{" "}
-          <span className="text-slate-400">#{comic.issue_number || "?"}</span>
+          {formatIssueNumber(comic.issue_number) && (
+            <span className="text-slate-400">{formatIssueNumber(comic.issue_number)}</span>
+          )}
         </h2>
         <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
           {comic.issue_title || comic.variant_name || "Canonical edition record"}

@@ -1,6 +1,7 @@
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import { createCachedQuery } from "@/lib/cache/wrapper";
 import { parseSmartComicSearch } from "@/lib/equity/verified-equities-live";
+import { isCollectedEditionRecord } from "@/lib/comics/display";
 
 export interface PpcfComicRecord {
   ppcf_id: string;
@@ -26,6 +27,7 @@ async function searchPpcfComicsUncached(queryText = "", limit = 24): Promise<Ppc
     let query = db
       .from("ppcf_fast_wiki_read_model")
       .select("ppcf_id,gcd_issue_id,series_name,issue_number,publication_date,barcode,isbn,issue_title,variant_name,edition_fingerprint,cover_url,cover_storage_path,cover_source,cover_verified_at,identity_status")
+      .not("issue_number", "is", null)
       .order("ppcf_id", { ascending: true })
       .limit(Math.min(Math.max(limit, 1), 100));
 
@@ -53,7 +55,7 @@ async function searchPpcfComicsUncached(queryText = "", limit = 24): Promise<Ppc
       console.warn("Failed to query PPCF catalog:", error.message);
       return [];
     }
-    return (data || []) as PpcfComicRecord[];
+    return ((data || []) as PpcfComicRecord[]).filter((r) => !isCollectedEditionRecord(r));
   } catch (err) {
     console.warn("Unexpected error querying PPCF catalog:", err);
     return [];

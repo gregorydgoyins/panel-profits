@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
 import { Bell, CheckCircle2, Trash2 } from "lucide-react";
+import { formatSeriesIssue } from "@/lib/comics/display";
 
 interface WatchlistDbRow {
   id: string;
@@ -124,7 +125,7 @@ export function TargetPriceWatchlist({ userId }: { userId: string }) {
                     <td className="px-3 py-2.5 font-semibold text-white">
                       <Link href={`/comics/${r.issue_id}`} className="hover:text-cyan-300">
                         {r.mv
-                          ? `${r.mv.series} #${r.mv.issue_number} (${r.mv.publication_year})`
+                          ? `${formatSeriesIssue(r.mv.series, r.mv.issue_number)} (${r.mv.publication_year})`
                           : `Issue ${r.issue_id}`}
                       </Link>
                     </td>

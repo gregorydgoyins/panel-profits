@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Edit3, ExternalLink, TrendingUp, TrendingDown, Layers, ShieldCheck } from "lucide-react";
 import { SubmitGradingModal } from "./submit-grading-modal";
+import { formatIssueNumber } from "@/lib/comics/display";
 
 interface HoldingCardProps {
   item: CollectionItem;
@@ -26,7 +27,7 @@ export function HoldingCard({ item, v5Supply }: HoldingCardProps) {
 
   const series = ppcf?.series_name || comic?.series || "Unknown Series";
   const issueNumber = ppcf?.issue_number || comic?.issue_number || "";
-  const issue = issueNumber ? `#${issueNumber}` : "";
+  const issue = formatIssueNumber(issueNumber);
   const publisher = comic?.publisher || "Unknown Publisher";
   const year = comic?.publication_year;
   const variant = comic?.cover_variant || comic?.direct_or_variant;

@@ -8,6 +8,7 @@ import {
   type TimelinePoint,
 } from "@/components/PriceTimelineChart";
 import { WatchlistButton } from "@/components/WatchlistButton";
+import { formatSeriesIssue } from "@/lib/comics/display";
 import {
   Activity,
   AlertTriangle,
@@ -380,7 +381,7 @@ export function SupplyTearSheet({
           {coverUrl ? (
             <img
               src={coverUrl}
-              alt={`${summary.series} #${summary.issue_number}`}
+              alt={formatSeriesIssue(summary.series, summary.issue_number)}
               className="h-28 w-20 rounded-lg border border-slate-700 object-cover shrink-0 shadow-md"
             />
           ) : (

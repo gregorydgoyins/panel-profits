@@ -5,6 +5,7 @@ import { resolveComicPricing, resolveBaselinePrice } from "@/lib/pricing/baselin
 import { getComicCoverEvidenceByIds } from "@/lib/comics/covers";
 import { createCachedQuery } from "@/lib/cache/wrapper";
 import { getFeaturedComics } from "@/lib/comics/queries";
+import { isCollectedEditionRecord } from "@/lib/comics/display";
 
 export interface MarketUniverseMetrics {
   totalAuthoritativeComics: string;
@@ -179,7 +180,8 @@ async function fetchIntelligenceRailComicsRaw(limit = 12): Promise<IntelligenceR
     const cleanDb = createCleanReadOnlyServerClient();
     const { data, error } = await cleanDb
       .from("pp_comics")
-      .select("id,series,title,issue_number,publication_year,cover_url")
+      .select("id,series,title,issue_number,variant,publication_year,cover_url")
+      .not("issue_number", "is", null)
       .order("id", { ascending: true })
       .limit(Math.min(Math.max(limit * 8, 8), 96));
 
@@ -188,7 +190,7 @@ async function fetchIntelligenceRailComicsRaw(limit = 12): Promise<IntelligenceR
       return [];
     }
 
-    return data.filter((item) => item.cover_url).slice(0, limit).map((item) => ({
+    return data.filter((item) => item.cover_url && !isCollectedEditionRecord(item)).slice(0, limit).map((item) => ({
       id: item.id,
       href: `/comics/${item.id}`,
       series: item.series || "Unknown series",
@@ -256,8 +258,9 @@ async function fetchValuationRailComicsRaw(limit = 12): Promise<ValuationRailIte
   try {
     const { data: comicRows, error: comicError } = await cleanDb
       .from("pp_comics")
-      .select("id, series, issue_number, publication_year, cover_url, pp_grade_9_8_price")
+      .select("id, series, title, issue_number, variant, publication_year, cover_url, pp_grade_9_8_price")
       .not("cover_url", "is", null)
+      .not("issue_number", "is", null)
       .order("pp_grade_9_8_price", { ascending: false, nullsFirst: false })
       .limit(Math.min(Math.max(limit * 6, 24), 200));
 
@@ -267,6 +270,7 @@ async function fetchValuationRailComicsRaw(limit = 12): Promise<ValuationRailIte
     }
 
     const priced = comicRows
+      .filter((row) => !isCollectedEditionRecord(row))
       .map((row) => ({ row, pricing: resolveBaselinePrice(row) }))
       .filter((entry) => entry.pricing.price !== null)
       .sort((a, b) => (b.pricing.price as number) - (a.pricing.price as number))
@@ -339,8 +343,9 @@ async function fetchCleanAssetSurfacesRaw(limit = 24): Promise<CleanAssetSurface
   try {
     const { data: comicRows, error: comicError } = await cleanDb
       .from("pp_comics")
-      .select("id, series, issue_number, publication_year, cover_url, pp_grade_9_8_price")
+      .select("id, series, title, issue_number, variant, publication_year, cover_url, pp_grade_9_8_price")
       .not("cover_url", "is", null)
+      .not("issue_number", "is", null)
       .order("pp_grade_9_8_price", { ascending: false, nullsFirst: false })
       .limit(Math.min(Math.max(limit * 4, 24), 150));
 
@@ -350,6 +355,7 @@ async function fetchCleanAssetSurfacesRaw(limit = 24): Promise<CleanAssetSurface
     }
 
     const priced = comicRows
+      .filter((row) => !isCollectedEditionRecord(row))
       .map((row) => ({ row, pricing: resolveBaselinePrice(row) }))
       .filter((entry) => entry.pricing.price !== null)
       .sort((a, b) => (b.pricing.price as number) - (a.pricing.price as number))
@@ -431,6 +437,7 @@ async function fetchFeaturedUniverseComicsRaw(limit = 18): Promise<ComicRecord[]
   const seen = new Set<string>();
   const deduped: ComicRecord[] = [];
   for (const row of rows) {
+    if (isCollectedEditionRecord(row)) continue;
     const issueNorm = String(row.issue_number || "").replace(/^#/, "").trim();
     const key = `${String(row.series || "").toLowerCase().trim()}#${issueNorm}`;
     if (seen.has(key)) continue;

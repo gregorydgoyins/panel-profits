@@ -1,10 +1,11 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import dynamicImport from "next/dynamic";
 import { getComicById } from "@/lib/comics/queries";
 import { getCurrentUser, getComicUserStatus } from "@/lib/account/queries";
 import { PricingDossier } from "@/components/comics/pricing-dossier";
 import { SupplyTearSheet } from "@/components/SupplyTearSheet";
-import { displayIssue, displaySeries } from "@/lib/comics/display";
+import { displayIssue, displaySeries, formatIssueNumber, formatSeriesIssue, isCollectedEditionRecord } from "@/lib/comics/display";
 import { isEuropeanBdAlbum, formatConditionGrade } from "@/lib/comics/grade-nomenclature";
 import { getComicCoverEvidence } from "@/lib/comics/covers";
 import { getComicCensusDossier } from "@/lib/comics/census";
@@ -127,11 +128,18 @@ export async function generateMetadata({ params }: ComicDetailPageProps) {
     };
   }
   const series = comic.series || comic.title || "Comic";
-  const issue = comic.issue_number ? `#${comic.issue_number}` : "";
+  const issue = formatIssueNumber(comic.issue_number);
   const rawVariant = (comic as any).variant || comic.cover_variant || comic.direct_or_variant || "";
   const isDefaultDirect = ["direct", "base", "regular"].includes(String(rawVariant).toLowerCase().trim());
   const variant = rawVariant && !isDefaultDirect ? ` (${rawVariant})` : "";
   const year = comic.publication_year ? ` (${comic.publication_year})` : "";
+  if (isCollectedEditionRecord(comic)) {
+    const editionName = comic.title || `${series}${issue ? ` ${issue}` : ""}${variant}${year}`;
+    return {
+      title: `${editionName} — Non-Periodical Collected Edition | Panel Profits`,
+      description: `${editionName} is a non-periodical collected edition excluded from active exchange trading and CGC grading.`,
+    };
+  }
   const isSsb01 = comic.id === "2412811" || id.toUpperCase() === "SSB01";
   const canonicalSlug = isSsb01 ? "SSB01" : (comic as any).ticker || comic.id;
   const canonicalUrl = `https://comicbookstockexchange.com/comics/${canonicalSlug}`;
@@ -264,6 +272,38 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   if (!comic) {
     // Graceful routing fallback: redirect to catalog search query so user never sees 'Record Not Found'
     redirect(`/comics?q=${encodeURIComponent(id)}`);
+  }
+
+  if (isCollectedEditionRecord(comic)) {
+    const editionLabel = comic.title || formatSeriesIssue(comic.series, comic.issue_number);
+    return (
+      <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-xl border border-amber-500/40 bg-[#0d1118] p-8 text-center space-y-4 shadow-[0_0_24px_rgba(245,158,11,0.12)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-950/50 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-amber-300">
+            NON-PERIODICAL COLLECTED EDITION
+          </div>
+          <h1 className="text-2xl font-semibold text-slate-100">{editionLabel}</h1>
+          <p className="text-sm leading-6 text-slate-300 max-w-xl mx-auto">
+            Non-Periodical Collected Edition — Excluded from Active Exchange &amp; CGC Grading.
+            Trade paperbacks, hardcovers, omnibuses, graphic novels, and compendiums are outside the nine-era periodical supply model, CGC 9.8 grading hurdles, and Black-Scholes options chains.
+          </p>
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/comics"
+              className="rounded-lg border border-cyan-500/50 bg-cyan-950/50 px-4 py-2 text-xs font-mono uppercase tracking-wider text-cyan-200 hover:bg-cyan-900/60 transition-colors"
+            >
+              Browse Periodical Catalog
+            </Link>
+            <Link
+              href="/screeners"
+              className="rounded-lg border border-slate-700 bg-slate-900/70 px-4 py-2 text-xs font-mono uppercase tracking-wider text-slate-200 hover:bg-slate-800 transition-colors"
+            >
+              Supply Screeners
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   // Canonical redirection: outward-facing URLs use ticker (e.g. /comics/BGN01 or /comics/ACT01)
