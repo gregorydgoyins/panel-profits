@@ -1,3 +1,9 @@
+export interface ResearchPaperSection {
+  heading: string;
+  body: string;
+  equation?: string;
+}
+
 export interface ResearchPaper {
   id: string;
   title: string;
@@ -9,6 +15,7 @@ export interface ResearchPaper {
   downloadUrl: string | null;
   readOnlineUrl?: string;
   doiOrRef: string;
+  sections?: ResearchPaperSection[];
 }
 
 export const RESEARCH_PAPERS_REGISTRY: ResearchPaper[] = [

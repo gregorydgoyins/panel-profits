@@ -46,6 +46,13 @@ const PUBLIC_STATIC_ROUTES = [
   "/learn/conditional-ev-grading-bmax",
   "/learn/portfolio-scarcity-scoring",
   "/learn/comic-equities-and-derivatives",
+  "/research/papers/wp-2026-v5-supply",
+  "/research/papers/sp-2026-v5-census",
+  "/research/papers/wp-2026-21m",
+  "/research/papers/wp-2026-01",
+  "/research/papers/wp-2026-02",
+  "/research/papers/sp-2026-01",
+  "/research/papers/sp-2026-02",
 ];
 
 const MARKET_HUB_SLUGS = [
