@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Award, CheckCircle2, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { readLearnGateState } from "./ClassGateExam";
+import { classifyTrackTier, type TrackTier } from "@/lib/learn/syllabus-engine";
 
 interface CourseItem {
   id: number;
@@ -31,6 +32,7 @@ export function OperationalLicensePanel({
   courses,
 }: OperationalLicensePanelProps) {
   const [passedIds, setPassedIds] = useState<number[]>([]);
+  const [tierFilter, setTierFilter] = useState<"ALL" | TrackTier>("ALL");
 
   useEffect(() => {
     setPassedIds(readLearnGateState().passedCourseIds);
@@ -141,22 +143,66 @@ export function OperationalLicensePanel({
 
       {/* 50 Parent Certifications & 179 Sequentially Gated Classes */}
       <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-bold text-white">
-            50 Parent Certifications ({courses.length} Sequentially Gated Classes)
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Each certification track enforces strict sequential gating: pass Course 1 to unlock Course 2, and clear every unit in a track to earn the credential.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-white">
+              50 Parent Certifications ({courses.length} Sequentially Gated Classes)
+            </h2>
+            <p className="text-xs text-slate-400 mt-1">
+              Choose a fast Terminal License (2-step compact gate), a Practical Track (3–4 classes), or a Deep Fellowship Sequence (5 classes).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+            {(
+              [
+                ["ALL", `All ${certifications.length}`],
+                ["TERMINAL_LICENSE", "Terminal Licenses"],
+                ["PRACTITIONER_TRACK", "Short/Medium Tracks"],
+                ["FELLOWSHIP_SEQUENCE", "Deep Fellowships"],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setTierFilter(val)}
+                className={`min-h-[36px] rounded-lg border px-3 py-1 transition-colors ${
+                  tierFilter === val
+                    ? "border-cyan-500/60 bg-cyan-950/50 text-cyan-200 font-bold"
+                    : "border-slate-800 bg-[#0B0F17] text-slate-400 hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {certifications.map((cert) => {
+          {certifications
+            .filter((cert) => {
+              if (tierFilter === "ALL") return true;
+              const len = (coursesByCert.get(cert.id) || []).length;
+              return classifyTrackTier(len) === tierFilter;
+            })
+            .map((cert) => {
             const trackCourses = (coursesByCert.get(cert.id) || []).sort(
               (a, b) => a.level - b.level || a.id - b.id
             );
             const passedCount = trackCourses.filter((c) => passedSet.has(c.id)).length;
             const isQualified = trackCourses.length > 0 && passedCount === trackCourses.length;
+            const tier = classifyTrackTier(trackCourses.length);
+            const tierBadge =
+              tier === "TERMINAL_LICENSE"
+                ? `TERMINAL CREDENTIAL · ${trackCourses.length} CLASSES`
+                : tier === "FELLOWSHIP_SEQUENCE"
+                ? `FELLOWSHIP SEQUENCE · ${trackCourses.length} CLASSES`
+                : `PRACTITIONER TRACK · ${trackCourses.length} CLASSES`;
+            const tierBadgeClass =
+              tier === "TERMINAL_LICENSE"
+                ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
+                : tier === "FELLOWSHIP_SEQUENCE"
+                ? "border-purple-500/40 bg-purple-950/30 text-purple-300"
+                : "border-cyan-500/40 bg-cyan-950/30 text-cyan-300";
 
             return (
               <div
@@ -165,14 +211,15 @@ export function OperationalLicensePanel({
               >
                 <div className="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-3">
                   <div>
-                    <div className="flex items-center gap-2 text-[10px] font-mono uppercase">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase">
+                      <span className={`rounded border px-1.5 py-0.5 font-bold ${tierBadgeClass}`}>
+                        {tierBadge}
+                      </span>
                       <span className="text-cyan-300">{cert.authority}</span>
                       <span className="text-slate-600">·</span>
                       <span className="text-slate-400">{cert.region}</span>
-                      <span className="text-slate-600">·</span>
-                      <span className="text-emerald-300">{cert.track}</span>
                     </div>
-                    <h3 className="mt-1 text-base font-bold text-white flex items-center gap-2">
+                    <h3 className="mt-1.5 text-base font-bold text-white flex items-center gap-2">
                       <Award className="h-4 w-4 text-amber-300 shrink-0" />
                       <span>{cert.name}</span>
                     </h3>

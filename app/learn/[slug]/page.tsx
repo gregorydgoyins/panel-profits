@@ -99,8 +99,11 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-2 py-0.5 text-cyan-300 uppercase">
               {syllabus.authority} · {syllabus.certName}
             </span>
+            <span className="rounded border border-purple-500/40 bg-purple-950/40 px-2 py-0.5 text-purple-200">
+              {syllabus.trackTierLabel}
+            </span>
             <span className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2 py-0.5 text-emerald-300">
-              COURSE {syllabus.sequencePos} OF {syllabus.sequenceTotal}
+              {syllabus.moduleCount} MODULES · ~{syllabus.estimatedMinutes} MIN
             </span>
           </div>
         </div>
@@ -109,7 +112,7 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
         <header className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400">
             <GraduationCap className="h-4 w-4" />
-            <span>Class Syllabus // Institutional Clearinghouse Gate</span>
+            <span>{syllabus.scopeSummary}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
             {syllabus.title}
@@ -263,6 +266,18 @@ export default async function LearnLessonPage({ params }: LearnLessonPageProps) 
             </div>
           </div>
         </section>
+
+        {/* Module V — Executive Clearinghouse Capstone (Deep Fellowship Courses Only) */}
+        {syllabus.module5Capstone && (
+          <section className="rounded-xl border border-purple-500/30 bg-purple-950/15 p-6 space-y-3">
+            <h2 className="text-lg font-bold text-white">{syllabus.module5Capstone.heading}</h2>
+            {syllabus.module5Capstone.paragraphs.map((p, idx) => (
+              <p key={idx} className="text-sm leading-relaxed text-slate-300">
+                {p}
+              </p>
+            ))}
+          </section>
+        )}
 
         {/* Applied Desk & Simulation Gate Exam (Zero A/B/C Trivia) */}
         <ClassGateExam

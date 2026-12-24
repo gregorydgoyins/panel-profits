@@ -13,6 +13,8 @@ export interface SyllabusGateProblem {
   solutionNote: string;
 }
 
+export type TrackTier = "TERMINAL_LICENSE" | "PRACTITIONER_TRACK" | "FELLOWSHIP_SEQUENCE";
+
 export interface CourseSyllabus {
   courseId: number;
   certId: number;
@@ -23,6 +25,11 @@ export interface CourseSyllabus {
   level: number;
   difficultyLevel: number;
   title: string;
+  trackTier: TrackTier;
+  trackTierLabel: string;
+  moduleCount: 3 | 4 | 5;
+  estimatedMinutes: number;
+  scopeSummary: string;
   sequencePos: number;
   sequenceTotal: number;
   prerequisiteCourseId: number | null;
@@ -43,11 +50,21 @@ export interface CourseSyllabus {
     gained: string[];
     shed: string[];
   };
+  module5Capstone?: {
+    heading: string;
+    paragraphs: string[];
+  };
   gateExam: SyllabusGateProblem;
   prevCourseId: number | null;
   prevCourseTitle: string | null;
   nextCourseId: number | null;
   nextCourseTitle: string | null;
+}
+
+export function classifyTrackTier(sequenceTotal: number): TrackTier {
+  if (sequenceTotal <= 2) return "TERMINAL_LICENSE";
+  if (sequenceTotal >= 5) return "FELLOWSHIP_SEQUENCE";
+  return "PRACTITIONER_TRACK";
 }
 
 interface CourseRow {
@@ -297,6 +314,41 @@ export function buildCourseSyllabus(
     : availableLevels[Math.min(course.level - 1, availableLevels.length - 1)] || 1;
   const levelSpec = domain.levelFocus[resolvedLevelKey];
 
+  const sequenceTotal = certSiblings.length || 1;
+  const sequencePos = seqIdx >= 0 ? seqIdx + 1 : 1;
+  const trackTier = classifyTrackTier(sequenceTotal);
+  const trackTierLabel =
+    trackTier === "TERMINAL_LICENSE"
+      ? `TERMINAL CREDENTIAL · ${sequenceTotal} CLASSES`
+      : trackTier === "FELLOWSHIP_SEQUENCE"
+      ? `FELLOWSHIP SEQUENCE · ${sequenceTotal} CLASSES`
+      : `PRACTITIONER TRACK · ${sequenceTotal} CLASSES`;
+  const moduleCount: 3 | 4 | 5 =
+    trackTier === "TERMINAL_LICENSE" ? 3 : trackTier === "FELLOWSHIP_SEQUENCE" ? 5 : 4;
+  const estimatedMinutes =
+    trackTier === "TERMINAL_LICENSE"
+      ? 8 + course.level * 2
+      : trackTier === "FELLOWSHIP_SEQUENCE"
+      ? 22 + course.level * 3
+      : 14 + course.level * 3;
+  const scopeSummary =
+    trackTier === "TERMINAL_LICENSE"
+      ? `3-Module Compact Gate — Unit ${sequencePos} of ${sequenceTotal} for fast ${cert?.name || "Credential"} qualification`
+      : trackTier === "FELLOWSHIP_SEQUENCE"
+      ? `5-Module Deep Capstone Seminar — Stage ${sequencePos} of ${sequenceTotal} in ${cert?.name || "Fellowship"}`
+      : `4-Module Practitioner Syllabus — Stage ${sequencePos} of ${sequenceTotal} in ${cert?.name || "Track"}`;
+
+  const module5Capstone =
+    trackTier === "FELLOWSHIP_SEQUENCE"
+      ? {
+          heading: "Module V — Executive Clearinghouse & Multi-Asset Capstone",
+          paragraphs: [
+            `At the Fellowship tier (${cert?.name || domain.discipline}, Stage ${sequencePos} of ${sequenceTotal}), individual asset formulas are no longer enough. Senior clearinghouse operators must synthesize round-trip auction friction (20% buyer premiums and wide bid-ask spreads), 25-firm autonomous liquidity regimes (Open, Thin, Stressed, Locked), and multi-era physical survival elasticity across an entire book.`,
+            `Before attempting the Capstone Desk Gate below, verify how your target position behaves under stressed liquidity on Panel Profits' Telemetry and Cross-Era Index views—confirming that unpriced grades remain explicitly null and capital-at-risk stays bounded.`,
+          ],
+        }
+      : undefined;
+
   return {
     courseId: course.id,
     certId: cert?.id || course.certId || 0,
@@ -307,8 +359,13 @@ export function buildCourseSyllabus(
     level: course.level,
     difficultyLevel: cert?.difficultyLevel || course.level,
     title: course.name,
-    sequencePos: seqIdx >= 0 ? seqIdx + 1 : 1,
-    sequenceTotal: certSiblings.length || 1,
+    trackTier,
+    trackTierLabel,
+    moduleCount,
+    estimatedMinutes,
+    scopeSummary,
+    sequencePos,
+    sequenceTotal,
     prerequisiteCourseId: prereq ? prereq.id : null,
     prerequisiteCourseTitle: prereq ? prereq.name : null,
     bookCitation: selectBookCitation(domain.labMode, course.level),
@@ -324,6 +381,7 @@ export function buildCourseSyllabus(
     },
     module2History: selectComicHistoryModule(domain.labMode, course.level, course.name),
     module4AbilityShift: selectAbilityShift(domain.labMode, course.level),
+    module5Capstone,
     gateExam: buildGateProblem(course.id, course.level, domain.labMode, course.name),
     prevCourseId: prevGlobal ? prevGlobal.id : null,
     prevCourseTitle: prevGlobal ? prevGlobal.name : null,
