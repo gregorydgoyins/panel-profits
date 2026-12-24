@@ -2573,6 +2573,15 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
       />
 
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <a
+            href="#supply-tear-sheet"
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/50 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-300 hover:bg-emerald-950/80 transition-colors"
+          >
+            Supply &amp; CGC Tear Sheet ↓
+          </a>
+        </div>
+
         {/* SECTION 1: Institutional Hero Banner */}
         <section id="section-cockpit">
           <HeroSection
@@ -2834,12 +2843,14 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                 </TierGate>
 
                 {/* Live 9-Era Physical Supply, 115-Slot CGC Census & EV Tear Sheet */}
-                <SupplyTearSheet
-                  issueId={String(comic.id)}
-                  series={displaySeries(comic.series, comic.issue_number)}
-                  issueNumber={displayIssue(comic.issue_number).replace(/^#/, "")}
-                  publicationYear={comic.publication_year ?? null}
-                />
+                <div id="supply-tear-sheet" className="scroll-mt-20">
+                  <SupplyTearSheet
+                    issueId={String(comic.id)}
+                    series={displaySeries(comic.series, comic.issue_number)}
+                    issueNumber={displayIssue(comic.issue_number).replace(/^#/, "")}
+                    publicationYear={comic.publication_year ?? null}
+                  />
+                </div>
               </div>
             ),
 

@@ -1,20 +1,97 @@
 import { getEquityContracts } from "@/lib/equity/queries";
 import { getSovereignEquities } from "@/lib/equity/canonical-equities";
 import { calculateMarketIndices } from "@/lib/market/indices";
-import { EquitiesTradingFloor } from "@/components/equity/equities-trading-floor";
+import { EquitiesTradingFloor, type EquitySupplyBadge } from "@/components/equity/equities-trading-floor";
 import { CandlestickChart } from "lucide-react";
 import ConstellationExchangeBanner from "@/components/constellation/ConstellationExchangeBanner";
 import { getVaultSnapshot } from "@/lib/equity/vault";
+import { createAdminServerClient } from "@/lib/supabase/admin";
 
 export const revalidate = 120;
 
 export default async function EquitiesPage() {
+  const adminSupabase = createAdminServerClient();
   const [contracts, equities, indices, vault] = await Promise.all([
     getEquityContracts(),
     getSovereignEquities(120),
     calculateMarketIndices(),
     getVaultSnapshot(),
   ]);
+
+  const supplyMap: Record<string, EquitySupplyBadge> = {};
+  if (equities.length > 0) {
+    const idCandidates = Array.from(
+      new Set(
+        equities
+          .flatMap((e) => [
+            String(e.id || "").replace(/^pc_/, ""),
+            String(e.canonicalIssueId || "").replace(/^pc_/, ""),
+          ])
+          .filter(Boolean)
+      )
+    );
+    const seriesList = Array.from(
+      new Set(equities.map((e) => e.series).filter(Boolean))
+    );
+
+    const [byIdRes, bySeriesRes] = await Promise.all([
+      idCandidates.length > 0
+        ? adminSupabase
+            .from("panel_profits_scarcity_roi_mv5")
+            .select(
+              "issue_id, market_asset_id, series, issue_number, scarcity_tier, edition_theoretical_98_pool, cgc_98_grade_yield_pct"
+            )
+            .in("issue_id", idCandidates)
+        : Promise.resolve({ data: [] }),
+      seriesList.length > 0
+        ? adminSupabase
+            .from("panel_profits_scarcity_roi_mv5")
+            .select(
+              "issue_id, market_asset_id, series, issue_number, scarcity_tier, edition_theoretical_98_pool, cgc_98_grade_yield_pct"
+            )
+            .in("series", seriesList.slice(0, 80))
+            .eq("edition_scope", "DIRECT")
+            .limit(300)
+        : Promise.resolve({ data: [] }),
+    ]);
+
+    const byIdMap = new Map<string, Record<string, unknown>>();
+    const bySeriesIssueMap = new Map<string, Record<string, unknown>>();
+
+    for (const row of [
+      ...((byIdRes.data || []) as Record<string, unknown>[]),
+      ...((bySeriesRes.data || []) as Record<string, unknown>[]),
+    ]) {
+      const iid = String(row.issue_id || "");
+      const maid = String(row.market_asset_id || "").replace(/^pc_/, "");
+      if (iid) byIdMap.set(iid, row);
+      if (maid) byIdMap.set(maid, row);
+      const skey = `${String(row.series || "").toLowerCase()}#${String(row.issue_number || "").replace(/^#/, "")}`;
+      if (!bySeriesIssueMap.has(skey)) {
+        bySeriesIssueMap.set(skey, row);
+      }
+    }
+
+    for (const eq of equities) {
+      const cleanId = String(eq.id || "").replace(/^pc_/, "");
+      const cleanCanon = String(eq.canonicalIssueId || "").replace(/^pc_/, "");
+      const skey = `${eq.series.toLowerCase()}#${String(eq.issueNumber || "").replace(/^#/, "")}`;
+      const hit = byIdMap.get(cleanId) || byIdMap.get(cleanCanon) || bySeriesIssueMap.get(skey);
+      if (hit) {
+        supplyMap[eq.id] = {
+          scarcityTier: hit.scarcity_tier ? String(hit.scarcity_tier) : null,
+          pool98:
+            hit.edition_theoretical_98_pool !== null && hit.edition_theoretical_98_pool !== undefined
+              ? Number(hit.edition_theoretical_98_pool)
+              : null,
+          yieldPct:
+            hit.cgc_98_grade_yield_pct !== null && hit.cgc_98_grade_yield_pct !== undefined
+              ? Number(hit.cgc_98_grade_yield_pct)
+              : null,
+        };
+      }
+    }
+  }
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
@@ -62,6 +139,7 @@ export default async function EquitiesPage() {
         initialEquities={equities}
         contracts={contracts}
         indices={indices}
+        supplyMap={supplyMap}
       />
     </main>
   );

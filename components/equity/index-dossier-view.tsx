@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { EquityContract, EquityObservation, EquityConstituent } from "@/lib/equity/queries";
 import { EquityCandlestickChart } from "./equity-candlestick-chart";
+import { SupplyTearSheet } from "@/components/SupplyTearSheet";
 
 interface IndexDossierViewProps {
   contract: EquityContract;
@@ -56,6 +57,12 @@ export function IndexDossierView({
         </Link>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <a
+            href="#supply-tear-sheet"
+            className="inline-flex items-center gap-1 rounded-full bg-emerald-950/60 border border-emerald-500/40 px-3 py-1 text-[10px] font-mono font-bold text-emerald-300 hover:bg-emerald-950/90 transition-colors"
+          >
+            Supply &amp; CGC Tear Sheet ↓
+          </a>
           <span className="inline-flex items-center gap-1 rounded bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 text-[10px] font-mono font-bold text-emerald-300 uppercase tracking-wider">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             BENCHMARK CONTRACT · {contract.index_code}
@@ -245,6 +252,18 @@ export function IndexDossierView({
           </table>
         </div>
       </div>
+
+      {/* Lead Constituent Supply & CGC Tear Sheet */}
+      {constituents.length > 0 && (
+        <div id="supply-tear-sheet" className="scroll-mt-20">
+          <SupplyTearSheet
+            issueId={
+              constituents[0].ppcf_id ||
+              `seat-${constituents[0].seat_number ?? 1}`
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }

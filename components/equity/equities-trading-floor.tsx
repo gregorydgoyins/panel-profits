@@ -18,16 +18,33 @@ import type { SovereignEquityItem } from "@/lib/equity/canonical-equities";
 import type { EquityContract } from "@/lib/equity/queries";
 import type { MarketIndexRecord } from "@/lib/market/indices";
 
+export interface EquitySupplyBadge {
+  scarcityTier: string | null;
+  pool98: number | null;
+  yieldPct: number | null;
+}
+
 interface EquitiesTradingFloorProps {
   initialEquities: SovereignEquityItem[];
   contracts: EquityContract[];
   indices: MarketIndexRecord[];
+  supplyMap?: Record<string, EquitySupplyBadge>;
+}
+
+function shortTierLabel(tier: string | null): string | null {
+  if (!tier) return null;
+  if (tier.includes("MICRO")) return "MICRO";
+  if (tier.includes("TIGHT")) return "TIGHT";
+  if (tier.includes("MOD")) return "MOD";
+  if (tier.includes("HIGH")) return "HIGH";
+  return tier;
 }
 
 export function EquitiesTradingFloor({
   initialEquities,
   contracts,
   indices,
+  supplyMap,
 }: EquitiesTradingFloorProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedEra, setSelectedEra] = React.useState<string>("ALL");
@@ -134,11 +151,17 @@ export function EquitiesTradingFloor({
       <div>
         <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
               <h2 className="text-base font-bold text-slate-100 tracking-wide">
                 CE70 Sovereign Constituents Universe ({filteredEquities.length} Assets)
               </h2>
+              <Link
+                href="/screeners"
+                className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-0.5 text-[10px] font-mono text-cyan-300 hover:bg-cyan-950/70 transition-colors"
+              >
+                Supply Screeners ↗
+              </Link>
             </div>
             <p className="mt-1 text-xs text-slate-400">
               Constitutional comic equities eligible for benchmark index membership and bilateral trade routing.
@@ -245,6 +268,26 @@ export function EquitiesTradingFloor({
                       </span>
                     </div>
                   </div>
+
+                  {supplyMap?.[item.id] && (
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      {shortTierLabel(supplyMap[item.id].scarcityTier) && (
+                        <span className="rounded border border-purple-500/40 bg-purple-950/50 px-1.5 py-0.5 font-mono text-[9px] font-bold text-purple-300">
+                          {shortTierLabel(supplyMap[item.id].scarcityTier)}
+                        </span>
+                      )}
+                      {supplyMap[item.id].pool98 !== null && (
+                        <span className="rounded border border-cyan-500/40 bg-cyan-950/40 px-1.5 py-0.5 font-mono text-[9px] text-cyan-300">
+                          9.8 POOL {supplyMap[item.id].pool98!.toLocaleString()}
+                        </span>
+                      )}
+                      {supplyMap[item.id].yieldPct !== null && (
+                        <span className="rounded border border-emerald-500/40 bg-emerald-950/40 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300">
+                          YIELD {supplyMap[item.id].yieldPct!.toFixed(1)}%
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Valuation & Performance Footer */}
