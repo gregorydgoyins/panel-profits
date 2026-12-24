@@ -10,28 +10,40 @@ import {
 export function BookExcerptsShowcase({
   onOpenCheckout,
   requestedBookTab,
+  singleBookMode,
+  hideUpgradeBanner = false,
 }: {
   onOpenCheckout: (format: string, price: string) => void;
   requestedBookTab?: { book: "book-one" | "book-two"; seq: number };
+  singleBookMode?: "book-one" | "book-two";
+  hideUpgradeBanner?: boolean;
 }) {
   const [activeBook, setActiveBook] = useState<"book-one" | "book-two">(
-    "book-one"
+    singleBookMode ?? "book-one"
   );
   const [selectedExcerpt, setSelectedExcerpt] = useState<BookExcerpt>(
-    BOOK_EXCERPTS[0]
+    singleBookMode === "book-two" ? BOOK_TWO_EXCERPTS[0] : BOOK_EXCERPTS[0]
   );
   const [pageViewMode, setPageViewMode] = useState<"all" | number>("all");
   const [activeModalExcerpt, setActiveModalExcerpt] =
     useState<BookExcerpt | null>(null);
 
   useEffect(() => {
+    if (singleBookMode) {
+      const targetList =
+        singleBookMode === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
+      setActiveBook(singleBookMode);
+      setSelectedExcerpt(targetList[0]);
+      setPageViewMode("all");
+      return;
+    }
     if (!requestedBookTab) return;
     const targetList =
       requestedBookTab.book === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
     setActiveBook(requestedBookTab.book);
     setSelectedExcerpt(targetList[0]);
     setPageViewMode("all");
-  }, [requestedBookTab]);
+  }, [requestedBookTab, singleBookMode]);
 
   const currentList =
     activeBook === "book-two" ? BOOK_TWO_EXCERPTS : BOOK_EXCERPTS;
@@ -53,34 +65,32 @@ export function BookExcerptsShowcase({
   };
 
   return (
-    <section id="excerpts-reader" className="pt-4 space-y-8 scroll-mt-20">
+    <section
+      id={singleBookMode ? `${singleBookMode}-previews` : "excerpts-reader"}
+      className="pt-4 space-y-6 scroll-mt-20"
+    >
       {/* Section Header + Book One / Book Two Volume Toggle */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#00ff66]/30">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950/60 border border-[#00ff66]/60 text-[#8affb8] text-[11px] font-mono tracking-widest uppercase">
-            <span>◆</span> 8 FREE SAMPLE CHAPTERS // BOOK ONE &amp; BOOK TWO
-            TYPESET EDITIONS
+            <span>◆</span>{" "}
+            {singleBookMode === "book-one"
+              ? `BOOK ONE CHAPTER PREVIEWS (${BOOK_EXCERPTS.length} FREE TYPESET CHAPTERS)`
+              : singleBookMode === "book-two"
+                ? `BOOK TWO CHAPTER PREVIEWS (${BOOK_TWO_EXCERPTS.length} FREE QUANTITATIVE CHAPTERS)`
+                : "8 FREE SAMPLE CHAPTERS // BOOK ONE & BOOK TWO TYPESET EDITIONS"}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
-            Read Free Sample Chapters (Actual Typeset Pages)
-          </h2>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed font-light">
-            Switch between{" "}
-            <strong className="text-[#ffe066]">
-              Book One: The Architecture of Sequential Art Equities
-            </strong>{" "}
-            (5 free chapters, including Chapters 18 &amp; 23 from the Fine-Art
-            &times; Comics run) and{" "}
-            <strong className="text-cyan-300">
-              Book Two: The Architecture of a Persistent Financial Civilization
-            </strong>{" "}
-            (3 free quantitative &amp; econometric chapters)—{" "}
-            <strong className="text-[#8affb8]">100% free to read</strong>, no
-            sign-up required.
-          </p>
+          <h3 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide">
+            {singleBookMode === "book-one"
+              ? "Book One Chapter Previews (Actual Typeset Pages)"
+              : singleBookMode === "book-two"
+                ? "Book Two Chapter Previews (Actual Typeset Pages)"
+                : "Read Free Sample Chapters (Actual Typeset Pages)"}
+          </h3>
         </div>
 
-        {/* Crisp Two-Volume Reader Switcher */}
+        {/* Crisp Two-Volume Reader Switcher (hidden in singleBookMode) */}
+        {!singleBookMode && (
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             type="button"
@@ -105,6 +115,7 @@ export function BookExcerptsShowcase({
             Book Two ({BOOK_TWO_EXCERPTS.length} Free Chapters)
           </button>
         </div>
+        )}
       </div>
 
       {/* Chapter Selector Cards */}
@@ -313,6 +324,7 @@ export function BookExcerptsShowcase({
       </div>
 
       {/* Complete 4-Volume Library Upgrade Banner */}
+      {!hideUpgradeBanner && (
       <div
         id="book-purchase-gate"
         className="p-8 sm:p-10 rounded-2xl bg-[#040d18]/90 backdrop-blur-2xl relative overflow-hidden unlock-rim-ice"
@@ -377,6 +389,7 @@ export function BookExcerptsShowcase({
           </div>
         </div>
       </div>
+      )}
 
       {/* Full-Screen Modal Reader Overlay */}
       {activeModalExcerpt && (

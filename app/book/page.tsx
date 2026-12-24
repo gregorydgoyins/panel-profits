@@ -35,7 +35,7 @@ export default function BookPage() {
 
   const jumpToSampleReader = (book: "book-one" | "book-two") => {
     setRequestedBookTab((prev) => ({ book, seq: (prev?.seq ?? 0) + 1 }));
-    const el = document.getElementById("excerpts-reader");
+    const el = document.getElementById(`${book}-previews`) || document.getElementById("excerpts-reader");
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -264,6 +264,14 @@ export default function BookPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="max-w-7xl mx-auto mt-8">
+            <BookExcerptsShowcase
+              onOpenCheckout={openCheckout}
+              singleBookMode="book-one"
+              hideUpgradeBanner
+            />
           </div>
         </section>
 
@@ -506,6 +514,12 @@ export default function BookPage() {
                 ))}
               </div>
             </div>
+
+            <BookExcerptsShowcase
+              onOpenCheckout={openCheckout}
+              singleBookMode="book-two"
+              hideUpgradeBanner
+            />
           </section>
 
           {/* BOOK THREE: Empirical Valuation & Official Exchange Game Manual */}
@@ -653,10 +667,78 @@ export default function BookPage() {
                 </div>
               </div>
             </div>
+
+            {/* Book Three Chapter & Game Manual Preview Grid */}
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-purple-400/30">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-widest text-purple-300">
+                    Inside Book Three &bull; Empirical Valuation &amp; Official Exchange Game Manual
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-light text-white uppercase tracking-wide mt-0.5">
+                    Book Three Chapter Previews
+                  </h3>
+                </div>
+                <span className="text-[11px] font-mono text-[#ffe066] uppercase tracking-wider">
+                  4D Hedonic Surface + S$10,000 Exchange Rules + 25-Firm Ops
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  {
+                    code: "PART I",
+                    badge: "4D HEDONIC SURFACE",
+                    title: "The Four-Dimensional Valuation Hyper-Surface",
+                    summary:
+                      "Formalizes S: (k, g, X_k, t) -> P(k, g, t) across asset identity, certified numeric grade (0.5–10.0), census scarcity vectors, and macro time coordinates.",
+                  },
+                  {
+                    code: "PART II",
+                    badge: "EXCHANGE GAME MANUAL",
+                    title: "S$10,000 Bankrolls & Fractional-Second Settlement",
+                    summary:
+                      "Documents funded training balances, strict confirmed-close settlement clocks, zero-guessed-close integrity, and bank collateralization ratios.",
+                  },
+                  {
+                    code: "PART III",
+                    badge: "INSTITUTIONAL DESK OPS",
+                    title: "25-Firm Governance, Margins & Custody Ledgers",
+                    summary:
+                      "Covers segregated client vs. proprietary balance sheets, Series 100–400 licensing gates, margin haircuts, and sovereign vault custody rules.",
+                  },
+                ].map((ch) => (
+                  <div
+                    key={ch.code}
+                    className="group p-5 rounded-xl bg-[#050c18]/80 backdrop-blur-xl border border-purple-400/25 hover:border-purple-300/65 flex flex-col justify-between space-y-3 transition-all"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-purple-300 font-mono text-xs font-bold uppercase tracking-widest">
+                          {ch.code}
+                        </span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-950/80 text-purple-200 border border-purple-400/35">
+                          {ch.badge}
+                        </span>
+                      </div>
+                      <h4 className="text-sm sm:text-base font-normal text-white uppercase tracking-wide group-hover:text-purple-200 transition-colors">
+                        {ch.title}
+                      </h4>
+                      <p className="text-xs text-slate-300 leading-relaxed font-light">
+                        {ch.summary}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </section>
 
           {/* BOOK FOUR: Quantitative Supply Physics & Exchange Simulation Manual */}
           <ManuscriptPreviewSection onOpenCheckout={openCheckout} />
+
+          {/* Testimonials */}
+          <ExpertPraiseRotator />
 
           {/* Loaded 6-Card Free Digital Bonus Suite */}
           <section id="whats-included" className="space-y-5">
@@ -743,9 +825,6 @@ export default function BookPage() {
               ))}
             </div>
           </section>
-
-          {/* Rotating 8-Expert In-Universe Commentary */}
-          <ExpertPraiseRotator />
 
           {/* Three-Tier Editions Comparison */}
           <section id="editions" className="space-y-5">
@@ -1131,11 +1210,49 @@ export default function BookPage() {
             </div>
           </section>
 
-          {/* Interactive Sample Reader (Book One 5 Free Chapters + Book Two 3 Free Chapters) */}
-          <BookExcerptsShowcase
-            onOpenCheckout={openCheckout}
-            requestedBookTab={requestedBookTab}
-          />
+          {/* Final Call to Action: Complete 4-Volume Library */}
+          <div className="p-8 sm:p-10 rounded-2xl bg-[#040d18]/90 backdrop-blur-2xl unlock-rim-ice text-center space-y-4">
+            <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-300 font-bold">
+              Ready to Enter the Secular Temple?
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-light text-white uppercase tracking-wide">
+              Acquire All Four Volumes Together &amp; Unlock 30 Days of Pro
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              Get every chapter, equation, and quantitative manual in one bundle—including your 30-day Panel Profits Pro trial (<code className="text-[#8affb8]">PANELPROFITS30</code>).
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openCheckout(
+                    "Complete 4-Volume Digital Library Bundle (Books 1–4 + All Bonuses)",
+                    "$29.99"
+                  )
+                }
+                className="px-6 py-3.5 rounded-lg text-slate-950 font-mono font-bold uppercase tracking-widest text-xs hover:brightness-110 cursor-pointer"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #ffe066 0%, #fbbf24 52%, #d97706 100%)",
+                  boxShadow: "0 0 18px rgba(251, 191, 36, 0.55)",
+                }}
+              >
+                All 4 Digital Editions ($29.99 &bull; Save $10)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openCheckout(
+                    "Complete 4-Volume Hardcover Library Set (Books 1–4 + 30-Day Pro Trial)",
+                    "$149.99"
+                  )
+                }
+                className="px-6 py-3.5 rounded-lg bg-[#040c18] hover:bg-emerald-950/60 text-[#8affb8] border border-[#00ff66]/60 font-mono font-bold uppercase tracking-widest text-xs transition-all cursor-pointer"
+              >
+                All 4 Hardcovers ($149.99 &bull; Save $50)
+              </button>
+            </div>
+          </div>
         </main>
 
         {/* Footer — Mirrors /podcasts */}
