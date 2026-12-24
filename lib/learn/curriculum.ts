@@ -343,6 +343,286 @@ export const FLAGSHIP_QUANT_MODULES: LearnLesson[] = [
     ],
     prevSlug: "portfolio-scarcity-scoring",
     prevTitle: "Module 5: Portfolio Scarcity Scoring",
+    nextSlug: "golden-atomic-age-attrition",
+    nextTitle: "Module 7: Golden & Atomic Age Attrition",
+  },
+  {
+    slug: "golden-atomic-age-attrition",
+    order: 7,
+    track: "Era Regimes & Variants",
+    level: 2,
+    title: "Module 7: Golden & Atomic Age Attrition (1938–1955)",
+    subtitle:
+      "WWII paper drives, the 1954 Senate Subcommittee shock, and extreme survival decay (<0.5% surviving pools) across Platinum, Golden, and Atomic issues.",
+    estimatedMinutes: 12,
+    labMode: "COMIC_BMAX",
+    objectives: [
+      "Quantify compound wholesale stripping and wartime paper-drive attrition across 1938–1955 issues.",
+      "Model why Platinum (3.50%), Golden (5.76%), and Atomic (7.80%) survivors exhibit inelastic 9.8 supply.",
+    ],
+    sections: [
+      {
+        heading: "1. Wartime Paper Drives & The 1954 Senate Inflection",
+        paragraphs: [
+          "Golden Age (1938–1945) and Atomic Age (1946–1955) comic books endured catastrophic physical attrition. WWII scrap-paper drives destroyed entire warehouse and household runs, while the 1954 Senate Subcommittee on Juvenile Delinquency and Comics Code Authority collapsed pre-code horror and crime distribution.",
+          "With wholesale return rates R_e of 0.28–0.35 and household attrition D_e of 0.88–0.92, total physical survival is 5.76% in Golden and 7.80% in Atomic—and high-grade 9.8 priors φ_era sit at just 0.10% to 0.15%.",
+        ],
+        formulaLabel: "Golden & Atomic Compound Survival",
+        formulaText: "S_Golden = (1 - 0.28)(1 - 0.92) = 0.0576   |   S_Atomic = (1 - 0.35)(1 - 0.88) = 0.0780",
+      },
+    ],
+    workedExample: {
+      title: "Golden & Atomic Age Census Leaders",
+      detail:
+        "Inspect surviving Golden and Atomic issues in the Cross-Era Blue-Chip Index.",
+      href: "/screeners",
+    },
+    quiz: [
+      {
+        prompt: "What is the combined total survival rate S_total,e for Golden Age (1938–1945) comics under R_e = 0.28 and D_e = 0.92?",
+        options: ["11.20%", "5.76%", "23.40%"],
+        correctIndex: 1,
+        explanation: "S_Golden = (1 - 0.28) × (1 - 0.92) = 0.72 × 0.08 = 0.0576 (5.76%).",
+      },
+    ],
+    prevSlug: "comic-equities-and-derivatives",
+    prevTitle: "Module 6: Comic Equities & Derivatives",
+    nextSlug: "silver-bronze-structural-break",
+    nextTitle: "Module 8: Silver & Bronze Structural Break",
+  },
+  {
+    slug: "silver-bronze-structural-break",
+    order: 8,
+    track: "Era Regimes & Variants",
+    level: 2,
+    title: "Module 8: Silver & Bronze Age Structural Break (1956–1983)",
+    subtitle:
+      "The 1973 Direct Market non-returnability override (R_effective = 0.0) and the newsstand-to-direct distribution inflection.",
+    estimatedMinutes: 12,
+    labMode: "COMIC_BMAX",
+    objectives: [
+      "Contrast Silver Age (11.20% survival) with Bronze Age (23.40% newsstand vs. 45.00% Direct survival).",
+      "Apply the 1973 Direct Market structural break where R_effective drops to 0.00.",
+    ],
+    sections: [
+      {
+        heading: "1. The 1973 Non-Returnable Direct Market Break",
+        paragraphs: [
+          "Prior to 1973, virtually 100% of U.S. comic books shipped through returnable newsstand wholesalers, where unsold copies were stripped and pulped (R_Silver = 0.44, R_Bronze = 0.48). Starting in 1973, Direct Market specialty shops bought non-returnable stock (R_effective = 0.00).",
+          "For a Bronze Age (1970–1983) issue with D_e = 0.55, shifting from Newsstand to Direct nearly doubles physical survival from 23.40% to 45.00%.",
+        ],
+        formulaLabel: "Bronze Newsstand vs. Direct Survival",
+        formulaText: "S_Bronze,Newsstand = (1 - 0.48)(1 - 0.55) = 0.2340   |   S_Bronze,Direct (1973+) = 1 - 0.55 = 0.4500",
+      },
+    ],
+    workedExample: {
+      title: "Silver & Bronze Grading Arbitrage",
+      detail:
+        "Inspect live Silver and Bronze issues in the Grading Arbitrage screener.",
+      href: "/screeners",
+    },
+    quiz: [
+      {
+        prompt: "Why do post-1972 Direct Market editions survive at a higher rate than Newsstand editions of the same Bronze Age issue?",
+        options: [
+          "Direct Market copies were printed on thicker cardstock",
+          "Direct Market terms eliminated wholesale stripping (R_effective = 0.00)",
+          "Newsstand copies were excluded from CGC grading",
+        ],
+        correctIndex: 1,
+        explanation: "Non-returnable Direct Market terms set wholesale return pulping R_e = 0.00 from 1973 onward.",
+      },
+    ],
+    prevSlug: "golden-atomic-age-attrition",
+    prevTitle: "Module 7: Golden & Atomic Age Attrition",
+    nextSlug: "copper-modern-sleepers",
+    nextTitle: "Module 9: Copper & Modern Condition Sleepers",
+  },
+  {
+    slug: "copper-modern-sleepers",
+    order: 9,
+    track: "Era Regimes & Variants",
+    level: 3,
+    title: "Module 9: Copper & Modern Condition Sleepers (1984–Present)",
+    subtitle:
+      "Print-run inflation vs. late-era newsstand collapse (2% share) and condition-sensitive modern keys (<35% 9.8 grade yield).",
+    estimatedMinutes: 11,
+    labMode: "COMIC_BMAX",
+    objectives: [
+      "Identify high-survival modern books whose black or square-bound covers suppress 9.8 yield below 35%.",
+      "Separate high-print-run Direct copies from 2%-share post-2001 Newsstand survivors.",
+    ],
+    sections: [
+      {
+        heading: "1. Condition-Sensitive Traps in High-Survival Eras",
+        paragraphs: [
+          "From Copper (1984–1991, 67.86% newsstand / 87.00% Direct survival) through Independent (93.12%) and Post-Modern (97.02%), overall physical survival is high—yet certain issues remain extraordinarily scarce in CGC 9.8.",
+          "Matte black covers, foil/die-cut gimmicks, and square-bound spines drive empirical 9.8 yields (Y_9.8 = C_9.8 / C_Universal) well below 35%, creating Condition Sleepers where 9.6→9.8 spreads expand sharply.",
+        ],
+        formulaLabel: "Condition Sleeper Yield Screen",
+        formulaText: "Y_9.8 = C_9.8 / C_Universal < 0.35   (with C_Universal ≥ 20)",
+      },
+    ],
+    workedExample: {
+      title: "Condition Sleepers Screener",
+      detail:
+        "Inspect live Copper and Modern issues with sub-35% 9.8 grade yields.",
+      href: "/screeners",
+    },
+    quiz: [
+      {
+        prompt: "What defines a Condition Sleeper in high-survival Copper or Modern eras?",
+        options: [
+          "An issue with zero CGC submissions",
+          "An issue whose empirical 9.8 grade yield Y_9.8 sits below 35% due to manufacturing or cover sensitivity",
+          "Any comic with a print run above 500,000 copies",
+        ],
+        correctIndex: 1,
+        explanation: "Condition Sleepers have high physical survival but low empirical 9.8 grade yield (<35%), making 9.8 slabs disproportionately scarce.",
+      },
+    ],
+    prevSlug: "silver-bronze-structural-break",
+    prevTitle: "Module 8: Silver & Bronze Structural Break",
+    nextSlug: "cpv-and-specialty-inserts",
+    nextTitle: "Module 10: CPV & Specialty Inserts",
+  },
+  {
+    slug: "cpv-and-specialty-inserts",
+    order: 10,
+    track: "Era Regimes & Variants",
+    level: 3,
+    title: "Module 10: Canadian Price Variants & Specialty Inserts",
+    subtitle:
+      "Econometrics of 1982–1986 Canadian Price Variants (4.9% share), Whitman multi-packs (2.5%), and Mark Jewelers inserts (1.5%).",
+    estimatedMinutes: 12,
+    labMode: "COMIC_BMAX",
+    objectives: [
+      "Partition parent print runs using exact CPV (0.049), Whitman (0.025), and Mark Jewelers (0.015) channel weights.",
+      "Spot structural variant mispricings where scarcity ratios exceed price multiples (MOS > 1.0).",
+    ],
+    sections: [
+      {
+        heading: "1. Micro-Channel Allocation & Variant Scarcity",
+        paragraphs: [
+          "Between October 1982 and August 1986, Canadian newsstand issues carried higher CAD cover prices (75¢/95¢) across roughly 4.9% of total print runs. Military-base Mark Jewelers inserts represented ~1.5%, and Whitman multi-pack variants ~2.5%.",
+          "Because these editions were distributed into rougher retail channels, their surviving 9.8 pools are often 15× to 40× smaller than Direct Market counterparts—yet frequently trade at modest price premiums.",
+        ],
+        formulaLabel: "Specialty Channel Shares & MOS",
+        formulaText: "w_CPV = 0.049  |  w_Whitman = 0.025  |  w_MarkJewelers = 0.015   |   MOS = (G_direct / G_var) / (P_9.8,var / P_9.8,direct)",
+      },
+    ],
+    workedExample: {
+      title: "Edition Mispricing Screener",
+      detail:
+        "Compare live Direct, Newsstand, CPV, and Mark Jewelers scarcity multiples.",
+      href: "/screeners",
+    },
+    quiz: [
+      {
+        prompt: "What parent print-run share does Panel Profits allocate to 1982–1986 Canadian Price Variants (CPVs)?",
+        options: ["1.5% (0.015)", "2.5% (0.025)", "4.9% (0.049)"],
+        correctIndex: 2,
+        explanation: "Canadian Price Variants receive a 4.9% (0.049) allocation share, compared to 2.5% for Whitman and 1.5% for Mark Jewelers.",
+      },
+    ],
+    prevSlug: "copper-modern-sleepers",
+    prevTitle: "Module 9: Copper & Modern Condition Sleepers",
+    nextSlug: "thin-market-microstructure",
+    nextTitle: "Module 11: Thin-Market Microstructure",
+  },
+  {
+    slug: "thin-market-microstructure",
+    order: 11,
+    track: "Exchange Mechanics",
+    level: 4,
+    title: "Module 11: Thin-Market Microstructure & Custody Partitioning",
+    subtitle:
+      "Third-party grading as quality assaying (Akerlof lemons solution), slabbed custody vs. raw liquidity, and bid-ask dispersion.",
+    estimatedMinutes: 13,
+    labMode: "FINRA_BOND_PARITY",
+    objectives: [
+      "Model how CGC/CBCS encapsulation resolves Akerlof asymmetric-information discounts in raw comics.",
+      "Separate verified completed clearing prices from thin-book dealer asking spreads.",
+    ],
+    sections: [
+      {
+        heading: "1. Assaying, Information Asymmetry & Bid-Ask Width",
+        paragraphs: [
+          "Raw comic books suffer from classic Akerlof adverse selection: buyers discount ungraded copies because hairline spine ticks, hidden restoration, or color touch can drop a 9.8 candidate to 8.5. Third-party encapsulation acts as standardized quality assaying.",
+          "Once assayed, slabbed custody trades on tighter bid-ask spreads than raw copies—while Panel Profits strictly enforces separate price ladders by exact edition and grade so a 9.8 price never leaks onto ungraded or lower-grade holdings.",
+        ],
+        formulaLabel: "Assayed Custody Spread & Liquidity",
+        formulaText: "Spread_% = (Ask - Bid) / Mid   |   Assayed Liquidity > Raw Liquidity for Standardized Grades",
+      },
+    ],
+    workedExample: {
+      title: "Sovereign Equities & Verified Sales Ledger",
+      detail:
+        "Inspect live bid-ask liquidity and verified auction realizations on the Equities Floor.",
+      href: "/equities",
+    },
+    quiz: [
+      {
+        prompt: "How does third-party encapsulation (CGC/CBCS) solve the Akerlof 'market for lemons' problem in collectibles?",
+        options: [
+          "By guaranteeing future price appreciation",
+          "By providing standardized independent condition assaying that reduces buyer adverse-selection discounts",
+          "By merging all editions into a single price",
+        ],
+        correctIndex: 1,
+        explanation: "Independent grading assays condition and restoration status, reducing information asymmetry and tightening secondary-market spreads.",
+      },
+    ],
+    prevSlug: "cpv-and-specialty-inserts",
+    prevTitle: "Module 10: CPV & Specialty Inserts",
+    nextSlug: "epistemic-provenance-audit",
+    nextTitle: "Module 12: Epistemic Provenance & Zero-Synthetic-Data Auditing",
+  },
+  {
+    slug: "epistemic-provenance-audit",
+    order: 12,
+    track: "Exchange Mechanics",
+    level: 5,
+    title: "Module 12: Epistemic Provenance & Zero-Synthetic-Data Auditing",
+    subtitle:
+      "REPORTED / DERIVED / MODELED / UNAVAILABLE truth hierarchy, strict NULL handling for unpriced assets, and SHA-256 manifest verification.",
+    estimatedMinutes: 14,
+    labMode: "RISK_VAR_SHARPE",
+    objectives: [
+      "Audit print-run and census provenance across REPORTED, DERIVED, MODELED, and UNAVAILABLE states.",
+      "Enforce the Zero Synthetic Data Covenant: preserve NULLs instead of fabricating zeros or interpolated prices.",
+    ],
+    sections: [
+      {
+        heading: "1. The Four-State Epistemic Truth Hierarchy",
+        paragraphs: [
+          "Every print-run and supply metric in Panel Profits' 341,596-issue warehouse carries an explicit provenance tag: REPORTED (cited Statement of Ownership or publisher disclosure), DERIVED (adjacent-issue interpolation), MODELED (era/publisher baseline), or UNAVAILABLE.",
+          "Similarly, the 12,783,975 CGC 115-slot cells preserve NULL whenever non-Universal grade breakdowns are unrecorded, and every batch export is locked with a 64-character SHA-256 row and manifest hash before Supabase ingestion.",
+        ],
+        formulaLabel: "Epistemic Guardrail & Manifest Integrity",
+        formulaText: "Unpriced => NULL (Never Interpolated)   |   Non-9.8 => Never 9.8 FMV   |   SHA-256 Verified Manifest",
+      },
+    ],
+    workedExample: {
+      title: "Live Warehouse Provenance & Analytics",
+      detail:
+        "Inspect live canonical, v5 supply, and CGC 115-slot counts on the Analytics desk.",
+      href: "/analytics",
+    },
+    quiz: [
+      {
+        prompt: "Under Panel Profits' Zero Synthetic Data Covenant, how must an issue with no verified completed sales be represented?",
+        options: [
+          "Estimate a price from its 9.8 guide ratio",
+          "Remain explicitly unpriced (NULL) rather than inventing a synthetic value",
+          "Copy the nearest sibling series price",
+        ],
+        correctIndex: 1,
+        explanation: "Missing prices remain unpriced (NULL), and non-9.8 holdings never receive 9.8 valuations.",
+      },
+    ],
+    prevSlug: "thin-market-microstructure",
+    prevTitle: "Module 11: Thin-Market Microstructure",
     nextSlug: null,
     nextTitle: null,
   },

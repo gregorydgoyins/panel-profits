@@ -37,13 +37,114 @@ export async function getQuantModuleWarehouseExamples(
   try {
     const db = createAdminServerClient();
 
-    if (moduleSlug === "edition-channel-multipliers") {
-      const { data } = await db.rpc("screen_edition_mispricings", {
+    if (moduleSlug === "golden-atomic-age-attrition") {
+      const [goldRes, atomRes] = await Promise.all([
+        db.rpc("screen_cross_era_index", { p_era: "Golden", p_limit: 3 }),
+        db.rpc("screen_cross_era_index", { p_era: "Atomic", p_limit: 3 }),
+      ]);
+      const combined = [
+        ...(Array.isArray(goldRes.data) ? goldRes.data : []),
+        ...(Array.isArray(atomRes.data) ? atomRes.data : []),
+      ];
+      if (combined.length > 0) {
+        return combined.slice(0, 6).map((r: any) => ({
+          issueId: String(r.issue_id),
+          series: String(r.series),
+          issueNumber: String(r.issue_number || ""),
+          publicationYear: Number(r.publication_year),
+          eraName: String(r.era_name || ""),
+          editionScope: String(r.edition_scope || "DIRECT"),
+          grossPrinted: r.parent_gross_printed != null ? Number(r.parent_gross_printed) : null,
+          effectiveCgc98: r.effective_cgc_98 != null ? Number(r.effective_cgc_98) : null,
+          theoretical98Pool:
+            r.edition_theoretical_98_pool != null ? Number(r.edition_theoretical_98_pool) : null,
+          yieldPct: r.cgc_98_grade_yield_pct != null ? Number(r.cgc_98_grade_yield_pct) : null,
+          avg98Price: r.avg_cgc_98_price != null ? Number(r.avg_cgc_98_price) : null,
+          metricLabel: "SVS",
+          metricValue:
+            r.scarcity_value_score != null ? Number(r.scarcity_value_score).toFixed(1) : "—",
+          href: `/comics/${r.issue_id}#supply-tear-sheet`,
+        }));
+      }
+    }
+
+    if (moduleSlug === "silver-bronze-structural-break") {
+      const [silRes, broRes] = await Promise.all([
+        db.rpc("screen_grading_arbitrage", { p_era: "Silver", p_limit: 3 }),
+        db.rpc("screen_grading_arbitrage", { p_era: "Bronze", p_limit: 3 }),
+      ]);
+      const combined = [
+        ...(Array.isArray(silRes.data) ? silRes.data : []),
+        ...(Array.isArray(broRes.data) ? broRes.data : []),
+      ];
+      if (combined.length > 0) {
+        return combined.slice(0, 6).map((r: any) => ({
+          issueId: String(r.issue_id),
+          series: String(r.series),
+          issueNumber: String(r.issue_number || ""),
+          publicationYear: Number(r.publication_year),
+          eraName: String(r.era_name || ""),
+          editionScope: String(r.edition_scope || "DIRECT"),
+          grossPrinted: r.parent_gross_printed != null ? Number(r.parent_gross_printed) : null,
+          effectiveCgc98: r.effective_cgc_98 != null ? Number(r.effective_cgc_98) : null,
+          theoretical98Pool:
+            r.edition_theoretical_98_pool != null ? Number(r.edition_theoretical_98_pool) : null,
+          yieldPct: r.cgc_98_grade_yield_pct != null ? Number(r.cgc_98_grade_yield_pct) : null,
+          avg98Price: r.avg_cgc_98_price != null ? Number(r.avg_cgc_98_price) : null,
+          metricLabel: "Net Spread",
+          metricValue:
+            r.net_grading_spread_usd != null
+              ? `$${Number(r.net_grading_spread_usd).toLocaleString("en-US")}`
+              : "—",
+          href: `/comics/${r.issue_id}#supply-tear-sheet`,
+        }));
+      }
+    }
+
+    if (moduleSlug === "copper-modern-sleepers") {
+      const { data } = await db.rpc("screen_condition_sleepers", {
         p_era: null,
-        p_limit: 5,
+        p_limit: 6,
       });
       if (Array.isArray(data) && data.length > 0) {
         return data.map((r: any) => ({
+          issueId: String(r.issue_id),
+          series: String(r.series),
+          issueNumber: String(r.issue_number || ""),
+          publicationYear: Number(r.publication_year),
+          eraName: String(r.era_name || ""),
+          editionScope: String(r.edition_scope || "DIRECT"),
+          grossPrinted: r.parent_gross_printed != null ? Number(r.parent_gross_printed) : null,
+          effectiveCgc98: r.effective_cgc_98 != null ? Number(r.effective_cgc_98) : null,
+          theoretical98Pool:
+            r.edition_theoretical_98_pool != null ? Number(r.edition_theoretical_98_pool) : null,
+          yieldPct: r.cgc_98_grade_yield_pct != null ? Number(r.cgc_98_grade_yield_pct) : null,
+          avg98Price: r.avg_cgc_98_price != null ? Number(r.avg_cgc_98_price) : null,
+          metricLabel: "9.8 Yield",
+          metricValue:
+            r.cgc_98_grade_yield_pct != null
+              ? `${Number(r.cgc_98_grade_yield_pct).toFixed(1)}%`
+              : "—",
+          href: `/comics/${r.issue_id}#supply-tear-sheet`,
+        }));
+      }
+    }
+
+    if (moduleSlug === "edition-channel-multipliers" || moduleSlug === "cpv-and-specialty-inserts") {
+      const { data } = await db.rpc("screen_edition_mispricings", {
+        p_era: null,
+        p_limit: moduleSlug === "cpv-and-specialty-inserts" ? 12 : 5,
+      });
+      if (Array.isArray(data) && data.length > 0) {
+        const sorted =
+          moduleSlug === "cpv-and-specialty-inserts"
+            ? [...data].sort((a: any, b: any) => {
+                const isSpec = (s: string) =>
+                  ["CANADIAN_PRICE_VARIANT", "MARK_JEWELERS", "WHITMAN"].includes(s) ? 0 : 1;
+                return isSpec(a.edition_scope) - isSpec(b.edition_scope);
+              })
+            : data;
+        return sorted.slice(0, 6).map((r: any) => ({
           issueId: String(r.issue_id),
           series: String(r.series),
           issueNumber: String(r.issue_number || ""),

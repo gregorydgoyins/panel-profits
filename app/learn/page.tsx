@@ -89,41 +89,82 @@ export default async function LearnPage() {
         </ol>
       </section>
 
-      <section className="mt-8 space-y-4">
+      <section className="mt-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold text-slate-100">
               Quantitative Supply &amp; Trading Curriculum ({FLAGSHIP_QUANT_MODULES.length} Core Modules)
             </h2>
             <p className="text-xs text-slate-400">
-              Hands-on lessons covering 9-Era Physical Survival, Channel Multipliers, 115-Slot CGC Matrix, Conditional EV Grading (B_max), and Comic Derivatives.
+              Live Supabase-backed modules covering Physical Supply Physics, Era Regimes &amp; Specialty Variants, and Exchange Microstructure &amp; Provenance.
             </p>
           </div>
           <Link href="/methodology" className="text-xs font-mono text-emerald-300 hover:underline">
             Full Methodology Appendix ↗
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {FLAGSHIP_QUANT_MODULES.map((mod) => (
-            <Link
-              key={mod.slug}
-              href={`/learn/${mod.slug}`}
-              className="group rounded-lg border border-emerald-500/30 bg-[#0b0f15] p-4 hover:border-emerald-400/70 transition-colors flex flex-col justify-between gap-3"
-            >
-              <div>
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-emerald-400 uppercase">{mod.track}</span>
-                  <span className="text-slate-500">{mod.estimatedMinutes} min</span>
-                </div>
-                <h3 className="mt-2 text-sm font-semibold text-slate-100 group-hover:text-emerald-300 transition-colors">
-                  {mod.title}
-                </h3>
-                <p className="mt-1.5 text-xs text-slate-400 line-clamp-2">{mod.subtitle}</p>
+
+        {[
+          {
+            partTitle: "Part I: Physical Supply & Attrition Physics (Modules 1–4)",
+            slugs: [
+              "nine-era-physical-survival",
+              "edition-channel-multipliers",
+              "cgc-115-slot-census-matrix",
+              "conditional-ev-grading-bmax",
+            ],
+          },
+          {
+            partTitle: "Part II: Era Regimes & Specialty Variants (Modules 7–10)",
+            slugs: [
+              "golden-atomic-age-attrition",
+              "silver-bronze-structural-break",
+              "copper-modern-sleepers",
+              "cpv-and-specialty-inserts",
+            ],
+          },
+          {
+            partTitle: "Part III: Exchange Microstructure, Risk & Provenance (Modules 5–6, 11–12)",
+            slugs: [
+              "portfolio-scarcity-scoring",
+              "comic-equities-and-derivatives",
+              "thin-market-microstructure",
+              "epistemic-provenance-audit",
+            ],
+          },
+        ].map((part) => {
+          const mods = part.slugs
+            .map((s) => FLAGSHIP_QUANT_MODULES.find((m) => m.slug === s))
+            .filter((m): m is NonNullable<typeof m> => Boolean(m));
+          return (
+            <div key={part.partTitle} className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-[0.16em] text-cyan-300 border-b border-slate-800/80 pb-1.5">
+                {part.partTitle}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {mods.map((mod) => (
+                  <Link
+                    key={mod.slug}
+                    href={`/learn/${mod.slug}`}
+                    className="group rounded-lg border border-emerald-500/30 bg-[#0b0f15] p-4 hover:border-emerald-400/70 transition-colors flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[10px] font-mono">
+                        <span className="text-emerald-400 uppercase">{mod.track}</span>
+                        <span className="text-slate-500">{mod.estimatedMinutes} min</span>
+                      </div>
+                      <h4 className="mt-2 text-sm font-semibold text-slate-100 group-hover:text-emerald-300 transition-colors">
+                        {mod.title}
+                      </h4>
+                      <p className="mt-1.5 text-xs text-slate-400 line-clamp-2">{mod.subtitle}</p>
+                    </div>
+                    <span className="text-[11px] font-mono text-emerald-300">Start Module →</span>
+                  </Link>
+                ))}
               </div>
-              <span className="text-[11px] font-mono text-emerald-300">Start Module →</span>
-            </Link>
-          ))}
-        </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="mt-8 space-y-4">
