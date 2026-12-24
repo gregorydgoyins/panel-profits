@@ -25,6 +25,16 @@ export interface LearnLesson {
   subtitle: string;
   estimatedMinutes: number;
   labMode?: LabMode;
+  isCertificationDesk?: boolean;
+  certMetadata?: {
+    courseId: number;
+    certName: string;
+    authority: string;
+    region: string;
+    track: string;
+    level: number;
+    difficultyLevel: number;
+  };
   objectives: string[];
   sections: LearnSection[];
   workedExample: {
@@ -346,8 +356,16 @@ export function slugifyCourseName(name: string): string {
 }
 
 export function buildCourseLesson(
-  course: { id: number; name: string; level: number },
-  allCourses: Array<{ id: number; name: string; level: number }>
+  course: { id: number; certId?: number; name: string; level: number },
+  allCourses: Array<{ id: number; certId?: number; name: string; level: number }>,
+  cert?: {
+    id: number;
+    name: string;
+    authority: string;
+    region: string;
+    track: string;
+    difficultyLevel: number;
+  }
 ): LearnLesson {
   const idx = allCourses.findIndex((c) => c.id === course.id);
   const prev = idx > 0 ? allCourses[idx - 1] : null;
@@ -366,37 +384,39 @@ export function buildCourseLesson(
 
   const qIdx = (course.level - 1) % domain.quizPool.length;
   const primaryQuiz = domain.quizPool[qIdx];
-  const secondaryQuiz = domain.quizPool.length > 1 ? domain.quizPool[(qIdx + 1) % domain.quizPool.length] : null;
+  const secondaryQuiz =
+    domain.quizPool.length > 1 ? domain.quizPool[(qIdx + 1) % domain.quizPool.length] : null;
   const quiz = secondaryQuiz ? [primaryQuiz, secondaryQuiz] : [primaryQuiz];
 
   return {
     slug: String(course.id),
     order: course.id,
-    track: domain.discipline,
+    track: cert ? `${cert.authority} · ${cert.track}` : domain.discipline,
     level: course.level,
     title: course.name,
     subtitle: `${domain.discipline} · ${stageLabel} — ${levelSpec.topic}.`,
     estimatedMinutes: 10 + course.level * 3,
     labMode: domain.labMode,
+    isCertificationDesk: true,
+    certMetadata: {
+      courseId: course.id,
+      certName: cert?.name || track,
+      authority: cert?.authority || "Professional Credential",
+      region: cert?.region || "Global",
+      track: cert?.track || domain.discipline,
+      level: course.level,
+      difficultyLevel: cert?.difficultyLevel || course.level,
+    },
     objectives: [
-      `Master ${track} (${stageLabel}): ${levelSpec.topic}.`,
+      `${track} (${stageLabel}): ${levelSpec.topic}.`,
       ...domain.coreConcepts.slice(0, 2),
     ],
     sections: [
       {
-        heading: `1. ${levelSpec.topic}`,
-        paragraphs: [
-          levelSpec.detail,
-          domain.summary,
-        ],
+        heading: levelSpec.topic,
+        paragraphs: [levelSpec.detail],
         formulaLabel: levelSpec.formulaLabel,
         formulaText: levelSpec.formulaText,
-      },
-      {
-        heading: `2. ${track} Core Exam Framework & Standards`,
-        paragraphs: [
-          `At Level ${course.level} (${stageLabel}), candidates must apply ${domain.coreConcepts.join("; ")} with exact regulatory and quantitative precision.`,
-        ],
       },
     ],
     workedExample: domain.caseStudy,
