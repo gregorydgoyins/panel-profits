@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Activity, ArrowUpRight, BarChart3, Gauge, Radio, ShieldAlert, Layers, Compass } from "lucide-react";
 import { getPanelTelemetry } from "@/lib/panel-profits/queries";
 import { getPpcfCoverage } from "@/lib/ppcf/queries";
@@ -8,6 +9,12 @@ import { resolveBaselinePrice } from "@/lib/pricing/baseline";
 import { formatComicEquityTicker } from "@/lib/equity/ticker-formatting";
 
 export const revalidate = 120;
+
+export const metadata: Metadata = {
+  title: "Comic Equities & Market Indices Terminal | Panel Profits",
+  description:
+    "Live comic market indices (CE70, PPIX 100, PPIX Composite), market telemetry, 6 collector hubs, and v5 supply intelligence.",
+};
 
 export default async function MarketPage() {
   const [{ state, recoveredIndices }, coverage, marketIndices, featuredComics, comicsPricingCoverage] = await Promise.all([
@@ -96,9 +103,10 @@ export default async function MarketPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {marketIndices.map((idx) => (
-            <div
+            <Link
               key={idx.indexCode}
-              className="border border-slate-800/80 bg-[#0B0F17] p-5 rounded-lg hover:border-emerald-500/40 transition-all shadow-md flex flex-col justify-between"
+              href={idx.indexCode === "CE70" || idx.indexCode === "PPIX100" ? `/equity/${idx.indexCode}` : "/equities"}
+              className="border border-slate-800/80 bg-[#0B0F17] p-5 rounded-lg hover:border-emerald-500/50 transition-all shadow-md flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-slate-800/60 pb-2.5">
@@ -107,11 +115,11 @@ export default async function MarketPage() {
                   </span>
                   <span className="text-[9px] font-mono text-slate-500">{idx.methodologyVersion}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-bold text-slate-100">{idx.displayName}</h3>
+                <h3 className="mt-3 text-lg font-bold text-slate-100 group-hover:text-emerald-300 transition-colors">{idx.displayName}</h3>
                 <p className="mt-1.5 text-xs text-slate-400 leading-relaxed">{idx.description}</p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-800/60 flex items-center justify-between font-mono">
+              <div className="mt-5 pt-3 border-t border-slate-800/60 flex items-center justify-between font-mono tabular-nums">
                 <div>
                   <span className="text-[10px] text-slate-500 uppercase block">Current Level</span>
                   <span className="text-xl font-bold text-slate-100">
@@ -125,7 +133,54 @@ export default async function MarketPage() {
                   </span>
                 </div>
               </div>
-            </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Collector Market Hubs & v5 Supply Desks */}
+      <section className="mt-8 border border-emerald-500/30 bg-[#0B0F17] p-6 rounded-lg space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-100 uppercase tracking-wider">
+              Collector Market Hubs &amp; v5 Supply Desks
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Curated era scarcity indices, edition mispricings, and grading arbitrage hubs powered by 341,596 modeled issues.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+            <Link href="/equities" className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1 text-emerald-300 hover:bg-emerald-950/70">
+              Equities Floor ↗
+            </Link>
+            <Link href="/screeners" className="rounded border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-1 text-cyan-300 hover:bg-cyan-950/70">
+              Screeners ↗
+            </Link>
+            <Link href="/bin-radar" className="rounded border border-amber-500/40 bg-amber-950/40 px-2.5 py-1 text-amber-300 hover:bg-amber-950/70">
+              Bin Radar ↗
+            </Link>
+            <Link href="/methodology" className="rounded border border-purple-500/40 bg-purple-950/40 px-2.5 py-1 text-purple-300 hover:bg-purple-950/70">
+              Methodology ↗
+            </Link>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          {[
+            { slug: "copper-age-keys", title: "Copper Age Keys (1984–1991)", desc: "Scarcity & grading ROI across peak Copper runs" },
+            { slug: "silver-age-keys", title: "Silver Age Keys (1956–1969)", desc: "Surviving physical pools & 11.20% era survival" },
+            { slug: "bronze-age-keys", title: "Bronze Age Keys (1970–1983)", desc: "Direct vs. Newsstand break & 9.8 yield leaders" },
+            { slug: "canadian-price-variants", title: "Canadian Price Variants & Newsstands", desc: "4.9% CPV & Newsstand edition multipliers" },
+            { slug: "raw-grading-arbitrage", title: "Raw-to-CGC 9.8 Grading Arbitrage", desc: "Top positive net spread & EV grading candidates" },
+            { slug: "low-yield-modern-sleepers", title: "Condition-Sensitive Modern Sleepers", desc: "Keys with < 35% empirical 9.8 grade yield" },
+          ].map((hub) => (
+            <Link
+              key={hub.slug}
+              href={`/market/${hub.slug}`}
+              className="rounded border border-slate-800 bg-[#070A10] p-3.5 hover:border-emerald-500/50 transition-colors"
+            >
+              <div className="font-semibold text-slate-100">{hub.title}</div>
+              <div className="mt-1 text-[11px] text-slate-400">{hub.desc}</div>
+            </Link>
           ))}
         </div>
       </section>

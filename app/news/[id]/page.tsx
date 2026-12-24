@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { ArrowLeft, Newspaper } from "lucide-react";
 import Link from "next/link";
+import { SafeEditorialImage } from "@/components/news/SafeEditorialImage";
 import { redirect } from "next/navigation";
 import { getNewsStory, shortNewsSource } from "@/lib/news/feed";
 import { getDynamicEntitiesForText } from "@/lib/news/entities";
@@ -16,6 +18,24 @@ import { parseAndSynthesizeArticle } from "@/lib/news/article-parser";
 // must render per request; attempting to prerender an empty params list causes
 // Render to surface NEXT_DYNAMIC_SERVER_USAGE instead of the story page.
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const story = await getNewsStory(id).catch(() => null);
+  if (!story) {
+    return {
+      title: "News Wire | Panel Profits",
+    };
+  }
+  return {
+    title: `${story.headline} | Panel Profits Newsroom`,
+    description: story.summary || `Verified comic industry wire bulletin from ${shortNewsSource(story.source)}.`,
+  };
+}
 
 export default async function NewsStoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -56,7 +76,7 @@ export default async function NewsStoryPage({ params }: { params: Promise<{ id: 
       <article className="mt-6 overflow-hidden border border-slate-800 bg-[#0b0f15] shadow-xl">
         {hasEditorialImage && (
           <div className="border-b border-slate-800 bg-[#07090F] p-4 sm:p-6 flex justify-center">
-            <img
+            <SafeEditorialImage
               src={story.imageUrl!}
               alt={`${story.source} editorial artwork`}
               className="max-h-[380px] w-auto max-w-full rounded object-contain shadow-lg"
