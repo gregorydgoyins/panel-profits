@@ -38,6 +38,8 @@ const PUBLIC_STATIC_ROUTES = [
   "/wiki/help",
   "/wiki/issues",
   "/wiki/terms",
+  "/methodology",
+  "/encyclopedia",
 ];
 
 const MARKET_HUB_SLUGS = [

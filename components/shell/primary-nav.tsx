@@ -59,6 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#38bdf8",
     children: [
       { href: "/market", label: "Markets Overview", icon: BarChart3 },
+      { href: "/market/copper-age-keys", label: "Copper Age Keys Hub", icon: BarChart3 },
       { href: "/screeners", label: "Supply Screeners", icon: BarChart3 },
       { href: "/bin-radar", label: "Show & Bin Radar", icon: Search },
       { href: "/equities", label: "Equities Trading Floor", icon: Activity },
@@ -73,6 +74,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#06b6d4",
     children: [
       { href: "/comics", label: "CBR Master Catalog", icon: Search },
+      { href: "/encyclopedia", label: "Encyclopedia Hub", icon: FileText },
       { href: "/battle", label: "Superhero Battle Arena", icon: Swords },
       { href: "/wiki", label: "CBR Reference Encyclopedia", icon: FileText },
       { href: "/lexicon", label: "CBR Market Lexicon", icon: FileText },
@@ -86,6 +88,7 @@ const NAV_GROUPS: NavGroup[] = [
     children: [
       { href: "/news", label: "News Wire", icon: Newspaper },
       { href: "/newsroom", label: "Newsroom Desk", icon: Newspaper },
+      { href: "/podcasts", label: "Podcasts & Broadcasts", icon: Newspaper },
       { href: "/video-archive", label: "Video Intelligence Archive", icon: FileText },
       { href: "/research/archive", label: "Historical Wire Archive", icon: Newspaper },
     ],
@@ -97,6 +100,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#f472b6",
     children: [
       { href: "/research", label: "Research Hub", icon: Search },
+      { href: "/methodology", label: "Quantitative Methodology", icon: FileText },
       { href: "/analytics", label: "Analytics Desk", icon: BarChart3 },
       { href: "/firms", label: "Firms & Operators", icon: BriefcaseBusiness },
       { href: "/people", label: "People & Talent", icon: Users },
@@ -111,6 +115,7 @@ const NAV_GROUPS: NavGroup[] = [
     color: "#4ade80",
     children: [
       { href: "/learn", label: "Connoisseur Learning Hub", icon: GraduationCap },
+      { href: "/methodology", label: "9-Era Supply Methodology", icon: FileText },
       { href: "/lexicon", label: "CBR Terminology Lexicon", icon: FileText },
     ],
   },

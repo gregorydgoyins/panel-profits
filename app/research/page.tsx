@@ -1,9 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowUpRight, Database, Search } from "lucide-react";
 import { getMarketIntelligence } from "@/lib/dashboard/queries";
 import { getFirms } from "@/lib/panel-profits/queries";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Research Terminal & Quantitative Archives | Panel Profits",
+  description:
+    "Institutional white papers, 9-era supply methodology, scholarly papers, news archives, and market intelligence.",
+};
 
 export default async function ResearchPage() {
   const [assets, rawFirms] = await Promise.all([getMarketIntelligence(30), getFirms()]);
@@ -28,6 +35,26 @@ export default async function ResearchPage() {
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
           Access institutional white papers, scholarly literature, active news archives, video broadcasts, catalog records, and firm identity systems.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/methodology"
+            className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-xs font-mono text-emerald-300 hover:bg-emerald-950/70"
+          >
+            9-Era Supply Methodology ↗
+          </Link>
+          <Link
+            href="/market/copper-age-keys"
+            className="rounded border border-amber-500/40 bg-amber-950/40 px-3 py-1 text-xs font-mono text-amber-300 hover:bg-amber-950/70"
+          >
+            Copper Age Keys Hub ↗
+          </Link>
+          <Link
+            href="/screeners"
+            className="rounded border border-cyan-500/40 bg-cyan-950/40 px-3 py-1 text-xs font-mono text-cyan-300 hover:bg-cyan-950/70"
+          >
+            Supply Screeners ↗
+          </Link>
+        </div>
       </header>
 
       {/* Research Literature & Archives Hub */}

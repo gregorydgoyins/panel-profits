@@ -31,10 +31,15 @@ export function Footer() {
               <span>FACEBOOK</span>
             </a>
             <Link href="/" className="hover:text-slate-200 transition-colors">DASHBOARD</Link>
-            <Link href="/market" className="hover:text-slate-200 transition-colors">MARKETS</Link>
+            <Link href="/methodology" className="hover:text-emerald-300 transition-colors">METHODOLOGY</Link>
+            <Link href="/screeners" className="hover:text-cyan-300 transition-colors">SCREENERS</Link>
+            <Link href="/bin-radar" className="hover:text-emerald-300 transition-colors">BIN RADAR</Link>
+            <Link href="/portfolio-audit" className="hover:text-purple-300 transition-colors">SCARCITY AUDIT</Link>
+            <Link href="/podcasts" className="hover:text-amber-300 transition-colors">PODCASTS</Link>
+            <Link href="/market/copper-age-keys" className="hover:text-amber-300 transition-colors">COPPER KEYS</Link>
             <Link href="/equities" className="hover:text-slate-200 transition-colors">EQUITIES</Link>
             <Link href="/comics" className="hover:text-slate-200 transition-colors">CATALOG</Link>
-            <Link href="/wiki" className="hover:text-slate-200 transition-colors">ENCYCLOPEDIA</Link>
+            <Link href="/encyclopedia" className="hover:text-slate-200 transition-colors">ENCYCLOPEDIA</Link>
             <Link href="/lexicon" className="hover:text-slate-200 transition-colors">LEXICON</Link>
           </div>
         </div>

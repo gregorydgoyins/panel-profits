@@ -36,6 +36,20 @@ export default async function LearnPage() {
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
           The verified Clean learning catalog exposes classes, certifications, exams, and career pathway levels. Grounded in standard comic book history, CGC grading standards, and Investopedia-grade portfolio principles.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            href="/methodology"
+            className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-xs font-mono text-emerald-300 hover:bg-emerald-950/70"
+          >
+            Quantitative Methodology ↗
+          </Link>
+          <Link
+            href="/screeners"
+            className="rounded border border-cyan-500/40 bg-cyan-950/40 px-3 py-1 text-xs font-mono text-cyan-300 hover:bg-cyan-950/70"
+          >
+            Supply Screeners ↗
+          </Link>
+        </div>
       </header>
 
       {/* Overview Stat Metrics */}

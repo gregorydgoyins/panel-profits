@@ -826,7 +826,10 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
 
   // No PriceCharting page fetch and no write to The_Final_Solution on page view.
   // Viewing a comic must never load PriceCharting or overwrite comics_market (it erased CGC census).
-  const apiProduct = await fetchPriceChartingApiProduct(String(comic.id));
+  const apiProduct = await Promise.race([
+    fetchPriceChartingApiProduct(String(comic.id)),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+  ]);
   const fullPage = null as Awaited<ReturnType<typeof fetchPriceChartingFullPage>>;
   if (fullPage) {
     const reconciledGuide = reconcileGradeLattice(
@@ -1105,8 +1108,11 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // ── ONE FLOAT MODEL ── lib/equity/float-model.ts
   // Distribution (ceiling) = print run on file from Comichron/Diamond or SoO data; census = floor;
   // survivors and raw float are labelled estimates; active supply = clean sales in the last 12 months.
-  const printRunRecord = await loadPrintRun(cleanSourceId || comic.id);
-  const supplyEstimate = await loadSupplyEstimate(cleanSourceId || comic.id);
+  const [printRunRecord, supplyEstimate, bookFloat] = await Promise.all([
+    loadPrintRun(cleanSourceId || comic.id),
+    loadSupplyEstimate(cleanSourceId || comic.id),
+    getBookFloat(cleanSourceId ?? ""),
+  ]);
   const yearAgoMs = Date.now() - 365 * 86_400_000;
   const floatProfile = computeFloatProfile({
     printRun: printRunRecord,
@@ -1117,7 +1123,6 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   ppData.float_profile = floatProfile;
   // The_Final_Solution float system (book_float): printed copies, survivors (with range), CGC census,
   // raw survivors, active float and vault hoard. Falls back to the older repo model only if the row is missing.
-  const bookFloat = await getBookFloat(cleanSourceId ?? "");
   ppData.book_float = bookFloat;
   const printRunTotal = bookFloat?.printed_copies ?? floatProfile.distribution;
 

@@ -35,6 +35,8 @@ const PUBLIC_STANDALONE = [
   "/versus",
   "/video-archive",
   "/wiki",
+  "/methodology",
+  "/encyclopedia",
 ];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
 const PUBLIC_LEAD = ["/"];
