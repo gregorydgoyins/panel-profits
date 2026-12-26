@@ -30,9 +30,9 @@ export default async function MarketPage() {
     catalogTotal && catalogPriced != null && catalogTotal > 0 ? (catalogPriced / catalogTotal) * 100 : null;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 overflow-x-hidden">
       {/* Header Bar */}
-      <header className="border-b border-slate-800 pb-6">
+      <header className="border-b border-slate-800 pb-5 sm:pb-6">
         <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
           <Compass className="h-3.5 w-3.5" />
           Premiere Market & Equity Intelligence Terminal
@@ -217,16 +217,16 @@ export default async function MarketPage() {
             Open CBR Reference &rarr;
           </Link>
         </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-4 font-mono">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4 font-mono">
           {[
             ["PPCF Identities", coverage.identityCount],
             ["Priced Evidence", coverage.pricedCount],
             ["Story Wires Linked", coverage.storyLinkCount],
             ["Creator Credits", coverage.creatorCreditCount],
           ].map(([label, value]) => (
-            <div key={String(label)} className="border border-slate-800 bg-[#070A10] p-4 rounded">
+            <div key={String(label)} className="border border-slate-800 bg-[#070A10] p-3 sm:p-4 rounded">
               <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-bold text-slate-100">
+              <p className="mt-2 text-lg sm:text-2xl font-bold text-slate-100 tabular-nums">
                 {value == null ? "Unavailable" : Number(value).toLocaleString()}
               </p>
             </div>

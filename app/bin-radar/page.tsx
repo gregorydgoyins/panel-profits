@@ -97,18 +97,18 @@ export default function BinRadarPage() {
 
       {/* Instant Search */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <input
-          type="text"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search series (e.g. Amazing Spider-Man, Spawn, X-Men)..."
-          className="w-full rounded-xl border border-slate-700 bg-[#0D1017] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+          className="w-full min-h-[46px] rounded-xl border border-slate-700 bg-[#0D1017] pl-10 pr-4 py-3 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
         />
       </div>
 
       {/* Quick Preset Chips */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible">
         {presets.map((p) => (
           <button
             key={p.key}
@@ -117,7 +117,7 @@ export default function BinRadarPage() {
               setQuery("");
               setPreset(p.key);
             }}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`shrink-0 min-h-[40px] rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
               query.trim().length < 2 && preset === p.key
                 ? "border-emerald-500/60 bg-emerald-950/50 text-emerald-300"
                 : "border-slate-800 bg-[#0D1017] text-slate-300"

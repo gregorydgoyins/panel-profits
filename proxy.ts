@@ -42,7 +42,7 @@ const PUBLIC_STANDALONE = [
 ];
 const PUBLIC_AUTH_FLOW = ["/sign-in", "/sign-up", "/waitlist", "/auth"];
 const PUBLIC_LEAD = ["/"];
-const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest", "/sitemap.xml"];
+const PUBLIC_EXACT = ["/robots.txt", "/favicon.ico", "/manifest.webmanifest", "/sw.js", "/sitemap.xml"];
 // Forms and callbacks that must work without a session. Everything else under /api needs a session or its own Authorization header.
 const PUBLIC_API = [
   "/api/leads/submit",

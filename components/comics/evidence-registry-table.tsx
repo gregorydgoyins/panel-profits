@@ -230,7 +230,7 @@ export function EvidenceRegistryTable({ rows, unrecordedAuthorities }: EvidenceR
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-20 bg-[#0C1017] shadow-[4px_0_12px_rgba(0,0,0,0.6)] px-3 py-3 whitespace-nowrap min-w-[210px] w-[210px] sm:min-w-[230px] sm:w-[230px] border-r border-slate-700/80"
+                className="sticky left-0 z-20 bg-[#0C1017] shadow-[4px_0_12px_rgba(0,0,0,0.6)] px-2.5 sm:px-3 py-3 whitespace-nowrap min-w-[144px] w-[144px] sm:min-w-[230px] sm:w-[230px] border-r border-slate-700/80"
               >
                 Authority Source / Metric
               </th>
@@ -276,11 +276,11 @@ export function EvidenceRegistryTable({ rows, unrecordedAuthorities }: EvidenceR
               <tr key={row.id} className="hover:bg-slate-800/40 transition-colors">
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 bg-[#0C1017] shadow-[4px_0_12px_rgba(0,0,0,0.6)] px-3 py-2.5 whitespace-nowrap font-medium text-slate-100 border-r border-slate-700/80 min-w-[210px] w-[210px] sm:min-w-[230px] sm:w-[230px]"
+                  className="sticky left-0 z-10 bg-[#0C1017] shadow-[4px_0_12px_rgba(0,0,0,0.6)] px-2.5 sm:px-3 py-2.5 whitespace-nowrap font-medium text-slate-100 border-r border-slate-700/80 min-w-[144px] w-[144px] sm:min-w-[230px] sm:w-[230px]"
                 >
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-slate-200 truncate max-w-[130px] sm:max-w-[150px]">{row.source}</span>
-                    <span className={`text-[10px] font-mono ${row.badgeClass}`}>
+                  <div className="flex items-center gap-1 sm:gap-1.5">
+                    <span className="text-slate-200 truncate max-w-[92px] sm:max-w-[150px]">{row.source}</span>
+                    <span className={`text-[9px] sm:text-[10px] font-mono ${row.badgeClass}`}>
                       ({row.badge})
                     </span>
                   </div>

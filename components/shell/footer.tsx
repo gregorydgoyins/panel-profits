@@ -3,7 +3,7 @@ import { Database, ShieldCheck } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#07080B] py-6 text-xs text-slate-400 overflow-x-hidden">
+    <footer className="border-t border-slate-800/80 bg-[#07080B] pt-6 pb-24 lg:py-6 text-xs text-slate-400 overflow-x-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-center sm:text-left">

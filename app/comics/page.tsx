@@ -84,20 +84,20 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
   ].filter(Boolean).join(" · ");
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 space-y-8 overflow-x-hidden">
+    <main className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 space-y-6 sm:space-y-8 overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {/* Header & Catalog Hero */}
-      <header className="border-b border-cyan-500/40 pb-7 shadow-[0_4px_22px_rgba(6,182,212,0.1)]">
+      <header className="border-b border-cyan-500/40 pb-5 sm:pb-7 shadow-[0_4px_22px_rgba(6,182,212,0.1)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.28em] text-cyan-400 font-mono">
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-cyan-400 font-mono">
+              <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>CBR · COMIC BOOK REFERENCE &amp; INVESTOPEDIA™ MARKET AUTHORITY</span>
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-100 sm:text-4xl">
               CBR (Comic Book Reference) &amp; Investopedia™ Master Catalog
             </h1>
             <p className="max-w-3xl text-sm leading-6 text-slate-400">
@@ -105,29 +105,29 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 w-full sm:w-auto">
             <Link
               href="/screeners"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-xs text-emerald-300 transition-colors font-mono"
+              className="inline-flex shrink-0 min-h-[40px] items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/50 text-xs text-emerald-300 transition-colors font-mono"
             >
               <span>Supply Screeners ↗</span>
             </Link>
             <Link
               href="/bin-radar"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs text-amber-300 transition-colors font-mono"
+              className="inline-flex shrink-0 min-h-[40px] items-center gap-1.5 px-3 py-1.5 rounded border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs text-amber-300 transition-colors font-mono"
             >
               <span>Bin Radar ↗</span>
             </Link>
             <Link
               href="/market/copper-age-keys"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-xs text-slate-200 transition-colors font-mono"
+              className="inline-flex shrink-0 min-h-[40px] items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-xs text-slate-200 transition-colors font-mono"
             >
               <TrendingUp className="h-3.5 w-3.5 text-cyan-400" />
               <span>Copper Age Keys</span>
             </Link>
             <Link
               href="/lexicon"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/50 text-xs text-cyan-300 transition-colors font-mono"
+              className="inline-flex shrink-0 min-h-[40px] items-center gap-1.5 px-3 py-1.5 rounded border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/50 text-xs text-cyan-300 transition-colors font-mono"
             >
               <BookOpen className="h-3.5 w-3.5 text-cyan-400" />
               <span>CBR Market Lexicon</span>
@@ -139,30 +139,31 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
       {/* Search Bar & Mode Selector */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <form role="search" className="flex-1 max-w-2xl flex items-center gap-2 border border-slate-800 bg-[#0b0f15] p-2 focus-within:border-cyan-400/80 focus-within:ring-1 focus-within:ring-cyan-400/80 transition-all rounded">
+          <form role="search" className="flex-1 max-w-2xl flex items-center gap-2 border border-slate-800 bg-[#0b0f15] p-2 focus-within:border-cyan-400/80 focus-within:ring-1 focus-within:ring-cyan-400/80 transition-all rounded-lg">
             <label htmlFor="comic-search-input" className="sr-only">Search series, issue, ticker, or PPCF ID</label>
             <Search className="ml-2 h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
             <input
               id="comic-search-input"
               name="q"
+              type="search"
               defaultValue={query}
-              placeholder="Search series (e.g. Amazing Spider-Man), ticker (e.g. ASM300, HK181), or issue..."
-              className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:outline-none"
+              placeholder="Search series, ticker (ASM300, HK181), or issue..."
+              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-base sm:text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:outline-none"
             />
             {currentView === "cbr" && <input type="hidden" name="view" value="cbr" />}
             <button
               type="submit"
-              className="border border-cyan-500/50 bg-[#0C1626] px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-cyan-300 hover:bg-[#10223D] hover:text-white transition-colors rounded font-mono"
+              className="min-h-[40px] border border-cyan-500/50 bg-[#0C1626] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-cyan-300 hover:bg-[#10223D] hover:text-white transition-colors rounded font-mono"
             >
               Search
             </button>
           </form>
 
           {/* View Mode Toggle: Verified Market Issues vs CBR Canonical Editions */}
-          <div className="flex items-center border border-slate-800 rounded bg-[#0b0f15] p-1 text-xs shrink-0 font-mono">
+          <div className="grid grid-cols-2 sm:flex items-center border border-slate-800 rounded-lg bg-[#0b0f15] p-1 text-xs shrink-0 font-mono">
             <Link
               href={`/comics?q=${encodeURIComponent(query)}&view=issues${selectedEra ? `&era=${selectedEra}` : ""}`}
-              className={`px-3 py-1.5 rounded text-xs transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3 py-1.5 rounded text-xs transition-colors flex items-center justify-center gap-1.5 ${
                 currentView === "issues"
                   ? "bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 font-medium"
                   : "text-slate-400 hover:text-slate-200"

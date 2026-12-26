@@ -13,6 +13,9 @@ import { TOTAL_CATALOG_UNIVERSE } from "@/lib/equity/continuous-queue-engine";
 import { calculateMarketIndices } from "@/lib/market/indices";
 import { getNewsStories } from "@/lib/news/feed";
 import { RailVisibility } from "./rail-visibility";
+import { MobileRailsGate } from "./mobile-rails-gate";
+import { MobileBottomNav } from "./mobile-bottom-nav";
+import { MarketClocks } from "./market-clocks";
 import { createCachedQuery } from "@/lib/cache/wrapper";
 
 // Shell data is identical for every visitor, so read it once per interval instead of once per page view.
@@ -55,20 +58,28 @@ export async function MarketShell({ children }: MarketShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#07080B] text-slate-100 antialiased selection:bg-purple-900 selection:text-purple-100">
-      {/* Sticky Header Group: Identity, Deal Radar, Clocks, Primary Nav, News Wire, and Market Telemetry */}
+      {/* Sticky Header Group: Compact Mobile Top Bar (< lg) or Full Desktop Header + Sticky Rails (lg+) */}
       <div className="sticky top-0 z-40 w-full shadow-lg">
         <Header indices={marketIndices} />
-        <RailVisibility setting="newsTicker"><NewsRail initialStories={newsStories} /></RailVisibility>
-        <RailVisibility setting="marketTelemetry"><MarketTelemetryRail telemetry={telemetry} /></RailVisibility>
+        <MobileRailsGate>
+          <div className="lg:hidden">
+            <MarketClocks indices={marketIndices} />
+          </div>
+          <RailVisibility setting="newsTicker"><NewsRail initialStories={newsStories} /></RailVisibility>
+          <RailVisibility setting="marketTelemetry"><MarketTelemetryRail telemetry={telemetry} /></RailVisibility>
+        </MobileRailsGate>
       </div>
 
-      {/* Non-Sticky Flow Rails: Sovereign Equities Rail, Canonical Assets Rail, and Diary Rail */}
-      <RailVisibility setting="equities"><EquitiesRail items={initialEquities} indices={marketIndices} initialOffset={randomInitialOffset} /></RailVisibility>
-      <RailVisibility setting="assets"><AssetsRail /></RailVisibility>
-      <RailVisibility setting="diary"><DiaryRail /></RailVisibility>
+      {/* Non-Sticky Flow Rails: Desktop default on Home (/); on mobile revealed on demand via Live toggle */}
+      <MobileRailsGate>
+        <RailVisibility setting="equities"><EquitiesRail items={initialEquities} indices={marketIndices} initialOffset={randomInitialOffset} /></RailVisibility>
+        <RailVisibility setting="assets"><AssetsRail /></RailVisibility>
+        <RailVisibility setting="diary"><DiaryRail /></RailVisibility>
+      </MobileRailsGate>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 min-w-0">{children}</main>
       <Footer />
+      <MobileBottomNav />
     </div>
   );
 }

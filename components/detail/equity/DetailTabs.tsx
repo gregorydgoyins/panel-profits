@@ -144,8 +144,8 @@ export default function DetailTabs({
   return (
     <div className="w-full space-y-6">
       {/* Sticky Cockpit Navigation Dock with Distinctive Pill Selection & Rim Glows */}
-      <div className="sticky top-14 z-30 -mx-4 px-4 py-3 bg-[#0a0a0f]/95 backdrop-blur-md border-y border-white/10 sm:rounded-xl sm:mx-0 sm:border">
-        <div className="flex flex-col gap-2.5">
+      <div className="sticky top-14 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 sm:py-3 bg-[#0a0a0f]/95 backdrop-blur-md border-y border-white/10 sm:rounded-xl sm:mx-0 sm:border">
+        <div className="flex flex-col gap-2 sm:gap-2.5">
           <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-2 sm:gap-3">
               {tabConfigs.map((tab) => {
@@ -154,7 +154,7 @@ export default function DetailTabs({
                   <button
                     key={tab.id}
                     onClick={() => handleTabClick(tab.id)}
-                    className={`group relative flex items-center gap-2.5 px-4 py-2.5 rounded-lg font-sans text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer whitespace-nowrap select-none border ${
+                    className={`group relative flex min-h-[42px] items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-sans text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer whitespace-nowrap select-none border ${
                       isActive
                         ? `${tab.bgActive} ${tab.borderClass} ${tab.glowClass}`
                         : `text-slate-400 border-white/5 ${tab.hoverBorderClass} ${tab.hoverGlowClass} ${tab.hoverBgClass} ${tab.hoverTextClass}`
@@ -262,10 +262,9 @@ export default function DetailTabs({
 
       {/* Tab Workspaces with Ambient Colored Domain Edge Accent */}
       <div
-        className="tab-viewport rounded-xl transition-all duration-300"
+        className="tab-viewport rounded-xl pl-2 sm:pl-4 transition-all duration-300"
         style={{
           borderLeft: `2px solid ${currentConfig.color}40`,
-          paddingLeft: '1rem',
         }}
       >
         <div className={activeTab === 'terminal' ? 'space-y-6 animate-in fade-in-50 duration-200' : 'hidden'}>

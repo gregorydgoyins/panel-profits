@@ -8,27 +8,27 @@ interface MarketUniverseProps {
 
 export function MarketUniverse({ metrics }: MarketUniverseProps) {
   return (
-    <section className="rounded-xl border-2 border-purple-500/60 bg-[#0B0D14] p-6 shadow-xl transition-all dashboard-rimlight-hover">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-4 mb-6">
+    <section className="rounded-xl border-2 border-purple-500/60 bg-[#0B0D14] p-4 sm:p-6 shadow-xl transition-all dashboard-rimlight-hover">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3 sm:pb-4 mb-4 sm:mb-6">
         <div className="flex items-center gap-2">
-          <Database className="h-5 w-5 text-purple-400" />
-          <h2 className="text-base sm:text-lg text-slate-100 tracking-wide uppercase">
+          <Database className="h-5 w-5 text-purple-400 shrink-0" />
+          <h2 className="text-sm sm:text-lg text-slate-100 tracking-wide uppercase">
             MARKET UNIVERSE COVERAGE
           </h2>
         </div>
-        <span className="text-[11px] text-purple-300 rounded bg-purple-950/60 px-2.5 py-1 border border-purple-800/50 self-start sm:self-auto">
+        <span className="text-[10px] sm:text-[11px] text-purple-300 rounded bg-purple-950/60 px-2.5 py-1 border border-purple-800/50 self-start sm:self-auto">
           AUTHORITATIVE DATABASE: PANEL PROFITS CLEAN
         </span>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
         {/* Total Authoritative Comics */}
-        <div className="rounded-lg border border-slate-800 bg-[#0F121C] p-3.5 space-y-1">
+        <div className="rounded-lg border border-slate-800 bg-[#0F121C] p-3 sm:p-3.5 space-y-1">
           <div className="text-[10px] text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <Layers className="h-3 w-3 text-purple-400" />
-            <span>TOTAL CANONICAL</span>
+            <Layers className="h-3 w-3 text-purple-400 shrink-0" />
+            <span className="truncate">TOTAL CANONICAL</span>
           </div>
-          <div className="text-xl sm:text-2xl text-slate-100">
+          <div className="text-lg sm:text-2xl text-slate-100 tabular-nums">
             {metrics.totalAuthoritativeComics}
           </div>
           <p className="text-[10px] text-slate-500">Authoritative records</p>

@@ -227,7 +227,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="w-full max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
       {/* Authenticated User Snapshot Banner */}
       {user && userHoldingsSummary && (
         <AuthenticatedSnapshot
