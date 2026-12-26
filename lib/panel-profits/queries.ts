@@ -144,11 +144,18 @@ export const getPanelTelemetry = createCachedQuery(
   { ttlSeconds: 60, staleWhileRevalidateSeconds: 300, tags: ["market", "telemetry"] }
 );
 
+export const FIRM_SLUGS = [
+  "arnveld", "adanko", "cairn", "calmonte", "carantec",
+  "cavendara", "cormorant", "dundeen", "harborside", "holtercroft",
+  "irodori", "khamsin", "lacoste", "nalvera", "okafor",
+  "orontea", "penhaligon", "rhein", "schwarzenberg", "seine",
+  "sestriere", "talua", "valdris", "vantage", "vestmark",
+] as const;
+
 export async function getFirms() {
   const db = createCleanReadOnlyServerClient();
-  const firmSlugs = ["arnveld", "adanko", "cairn", "calmonte", "carantec", "cavendara", "cormorant", "dundeen", "harborside", "holtercroft", "irodori", "khamsin", "lacoste", "nalvera", "okafor", "orontea", "penhaligon", "rhein", "schwarzenberg", "seine", "sestriere", "talua", "valdris", "vantage", "vestmark"];
 
-  const firms = await Promise.all(firmSlugs.map(async (firmId) => {
+  const firms = await Promise.all(FIRM_SLUGS.map(async (firmId) => {
     const { data: identity, error } = await db.from(`${firmId}_firm_identity`).select("*").maybeSingle();
     if (error || !identity) return null;
     const prefix = `${firmId}_`;

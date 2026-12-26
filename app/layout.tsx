@@ -3,8 +3,10 @@ import "./globals.css";
 import { MarketShell } from "@/components/shell/market-shell";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { BetaFeedbackDrawer } from "@/components/BetaFeedbackDrawer";
+import { getSiteBaseUrl } from "@/lib/auth/origin";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteBaseUrl()),
   title: "ComicBookStockExchange.com | Autonomous Comic Equity Exchange & Valuation",
   description:
     "ComicBookStockExchange.com: Autonomous comic-book equity exchange, valuation clearinghouse, and market intelligence platform indexing 3,481,445 authoritative comic records.",

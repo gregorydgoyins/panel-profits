@@ -45,6 +45,11 @@ function loadCbrDictionary(): Record<string, CbrLexiconEntry> {
   return cachedTerms || CORE_CANON_DICTIONARY;
 }
 
+export function getAllCbrSlugs(): string[] {
+  const dict = loadCbrDictionary();
+  return Object.keys(dict);
+}
+
 export function getCbrTermBySlug(slug: string): CbrLexiconEntry | null {
   if (!slug) return null;
   const dict = loadCbrDictionary();
