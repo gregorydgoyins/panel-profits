@@ -28,6 +28,7 @@ import { ComparativePriceMatrix } from "@/components/comics/comparative-price-ma
 import { getGcdRelationalData, SSB01_CANONICAL_VARIANTS, ASM01_1963_CANONICAL_VARIANTS } from "@/lib/comics/gcd-relational-service";
 import AuctionHistoryCard from "@/components/detail/equity/AuctionHistoryCard";
 import HeroSection from "@/components/detail/equity/HeroSection";
+import { MobileQuickVerdictBar } from "@/components/detail/equity/MobileQuickVerdictBar";
 import NewsPanel from "@/components/detail/equity/NewsPanel";
 import type { DetailResponse, MarketMathData, TemporalMemory } from "@/components/detail/equity/types";
 import { getEraColors, getScarcityColors, type ScarcityTier } from "@/lib/design-system/colors";
@@ -2620,8 +2621,22 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
         }}
       />
 
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8">
+        <MobileQuickVerdictBar
+          title={fullVariant.workName}
+          issueNumber={fullVariant.issueNumber}
+          year={fullVariant.year}
+          ticker={tickerSymbol || null}
+          displayGrade={keyPrices.display_grade}
+          displayPriceUsd={keyPrices.display_fmv_usd}
+          rawPriceUsd={keyPrices.fmvRawUsd}
+          cgc98PriceUsd={keyPrices.fmv98Usd}
+          verdictLabel={comicSignal.label}
+          verdictBadgeClass={signalBadgeClass(comicSignal.rating)}
+          actionSummary={canonicalUnderwriting.actionSummary}
+        />
+
+        <div className="hidden md:flex flex-wrap items-center justify-end gap-2">
           <a
             href="#supply-tear-sheet"
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/50 px-3 py-1 text-[11px] font-mono font-semibold text-emerald-300 hover:bg-emerald-950/80 transition-colors"

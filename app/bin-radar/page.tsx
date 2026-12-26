@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flame, Radar, Search, ShieldAlert } from "lucide-react";
+import { Flame, Radar, ScanBarcode, Search, ShieldAlert } from "lucide-react";
 import { IssueCoverThumb } from "@/components/comics/IssueCoverThumb";
+import { UpcCameraScanner } from "@/components/bin-radar/UpcCameraScanner";
 
 type PresetKey = "under25" | "copper_newsstand" | "low_yield_modern";
 
@@ -37,6 +38,7 @@ export default function BinRadarPage() {
   const [rows, setRows] = useState<BinRadarRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -81,7 +83,17 @@ export default function BinRadarPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-5 space-y-5">
+    <main className="mx-auto max-w-3xl px-4 py-5 space-y-5">
+      {scannerOpen && (
+        <UpcCameraScanner
+          onDetected={(upc) => {
+            setScannerOpen(false);
+            setQuery(upc);
+          }}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
+
       <div className="space-y-1">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-400">
           <Radar className="h-4 w-4" />
@@ -91,20 +103,31 @@ export default function BinRadarPage() {
           Show &amp; Bin Radar
         </h1>
         <p className="text-xs text-slate-400">
-          Instant back-issue bin pricing &amp; Max Safe Raw Buy thresholds (<span className="font-mono">9.8 FMV &times; 50% &minus; $45</span>).
+          Instant back-issue bin pricing, UPC barcode lookup &amp; Max Safe Raw Buy thresholds (<span className="font-mono">9.8 FMV &times; 50% &minus; $45</span>).
         </p>
       </div>
 
-      {/* Instant Search */}
-      <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search series (e.g. Amazing Spider-Man, Spawn, X-Men)..."
-          className="w-full min-h-[46px] rounded-xl border border-slate-700 bg-[#0D1017] pl-10 pr-4 py-3 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
-        />
+      {/* Instant Search + Camera UPC Scanner */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search series or scan/enter UPC..."
+            className="w-full min-h-[46px] rounded-xl border border-slate-700 bg-[#0D1017] pl-10 pr-4 py-3 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setScannerOpen(true)}
+          aria-label="Scan comic UPC barcode with camera"
+          className="flex min-h-[46px] shrink-0 items-center gap-2 rounded-xl border border-emerald-500/60 bg-emerald-950/50 px-3.5 text-xs font-bold uppercase tracking-wider text-emerald-300 transition-colors hover:bg-emerald-900/60 active:bg-emerald-900"
+        >
+          <ScanBarcode className="h-4 w-4" />
+          <span>Scan UPC</span>
+        </button>
       </div>
 
       {/* Quick Preset Chips */}
@@ -231,6 +254,6 @@ export default function BinRadarPage() {
           })}
         </div>
       )}
-    </div>
+    </main>
   );
 }

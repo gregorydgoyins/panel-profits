@@ -111,6 +111,9 @@ async function handleCron(request: Request) {
   const triggered = (alerts as TriggeredAlertRow[]) || [];
   let dispatched = 0;
   let failed = 0;
+  let pushSubscriberHits = 0;
+  let pushDispatched = 0;
+  const pushWebhookUrl = process.env.PUSH_DISPATCH_WEBHOOK_URL?.trim() || null;
 
   for (const alert of triggered) {
     const rowId = alert.watchlist_id || alert.id;
@@ -126,6 +129,45 @@ async function handleCron(request: Request) {
       failed += 1;
       console.error(`[watchlist-alerts] Dispatch failed for ${rowId}:`, res.error);
       continue;
+    }
+
+    if (alert.user_id) {
+      const { data: pushSubs } = await supabase
+        .from("push_subscriptions")
+        .select("endpoint, p256dh, auth")
+        .eq("user_id", alert.user_id);
+
+      if (pushSubs && pushSubs.length > 0) {
+        pushSubscriberHits += pushSubs.length;
+        if (pushWebhookUrl) {
+          try {
+            const pushResp = await fetch(pushWebhookUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                event: "watchlist_push_signal",
+                notification: {
+                  title: `Buy Signal: ${alert.series} #${alert.issue_number}`,
+                  body: `${alert.target_grade} live at $${Number(alert.live_market_price_usd).toFixed(2)} (target $${Number(alert.target_max_price_usd).toFixed(2)})`,
+                  url: `/comics/${alert.issue_id}`,
+                  icon: "/icons/icon-192.png",
+                  tag: `cbse-watchlist-${alert.issue_id}`,
+                },
+                subscriptions: pushSubs.map((sub) => ({
+                  endpoint: sub.endpoint,
+                  keys: { p256dh: sub.p256dh, auth: sub.auth },
+                })),
+                triggered_at_utc: new Date().toISOString(),
+              }),
+            });
+            if (pushResp.ok) {
+              pushDispatched += pushSubs.length;
+            }
+          } catch (pushErr) {
+            console.error(`[watchlist-alerts] Push webhook failed for ${rowId}:`, pushErr);
+          }
+        }
+      }
     }
 
     if (rowId) {
@@ -151,6 +193,8 @@ async function handleCron(request: Request) {
     triggered_count: triggered.length,
     dispatched_count: dispatched,
     failed_count: failed,
+    push_subscriber_hits: pushSubscriberHits,
+    push_dispatched_count: pushDispatched,
     executed_at_utc: new Date().toISOString(),
   });
 }

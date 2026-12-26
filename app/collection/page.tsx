@@ -8,6 +8,8 @@ import { BrokerDiary, type DiaryEntry } from "@/components/account/broker-diary"
 import { PlayerHoldingsTable } from "@/components/collection/player-holdings-table";
 import { getPlayerFirmContext } from "@/lib/game/player-state";
 import { batchLookupMv5Supply } from "@/lib/supply/mv5-helpers";
+import { OfflineVaultSync } from "@/components/offline/OfflineVaultSync";
+import type { OfflineVaultEntry } from "@/lib/offline/vault-cache";
 import Link from "next/link";
 
 export const metadata = {
@@ -56,7 +58,7 @@ export default async function CollectionPage({
 
   if (!activeCollection) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
         <PlayerHoldingsTable positions={firmContext.positions} cashUsd={firmContext.cashUsd} />
         <div className="rounded-xl border border-slate-800 bg-[#0E1017] px-6 py-12 shadow-xl">
           <p className="text-xs uppercase tracking-[0.24em] text-cyan-400">Portfolio ready</p>
@@ -72,7 +74,7 @@ export default async function CollectionPage({
             Open catalog
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -98,7 +100,7 @@ export default async function CollectionPage({
   const diaryEntries = diaryRows.map(toDiaryEntry);
 
   const v5SupplyMap = await batchLookupMv5Supply([
-    ...result.items.map((item) => ({
+    ...allItemsResult.items.map((item) => ({
       key: item.id,
       id: item.comic_id,
       series: item.ppcf?.series_name || item.comic?.series || null,
@@ -112,8 +114,28 @@ export default async function CollectionPage({
     })),
   ]);
 
+  const offlineEntries: OfflineVaultEntry[] = allItemsResult.items.map((item) => {
+    const supply = v5SupplyMap[item.id];
+    const fmvUsd =
+      supply?.avg98Price ??
+      item.comic?.baseline_grade_9_8_value ??
+      item.comic?.pp_grade_9_8_price ??
+      item.comic?.comicbase_price ??
+      null;
+    return {
+      id: item.id,
+      comicId: item.comic_id,
+      series: item.ppcf?.series_name || item.comic?.series || item.comic?.title || "Unknown Series",
+      issueNumber: item.ppcf?.issue_number || item.comic?.issue_number || "—",
+      grade: item.grade,
+      quantity: item.quantity,
+      costUsd: item.acquisition_cost,
+      fmvUsd,
+    };
+  });
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Page Title & Quick Action Bar */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -146,6 +168,8 @@ export default async function CollectionPage({
         </div>
       </div>
 
+      <OfflineVaultSync scope="collection" userId={user.id} entries={offlineEntries} />
+
       <PlayerHoldingsTable
         positions={firmContext.positions}
         cashUsd={firmContext.cashUsd}
@@ -173,6 +197,6 @@ export default async function CollectionPage({
       <div className="mt-12">
         <BrokerDiary entries={diaryEntries} />
       </div>
-    </div>
+    </main>
   );
 }
