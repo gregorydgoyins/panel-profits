@@ -35,6 +35,10 @@ export interface NightlyReportDigest {
       node_version: string;
       memory_rss_mb: number;
     };
+    equities_reconciliation?: {
+      status: string;
+      details?: Record<string, unknown>;
+    };
   };
   summary: string;
 }
@@ -172,20 +176,33 @@ export async function GET(req: NextRequest) {
     report.status = "PARTIAL";
   }
 
-  // 4. Task: Database Connectivity Verification
+  // 4. Task: Database Connectivity & Automated Equities Rail Reconciliation
   try {
     const db = createAdminServerClient();
     const { error: dbErr } = await db.from("issue_story_summaries").select("comic_key").limit(1);
     report.tasks.system_health.database = dbErr ? "UNREACHABLE" : "CONNECTED";
-  } catch {
+
+    if (!dbErr) {
+      const { data: recData, error: recErr } = await db.rpc("reconcile_verified_equities");
+      report.tasks.equities_reconciliation = recErr
+        ? { status: "ERROR", details: { error: recErr.message } }
+        : { status: "SUCCESS", details: (recData as Record<string, unknown>) || {} };
+      if (recErr) report.status = "PARTIAL";
+    }
+  } catch (err: unknown) {
     report.tasks.system_health.database = "UNREACHABLE";
+    report.tasks.equities_reconciliation = {
+      status: "ERROR",
+      details: { error: (err as Error).message },
+    };
+    report.status = "PARTIAL";
   }
 
   // Wrap-up Digest
   report.duration_ms = Date.now() - startTime;
   report.summary =
     report.status === "SUCCESS"
-      ? `Nightly audit completed cleanly in ${report.duration_ms}ms. All providers responsive.`
+      ? `Nightly audit completed cleanly in ${report.duration_ms}ms. All providers responsive and equities reconciled.`
       : `Nightly audit completed with partial warnings in ${report.duration_ms}ms. Inspect task details.`;
 
   latestReportCache = report;

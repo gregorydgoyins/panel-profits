@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { getContinuousQueueSlice, TOTAL_CATALOG_UNIVERSE } from "@/lib/equity/continuous-queue-engine";
-import { getAuthoritativeCoverStrict } from "@/lib/comics/cover-authority";
-import { resolveAuthoritativePublisher } from "@/lib/comics/publisher-authority";
+import {
+  getContinuousQueueSlice,
+  getVerifiedRailCount,
+  RAIL_MIN_FMV_USD,
+} from "@/lib/equity/continuous-queue-engine";
 import { formatComicEquityTicker } from "@/lib/equity/ticker-formatting";
 import {
   resolveHistoricalKeyBadge,
@@ -15,51 +17,53 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const limitParam = Math.min(Math.max(parseInt(searchParams.get("limit") || "80", 10), 10), 200);
-  const offsetParam = parseInt(searchParams.get("offset") || "0", 10);
+  const offsetParam = Math.max(0, parseInt(searchParams.get("offset") || "0", 10) || 0);
   const eraParam = searchParams.get("era") || undefined;
   const randomStart = searchParams.get("randomStart") === "1" || searchParams.get("reload") === "1";
 
   let effectiveOffset = offsetParam;
   if (randomStart) {
-    const totalChunks = Math.floor(TOTAL_CATALOG_UNIVERSE / 260);
+    const dynamicTotal = await getVerifiedRailCount(eraParam);
+    const totalChunks = Math.max(1, Math.floor(dynamicTotal / 260));
     const randomChunk = Math.floor(Math.random() * totalChunks);
     effectiveOffset = randomChunk * 260;
   }
 
-  // Stream continuous 5,000-comic blocks across 115,712 catalog
   const queueResult = await getContinuousQueueSlice(effectiveOffset, limitParam, eraParam);
   const baseItems = queueResult.items;
 
-  // Pre-Queue verification gate: cover must be valid image URL
+  // Strict verification gate: verified photographic cover, verified publication year, and >= $17.00 rail floor
   const validBaseItems = baseItems.filter((item) => {
-    const authoritativePublisher = resolveAuthoritativePublisher(item.series, item.publisher, item.year);
-    const cover = item.coverUrl || getAuthoritativeCoverStrict(item.series, item.issueNumber, authoritativePublisher, item.year || 1990);
-    if (!cover) return false;
-    if (cover.includes("svg") || cover.startsWith("data:image/svg")) return false;
+    if (!item.coverUrl) return false;
+    if (item.coverUrl.includes("svg") || item.coverUrl.startsWith("data:image/svg")) return false;
+    if (item.year == null) return false;
+    if ((item.referenceFmvUsd ?? 0) < RAIL_MIN_FMV_USD) return false;
     return true;
   });
 
   const formattedItems: EquityItem[] = validBaseItems.map((item, idx) => {
-    const eraKey = (item.productionAge || item.originEra || "modern")
+    const eraKey = (item.productionAge || item.originEra || "unknown")
       .toLowerCase()
       .replace(/_age$/, "")
-      .replace(/\s+age$/, "");
+      .replace(/\s+age$/, "")
+      .replace("post-modern", "postmodern");
 
     const itemGrade = item.referenceGrade ? String(item.referenceGrade).trim() : null;
 
     // Strict Sovereign Constitutional Gating:
-    // "soverign is a direct universal bluelabel 9.8 comic"
-    // Strictly requires grade 9.8, direct edition (no variants, newsstands, reprints), and universal label.
-    const isTrulySovereign = itemGrade === "9.8" && !item.variant && Boolean(
-      (item as any).isSovereign === true ||
-      (String(item.id).startsWith("seat-") && (item as any).seatNumber <= 70)
-    );
+    // Direct universal blue-label 9.8 CE70 constituent (zero variants/reprints/newsstands).
+    const isTrulySovereign =
+      itemGrade === "9.8" &&
+      !item.variant &&
+      (item.marketClass === "SOV" ||
+        Boolean((item as any).isSovereign === true) ||
+        (String(item.id).startsWith("seat-") && (item as any).seatNumber <= 70));
 
-    // Enforce Price Firewall & Market Class:
-    // - otc is less than 17.99
-    // - standard is 18.00 to 44.99
-    // - premium is 45.00 to infinity
-    // - soverign is a direct universal bluelabel 9.8 comic
+    // Canonical Market Security Class Legend (lib/equity/ticker-constants.ts):
+    // - SOV: Direct universal blue-label 9.8 CE70 constituent
+    // - PREMIUM: $45.00+
+    // - STD: $25.00 – $44.99
+    // - OTC: $17.00 – $24.99
     const keyBadge = item.keyBadge || resolveHistoricalKeyBadge(item.series, item.issueNumber);
     const tier = resolveHistoricalScarcityTier({
       year: item.year,
@@ -78,9 +82,9 @@ export async function GET(request: Request) {
     });
     const effectiveAssetClass = isTrulySovereign ? "SOV" : marketClass;
 
-    const authoritativePublisher = resolveAuthoritativePublisher(item.series, item.publisher, item.year);
-    const resolvedCover = item.coverUrl || getAuthoritativeCoverStrict(item.series, item.issueNumber, authoritativePublisher, item.year || 1990);
     const canonicalTicker = formatComicEquityTicker(item.series, item.issueNumber);
+    // Always route to the exact verified issue ID (never a colliding 5-char ticker)
+    const exactDetailId = item.canonicalIssueId || item.id;
 
     const vLower = (item.variant || "").toLowerCase();
     const editionForm = vLower.includes("newsstand")
@@ -93,7 +97,7 @@ export async function GET(request: Request) {
 
     return {
       entryId: `eq-${item.id || idx}`,
-      coverImageUrl: resolvedCover,
+      coverImageUrl: item.coverUrl,
       pricing: {
         fmv_usd: item.referenceFmvUsd,
         grade: itemGrade,
@@ -108,17 +112,17 @@ export async function GET(request: Request) {
           ? `${item.series} #${item.issueNumber} [${item.variant}]`
           : `${item.series} #${item.issueNumber}`,
         year: item.year ?? null,
-        publisher: authoritativePublisher,
+        publisher: item.publisher || "",
         variant: item.variant || null,
         productionAge: eraKey,
         scarcityTier: tier,
-        detailUrl: `/comics/${encodeURIComponent(canonicalTicker || item.canonicalIssueId || item.id)}`,
+        detailUrl: `/comics/${encodeURIComponent(exactDetailId)}`,
         assetClass: effectiveAssetClass,
         marketPriceClass: marketClass,
         isSovereign: isTrulySovereign,
         certificationState: isTrulySovereign ? "SOVEREIGN_BLUE_LABEL" : "OBSERVED",
         editionForm,
-        coverVerified: Boolean(resolvedCover),
+        coverVerified: Boolean(item.coverUrl),
         yearDivergence: false,
         coverSuppressReason: null,
         identityConfidence: isTrulySovereign ? 100 : (item as any).identityConfidence ?? null,
@@ -131,19 +135,16 @@ export async function GET(request: Request) {
     };
   });
 
-  // Next continuous batch advances by 260 comics to load non-overlapping fresh pieces
-  const nextOffset = (effectiveOffset + 260) % TOTAL_CATALOG_UNIVERSE;
-
   const response: EquityResponse = {
     surface: "EQUITY",
     tickId: Math.floor(Date.now() / 30000),
     marketRegime: null,
     showing: formattedItems.length,
-    totalEligible: TOTAL_CATALOG_UNIVERSE,
+    totalEligible: queueResult.totalEligible,
     totalInQueue: queueResult.totalInBlock,
-    offset: offsetParam,
+    offset: effectiveOffset,
     nextOffset: queueResult.nextOffset,
-    hasMore: true,
+    hasMore: queueResult.totalEligible > formattedItems.length,
     items: formattedItems,
     eraTotals: queueResult.eraTotals,
     scarcityTotals: queueResult.scarcityTotals,

@@ -36,10 +36,11 @@ export interface SovereignEquityItem {
   status: string;
   coverUrl: string | null;
   canonicalIssueId: string | null;
-  year?: number;
-  publisher?: string;
+  year?: number | null;
+  publisher?: string | null;
   variant?: string | null;
   keyBadge?: string | null;
+  marketClass?: string | null;
 }
 
 export interface CanonicalAssetSurface {
@@ -175,11 +176,11 @@ export function validateCe70Constituent(item: {
  */
 async function fetchSovereignEquitiesRaw(limit = 80, offset?: number): Promise<SovereignEquityItem[]> {
   try {
-    const { getContinuousQueueSlice, TOTAL_CATALOG_UNIVERSE } = await import("./continuous-queue-engine");
+    const { getContinuousQueueSlice, getVerifiedRailCount } = await import("./continuous-queue-engine");
     let startingOffset = offset;
     if (startingOffset === undefined) {
-      // Pick a randomized 260-comic chunk across the 115,712 catalog
-      const totalChunks = Math.floor(TOTAL_CATALOG_UNIVERSE / 260);
+      const dynamicTotal = await getVerifiedRailCount();
+      const totalChunks = Math.max(1, Math.floor(dynamicTotal / 260));
       const randomChunk = Math.floor(Math.random() * totalChunks);
       startingOffset = randomChunk * 260;
     }

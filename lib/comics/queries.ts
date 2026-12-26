@@ -525,8 +525,53 @@ async function overlayAuthenticPpPrices(comic: ComicRecord): Promise<ComicRecord
       }
     }
 
+    let resolvedPublisher = comic.publisher;
+    if (
+      ppRow.gcd_series_id &&
+      (!resolvedPublisher || resolvedPublisher.trim().toLowerCase() === "independent")
+    ) {
+      const { data: gcdSeries } = await supabase
+        .from("ppcf_gcd_series")
+        .select("publisher_id")
+        .eq("gcd_series_id", ppRow.gcd_series_id)
+        .maybeSingle();
+      if (gcdSeries?.publisher_id) {
+        const { data: gcdPub } = await supabase
+          .from("ppcf_gcd_publishers")
+          .select("name")
+          .eq("gcd_publisher_id", gcdSeries.publisher_id)
+          .maybeSingle();
+        if (gcdPub?.name && gcdPub.name.trim()) {
+          resolvedPublisher = resolveAuthoritativePublisher(
+            comic.series,
+            gcdPub.name.trim(),
+            ppRow.pp_publication_year ?? comic.publication_year
+          );
+        }
+      }
+    }
+
+    const verifiedYear =
+      comic.publication_year ??
+      (ppRow.pp_publication_year &&
+      Number(ppRow.pp_publication_year) >= 1897 &&
+      Number(ppRow.pp_publication_year) <= 2030
+        ? Number(ppRow.pp_publication_year)
+        : null);
+
+    const verifiedCoverUrl =
+      comic.cover_url ||
+      (ppRow.pp_cover_url &&
+      !String(ppRow.pp_cover_url).includes("files1.comics.org") &&
+      !String(ppRow.pp_cover_url).includes("/w400/526.jpg")
+        ? String(ppRow.pp_cover_url)
+        : null);
+
     return {
       ...comic,
+      publisher: resolvedPublisher,
+      publication_year: verifiedYear,
+      cover_url: verifiedCoverUrl ?? comic.cover_url,
       pp_source_id: cleanId,
       pp_grade_9_8_price: ppRow.pp_price_9_8 != null ? Number(ppRow.pp_price_9_8) : comic.pp_grade_9_8_price,
       panel_profits_data: ppData,

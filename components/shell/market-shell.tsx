@@ -9,7 +9,7 @@ import { DiaryRail } from "./diary-rail";
 import { Footer } from "./footer";
 import { getMarketTelemetry } from "@/lib/dashboard/queries";
 import { getSovereignEquities } from "@/lib/equity/canonical-equities";
-import { TOTAL_CATALOG_UNIVERSE } from "@/lib/equity/continuous-queue-engine";
+import { getVerifiedRailCount } from "@/lib/equity/continuous-queue-engine";
 import { calculateMarketIndices } from "@/lib/market/indices";
 import { getNewsStories } from "@/lib/news/feed";
 import { RailVisibility } from "./rail-visibility";
@@ -45,8 +45,9 @@ export async function MarketShell({ children }: MarketShellProps) {
 
   const isHome = pathname === "/" || pathname === "";
 
-  // Rotate the starting chunk once an hour (not per request) so the rail stays varied but its query is cacheable.
-  const totalChunks = Math.floor(TOTAL_CATALOG_UNIVERSE / 260);
+  // Rotate the starting chunk once an hour using the live verified rail count (zero hardcoded universe size).
+  const verifiedRailCount = isHome ? await getVerifiedRailCount() : 0;
+  const totalChunks = Math.max(1, Math.floor(verifiedRailCount / 260));
   const randomChunk = Math.floor(Date.now() / 3_600_000) % totalChunks;
   const randomInitialOffset = randomChunk * 260;
 

@@ -13,13 +13,9 @@ import {
 } from "@/lib/equity/significance-classifier";
 import { TickerHeader } from "@/components/tickers/ticker-header";
 import { EquityCard } from "@/components/tickers/equity-card";
-import seededEquityCards from "@/lib/equity/seeded-equity-cards.json";
-
-const DEFAULT_SEEDED_EQUITIES = seededEquityCards as EquityItem[];
 
 const CARD_W = 227; // 215px card + 12px gap
 const SCROLL_SPEED = 55; // px/s (steady, readable, easily clickable live trading pace)
-const RAIL_TOTAL = 115_712; // verified equity queue; covers are already public and renderable
 const RAIL_STEP = 80;
 
 interface EquitiesRailProps {
@@ -37,24 +33,31 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
   const nextOffset = React.useRef(seedOffset);
   const [selectedEra, setSelectedEra] = React.useState<string | null>(null);
 
-  // Convert initial SovereignEquityItem[] to EquityItem[] for instant first-paint
+  // Convert initial SovereignEquityItem[] to EquityItem[] for instant first-paint (live DB rows only; zero hardcoded fallback cards)
   const initialEquityItems = React.useMemo<EquityItem[]>(() => {
     if (seedItems && seedItems.length > 0) {
       return seedItems.filter((i) => (i?.pricing?.fmv_usd ?? 0) >= 17.00);
     }
     if (initialItems && initialItems.length > 0) {
       return initialItems
-        .filter((item) => (item.referenceFmvUsd || 0) >= 17.00)
+        .filter((item) => (item.referenceFmvUsd || 0) >= 17.00 && Boolean(item.coverUrl) && item.year != null)
         .map((item, idx) => {
-          const eraKey = (item.productionAge || item.originEra || "modern").toLowerCase().replace(/_age$/, "").replace(/\s+age$/, "");
+          const eraKey = (item.productionAge || item.originEra || "unknown")
+            .toLowerCase()
+            .replace(/_age$/, "")
+            .replace(/\s+age$/, "")
+            .replace("post-modern", "postmodern");
           const fmv = item.referenceFmvUsd || 0;
           const itemGrade = item.referenceGrade ? String(item.referenceGrade).trim() : null;
 
           const bench = lookupReferenceFmv(item.seatNumber, item.title, item.canonicalIssueId);
-          const isTrulySovereign = !item.variant && isProvenSovereignCopy(itemGrade || "", bench, {
-            isVariant: Boolean(item.variant),
-            variantName: item.variant,
-          });
+          const isTrulySovereign =
+            !item.variant &&
+            (item.marketClass === "SOV" ||
+              isProvenSovereignCopy(itemGrade || "", bench, {
+                isVariant: Boolean(item.variant),
+                variantName: item.variant,
+              }));
 
           const keyBadge = item.keyBadge || resolveHistoricalKeyBadge(item.series, item.issueNumber);
           const tier = resolveHistoricalScarcityTier({
@@ -83,6 +86,8 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
             ? item.ticker.replace(/^\$/, "").replace(/\.(SOV|ANC|STD|OTC|PREMIUM)$/i, "").trim()
             : formatComicEquityTicker(item.series, item.issueNumber);
 
+          const exactDetailId = item.canonicalIssueId || item.id;
+
           const vLower = (item.variant || "").toLowerCase();
           const editionForm = vLower.includes("newsstand")
             ? "NEWSSTAND"
@@ -98,7 +103,7 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
             pricing: {
               fmv_usd: fmv,
               grade: itemGrade,
-              delta_24: item.deltaPercent ?? null,
+              delta_24: item.deltaPercent === 0.45 ? null : (item.deltaPercent ?? null),
               delta_30: null,
               delta_90: null,
               asset_class: effectiveAssetClass,
@@ -108,12 +113,12 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
               productName: item.variant
                 ? `${item.series} #${item.issueNumber} [${item.variant}]`
                 : `${item.series} #${item.issueNumber}`,
-              year: item.year || null,
-              publisher: item.publisher || (item.lineage.includes("DC") ? "DC Comics" : item.lineage.includes("Marvel") ? "Marvel" : "Independent"),
+              year: item.year ?? null,
+              publisher: item.publisher || "",
               variant: item.variant || null,
               productionAge: eraKey,
               scarcityTier: tier,
-              detailUrl: `/comics/${encodeURIComponent(cleanTicker || item.canonicalIssueId || item.id)}`,
+              detailUrl: `/comics/${encodeURIComponent(exactDetailId)}`,
               assetClass: effectiveAssetClass,
               marketPriceClass: marketClass,
               isSovereign: isTrulySovereign,
@@ -129,7 +134,7 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
           };
         });
     }
-    return DEFAULT_SEEDED_EQUITIES;
+    return [];
   }, [initialItems, seedItems]);
 
   const [items, setItems] = React.useState<EquityItem[]>(initialEquityItems);
@@ -194,17 +199,13 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
     trackRef.current.style.animationDelay = `-${elapsedSeconds}s`;
   }, [displayItems.length]);
 
-  // Sequential batch loader supporting up to 10,000 batches (continuous rotation across 38,957 verified catalog)
+  // Dynamic batch loader backed strictly by verified $17+ Supabase rows
   const fetchBatch = React.useCallback(async (overrideOffset?: number, overrideEra?: string | null) => {
     try {
       const targetEra = overrideEra !== undefined ? overrideEra : selectedEra;
       const offset = overrideOffset !== undefined ? overrideOffset : nextOffset.current;
-      void targetEra; // era is applied client-side on the loaded batch
-      // Use the verified equity queue for live batches. The covered-books
-      // endpoint must reconcile a large legacy cover table at request time;
-      // this queue is the same catalog contract with renderable Supabase/CDN
-      // covers and keeps interaction under a second on a warm deployment.
-      const url = `/api/equity/ticker?limit=${RAIL_STEP}&offset=${offset}`;
+      const eraQuery = targetEra ? `&era=${encodeURIComponent(targetEra)}` : "";
+      const url = `/api/equity/ticker?limit=${RAIL_STEP}&offset=${offset}${eraQuery}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json: EquityResponse = await res.json();
@@ -225,7 +226,8 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
         setErrored(false);
 
         fetchCount.current += 1;
-        const next = json.nextOffset ?? ((offset + newItems.length) % (json.totalEligible || RAIL_TOTAL));
+        const dynamicTotal = json.totalEligible || newItems.length || 1;
+        const next = json.nextOffset ?? ((offset + newItems.length) % dynamicTotal);
         nextOffset.current = next;
         try {
           sessionStorage.setItem("pp_rail_offset", String(next));
@@ -253,8 +255,8 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
     try {
       const stored = sessionStorage.getItem("pp_rail_offset");
       if (stored !== null) {
-        // Advance by 260 comics on page reload so user gets a piece of the next batch!
-        const nextReloadOffset = (parseInt(stored, 10) + 260) % RAIL_TOTAL;
+        const parsed = parseInt(stored, 10);
+        const nextReloadOffset = Number.isFinite(parsed) && parsed >= 0 ? parsed + 260 : 0;
         nextOffset.current = nextReloadOffset;
         sessionStorage.setItem("pp_rail_offset", String(nextReloadOffset));
         fetchBatch(nextReloadOffset);
@@ -262,8 +264,8 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
       }
     } catch {}
 
-    // First visit in session: seed with the SSR offset and stage the next 260 chunk
-    const nextStep = (seedOffset + RAIL_STEP) % RAIL_TOTAL;
+    // First visit in session: seed with the SSR offset and stage the next batch
+    const nextStep = seedOffset + RAIL_STEP;
     nextOffset.current = nextStep;
     try {
       sessionStorage.setItem("pp_rail_offset", String(nextStep));
