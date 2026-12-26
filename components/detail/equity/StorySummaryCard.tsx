@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { getStorySummary, type StorySummary, type StoryEntityLink } from "@/lib/comics/story-summary";
+import {
+  buildSynopsisCrossReferences,
+  type InlineCrossRefTarget,
+  type SynopsisMarketContext,
+} from "@/lib/comics/synopsis-crossref";
 import { slugifyCreatorName } from "@/lib/creators/creator-bio-service";
-import { BookOpen, Sparkles, Users, MapPin, Wrench, Quote, PenTool, Palette } from "lucide-react";
+import { BookOpen, Sparkles, Users, MapPin, Wrench, Quote, Shield, Swords, Scale } from "lucide-react";
 import { VersusMatchupWidget } from "@/components/versus/VersusMatchupWidget";
 
 interface StorySummaryCardProps {
@@ -10,8 +15,11 @@ interface StorySummaryCardProps {
   year: number | null;
   publisher: string | null;
   volume?: number | null;
+  ppId?: string | null;
+  gcdIssueId?: number | null;
   storyTitle?: string | null;
   accent: string;
+  marketContext?: SynopsisMarketContext;
   fandomData?: {
     synopsis?: string | null;
     firstAppearances?: string[] | null;
@@ -59,7 +67,7 @@ function resolveInternalLoreUrl(url: string, fallbackLabel: string): { href: str
   if (url.startsWith("#")) {
     return { href: url, external: false };
   }
-  if (url.startsWith("/wiki/entry/") || url.startsWith("/comics")) {
+  if (url.startsWith("/wiki/entry/") || url.startsWith("/lexicon/") || url.startsWith("/comics")) {
     return { href: url, external: false };
   }
   if (url.startsWith("/wiki?q=")) {
@@ -91,11 +99,84 @@ function cleanDialogueQuote(raw: string): string {
   return clean;
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getInlineLinkClass(kind: InlineCrossRefTarget["kind"]): string {
+  if (kind === "villain") {
+    return "text-rose-300 hover:text-rose-200 underline decoration-rose-400/70 underline-offset-4 font-medium transition-colors";
+  }
+  if (kind === "financial") {
+    return "text-emerald-300 hover:text-emerald-200 underline decoration-emerald-400/70 decoration-dotted underline-offset-4 font-medium transition-colors";
+  }
+  if (kind === "superhero") {
+    return "text-cyan-300 hover:text-cyan-200 underline decoration-cyan-400/70 underline-offset-4 font-medium transition-colors";
+  }
+  return "text-sky-300 hover:text-sky-200 underline decoration-sky-400/60 underline-offset-4 font-medium transition-colors";
+}
+
+function injectInlineCrossRefs(
+  plainSegment: string,
+  targets: InlineCrossRefTarget[],
+  usedPhrases: Set<string>,
+  keyPrefix: string
+): React.ReactNode[] {
+  if (!plainSegment || targets.length === 0) return [plainSegment];
+  const remaining = targets.filter((t) => !usedPhrases.has(t.phrase.toLowerCase()));
+  if (remaining.length === 0) return [plainSegment];
+
+  const targetByLower = new Map<string, InlineCrossRefTarget>();
+  for (const t of remaining) {
+    targetByLower.set(t.phrase.toLowerCase(), t);
+  }
+  const pattern = remaining.map((t) => escapeRegExp(t.phrase)).join("|");
+  if (!pattern) return [plainSegment];
+
+  const regex = new RegExp(`(?<![A-Za-z0-9])(${pattern})(?![A-Za-z0-9])`, "gi");
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+
+  while ((m = regex.exec(plainSegment)) !== null) {
+    const matched = m[1];
+    const key = matched.toLowerCase();
+    const target = targetByLower.get(key);
+    if (!target || usedPhrases.has(key)) continue;
+
+    if (m.index > last) {
+      out.push(plainSegment.slice(last, m.index));
+    }
+    usedPhrases.add(key);
+    out.push(
+      <Link
+        key={`${keyPrefix}-xref-${m.index}`}
+        href={target.href}
+        title={target.tooltip}
+        className={getInlineLinkClass(target.kind)}
+      >
+        {matched}
+      </Link>
+    );
+    last = regex.lastIndex;
+  }
+
+  if (last < plainSegment.length) {
+    out.push(plainSegment.slice(last));
+  }
+  return out.length > 0 ? out : [plainSegment];
+}
+
 /**
  * Robust markdown formatter that renders internal links (including URLs with nested parentheses like (Earth-616))
- * alongside bold **word**, italic *word*, and superscript footnote citations [1].
+ * alongside bold **word**, italic *word*, superscript footnote citations [1], and automatic inline cross-references
+ * for Comic Wiki heroes/villains/characters and Panel Profits financial lexicon terms.
  */
-function renderRichDialogueText(text: string): React.ReactNode {
+function renderRichDialogueText(
+  text: string,
+  inlineTargets?: InlineCrossRefTarget[],
+  usedPhrases?: Set<string>
+): React.ReactNode {
   if (!text) return null;
 
   const tokens: React.ReactNode[] = [];
@@ -103,6 +184,8 @@ function renderRichDialogueText(text: string): React.ReactNode {
   const linkRegex = /\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
+  const seenSet = usedPhrases ?? new Set<string>();
+  const targets = inlineTargets ?? [];
 
   function parseFormatting(segment: string, keyPrefix: string): React.ReactNode[] {
     if (!segment) return [];
@@ -113,7 +196,7 @@ function renderRichDialogueText(text: string): React.ReactNode {
 
     while ((fMatch = formatRegex.exec(segment)) !== null) {
       if (fMatch.index > sLastIndex) {
-        parts.push(segment.slice(sLastIndex, fMatch.index));
+        parts.push(...injectInlineCrossRefs(segment.slice(sLastIndex, fMatch.index), targets, seenSet, `${keyPrefix}-p-${fMatch.index}`));
       }
       if (fMatch[2]) {
         parts.push(
@@ -142,7 +225,7 @@ function renderRichDialogueText(text: string): React.ReactNode {
       sLastIndex = formatRegex.lastIndex;
     }
     if (sLastIndex < segment.length) {
-      parts.push(segment.slice(sLastIndex));
+      parts.push(...injectInlineCrossRefs(segment.slice(sLastIndex), targets, seenSet, `${keyPrefix}-tail`));
     }
     return parts;
   }
@@ -190,10 +273,15 @@ function renderRichDialogueText(text: string): React.ReactNode {
 }
 
 /**
- * Safely parse markdown-style links `[Label](url)` and render as internal clickable React elements.
+ * Safely parse markdown-style links `[Label](url)` and render as internal clickable React elements,
+ * with automatic inline Comic Wiki and Financial Lexicon cross-referencing.
  */
-function renderMarkdownWithLinks(text: string) {
-  return renderRichDialogueText(text);
+function renderMarkdownWithLinks(
+  text: string,
+  inlineTargets?: InlineCrossRefTarget[],
+  usedPhrases?: Set<string>
+) {
+  return renderRichDialogueText(text, inlineTargets, usedPhrases);
 }
 
 function CreatorCreditPill({ role, names, roleColor }: { role: string; names: string[]; roleColor: string }) {
@@ -276,22 +364,39 @@ export default async function StorySummaryCard({
   year,
   publisher,
   volume,
+  ppId,
+  gcdIssueId,
   storyTitle,
   accent,
+  marketContext,
   fandomData,
   authoritativeData,
   canonicalVariants,
 }: StorySummaryCardProps) {
   let summary: StorySummary | null = null;
   try {
-    summary = await getStorySummary({ series, issueNumber, year, publisher, volume, storyTitle });
+    summary = await getStorySummary({
+      series,
+      issueNumber,
+      year,
+      publisher,
+      volume,
+      ppId,
+      gcdIssueId,
+      storyTitle,
+    });
   } catch {
     summary = null;
   }
 
   // Fallback to GCD / sovereign catalog data only when no Fandom issue dossier was resolved
   if (!summary && (authoritativeData?.synopsis || fandomData?.synopsis)) {
-    const synopsis = authoritativeData?.synopsis || fandomData?.synopsis || "";
+    const synopsis =
+      (fandomData?.synopsis && fandomData.synopsis.length >= (authoritativeData?.synopsis?.length ?? 0)
+        ? fandomData.synopsis
+        : authoritativeData?.synopsis) ||
+      fandomData?.synopsis ||
+      "";
     const characterNames = Array.isArray(authoritativeData?.characters)
       ? authoritativeData.characters
       : typeof authoritativeData?.characters === "string"
@@ -311,7 +416,7 @@ export default async function StorySummaryCard({
 
     summary = {
       text: synopsis,
-      storyTitle: `${series} #${issueNumber}`,
+      storyTitle: storyTitle || `${series} #${issueNumber}`,
       quote: null,
       entities: {
         firstAppearances: rawFirstApps,
@@ -333,7 +438,7 @@ export default async function StorySummaryCard({
         letterers: authoritativeData?.credits?.letterer || fandomData?.credits?.letterer || [],
         editors: authoritativeData?.credits?.editor || fandomData?.credits?.editor || [],
       } : undefined,
-      source: authoritativeData?.source || "Sovereign Catalog",
+      source: authoritativeData?.source || "Grand Comics Database & Fandom Catalog",
       sourceUrl: authoritativeData?.sourceUrl || `/comics?q=${encodeURIComponent(series)}`,
       license: authoritativeData?.license ?? null,
       referenceYear: year,
@@ -352,6 +457,13 @@ export default async function StorySummaryCard({
   }
 
   if (!summary) return null;
+
+  const crossRefs = await buildSynopsisCrossReferences(
+    [summary.text, summary.solicitSynopsis, summary.notes, summary.continuityNotes].filter(Boolean).join("\n\n"),
+    summary.entities,
+    marketContext
+  );
+  const inlineLinkedPhrases = new Set<string>();
 
   const paragraphs = summary.text
     .replace(/\r\n/g, "\n")
@@ -759,13 +871,20 @@ export default async function StorySummaryCard({
 
       {/* Full Interactive Hyperlinked Synopsis */}
       <div id="lore-synopsis" className="mt-6 pt-5 border-t border-slate-800/80 relative z-10 scroll-mt-24">
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 className="text-xs sm:text-sm font-mono uppercase tracking-widest text-cyan-400 font-semibold">
             Synopsis for {summary.storyTitle ? `“${summary.storyTitle}”` : `${series} #${issueNumber}`}
           </h3>
-          <span className="text-[10px] font-mono text-slate-400">
-            {paragraphs.length} {paragraphs.length === 1 ? "Paragraph" : "Paragraphs"}
-          </span>
+          <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+            <span>
+              {paragraphs.length} {paragraphs.length === 1 ? "Paragraph" : "Paragraphs"}
+            </span>
+            {(crossRefs.superheroes.length > 0 || crossRefs.villains.length > 0 || crossRefs.financialTerms.length > 0) && (
+              <a href="#lore-crossref" className="text-emerald-300 hover:text-emerald-200 underline underline-offset-2">
+                Wiki &amp; Financial Cross-Refs ↓
+              </a>
+            )}
+          </div>
         </div>
         <div className="rounded-xl bg-[#0d131f]/90 border border-cyan-500/20 p-4 sm:p-6 space-y-4 shadow-inner">
           {paragraphs.map((p, i) => (
@@ -773,11 +892,154 @@ export default async function StorySummaryCard({
               key={i}
               className="text-sm sm:text-[15px] leading-7 text-slate-100 tracking-[0.01em] font-normal"
             >
-              {renderMarkdownWithLinks(p)}
+              {renderMarkdownWithLinks(p, crossRefs.inlineTargets, inlineLinkedPhrases)}
             </p>
           ))}
         </div>
       </div>
+
+      {/* Cross-Referenced Intelligence Matrix: Comic Wiki (Superheroes, Villains, Characters) & Financial Lexicon */}
+      {(crossRefs.superheroes.length > 0 ||
+        crossRefs.villains.length > 0 ||
+        crossRefs.otherCharacters.length > 0 ||
+        crossRefs.teamsAndWorld.length > 0 ||
+        crossRefs.financialTerms.length > 0) && (
+        <div
+          id="lore-crossref"
+          className="mt-5 pt-4 border-t border-slate-800/80 space-y-4 relative z-10 scroll-mt-24"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-300 font-semibold">
+              Cross-Referenced Intelligence · Comic Wiki &amp; Financial Lexicon
+            </h3>
+            <span className="text-[10px] font-mono text-slate-400">
+              <span className="text-cyan-300">● Superhero</span> · <span className="text-rose-300">● Villain</span> ·{" "}
+              <span className="text-emerald-300">● Financial Term</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            {/* Superheroes & Protagonists (Comic Wiki) */}
+            {crossRefs.superheroes.length > 0 && (
+              <div className="rounded-lg bg-[#0d131f] border border-cyan-500/25 p-3.5 space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-semibold">
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>Superheroes &amp; Protagonists ({crossRefs.superheroes.length})</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {crossRefs.superheroes.map((h) => (
+                    <Link
+                      key={`xr-hero-${h.slug}`}
+                      href={h.wikiHref}
+                      title={h.summary ? `${h.label}: ${h.summary.slice(0, 140)}` : `View ${h.label} in Comic Wiki`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono bg-cyan-950/50 border border-cyan-500/40 text-cyan-200 hover:border-cyan-300 hover:text-white transition-colors"
+                    >
+                      {h.isFirstApp && <span className="text-amber-400 font-bold">★</span>}
+                      <span>{h.label}</span>
+                      {h.universe && (
+                        <span className="text-[9px] text-cyan-400/80 uppercase">· {h.universe}</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Villains & Antagonists (Comic Wiki) */}
+            {crossRefs.villains.length > 0 && (
+              <div className="rounded-lg bg-[#0d131f] border border-rose-500/25 p-3.5 space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-rose-300 font-semibold">
+                  <Swords className="h-3.5 w-3.5" />
+                  <span>Villains &amp; Antagonists ({crossRefs.villains.length})</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {crossRefs.villains.map((v) => (
+                    <Link
+                      key={`xr-villain-${v.slug}`}
+                      href={v.wikiHref}
+                      title={v.summary ? `${v.label}: ${v.summary.slice(0, 140)}` : `View ${v.label} in Comic Wiki`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono bg-rose-950/50 border border-rose-500/40 text-rose-200 hover:border-rose-300 hover:text-white transition-colors"
+                    >
+                      {v.isFirstApp && <span className="text-amber-400 font-bold">★</span>}
+                      <span>{v.label}</span>
+                      {v.universe && (
+                        <span className="text-[9px] text-rose-400/80 uppercase">· {v.universe}</span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Supporting Comic Wiki Characters, Teams & World Entities */}
+          {(crossRefs.otherCharacters.length > 0 || crossRefs.teamsAndWorld.length > 0) && (
+            <div className="rounded-lg bg-[#0d131f] border border-slate-800 p-3.5 space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-sky-300 font-semibold">
+                <Users className="h-3.5 w-3.5" />
+                <span>
+                  Comic Wiki Characters, Teams &amp; Lore (
+                  {crossRefs.otherCharacters.length + crossRefs.teamsAndWorld.length})
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[...crossRefs.otherCharacters, ...crossRefs.teamsAndWorld].map((e) => (
+                  <Link
+                    key={`xr-char-${e.slug}`}
+                    href={e.wikiHref}
+                    title={e.summary ? `${e.label}: ${e.summary.slice(0, 140)}` : `View ${e.label} in Comic Wiki`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono bg-sky-950/40 border border-sky-500/35 text-sky-200 hover:border-sky-300 hover:text-white transition-colors"
+                  >
+                    <span>{e.label}</span>
+                    <span className="text-[9px] text-slate-400 uppercase">· {e.role}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Panel Profits Financial & Market Mechanics Lexicon Cross-References */}
+          {crossRefs.financialTerms.length > 0 && (
+            <div className="rounded-lg bg-[#0a1414] border border-emerald-500/30 p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+                  <Scale className="h-3.5 w-3.5" />
+                  <span>Financial &amp; Market Terms ({crossRefs.financialTerms.length})</span>
+                </div>
+                <Link
+                  href="/lexicon"
+                  className="text-[10px] font-mono text-emerald-400 hover:text-emerald-200 underline underline-offset-2"
+                >
+                  Full CBR Financial Lexicon ↗
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {crossRefs.financialTerms.map((ft) => (
+                  <Link
+                    key={`xr-fin-${ft.slug}`}
+                    href={ft.href}
+                    className="group rounded-md bg-[#0d1719] border border-emerald-500/25 hover:border-emerald-400/70 p-2.5 transition-colors flex flex-col gap-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-mono font-semibold text-emerald-200 group-hover:text-emerald-100">
+                        {ft.term}
+                      </span>
+                      <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 shrink-0">
+                        {ft.matchReason === "text" ? "In Synopsis" : ft.category.split("&")[0].trim()}
+                      </span>
+                    </div>
+                    {ft.translation && (
+                      <p className="text-[11px] text-slate-300 leading-snug line-clamp-2">
+                        {ft.translation}
+                      </p>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Solicit Synopsis */}
       {solicitParagraphs.length > 0 && (

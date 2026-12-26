@@ -11,6 +11,7 @@ import { researchTitle, publisherFromTitle } from "@/lib/market-evidence/researc
  * Results (including "checked, none found") are cached in `issue_story_summaries`.
  */
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { geminiGroundedSearch } from "@/lib/ai/gemini-text";
 
 export interface StoryEntityLink {
   target: string;
@@ -98,6 +99,10 @@ export interface StorySummaryInput {
   year: number | null;
   publisher: string | null;
   volume?: number | null;
+  /** Optional Panel Profits catalog ID (pp_id) for exact fandom_pp_match & pp_series_rows_full lookups. */
+  ppId?: string | null;
+  /** Optional Grand Comics Database issue ID for direct multi-story ppcf_gcd_stories lookups. */
+  gcdIssueId?: number | null;
   /** Optional lead story title (e.g. from GCD) used to resolve anthology / Disney / Golden Age wiki pages like "Donald Duck Finds Pirate Gold". */
   storyTitle?: string | null;
   allowSeriesReference?: boolean;
@@ -105,9 +110,22 @@ export interface StorySummaryInput {
 
 const UA = "PanelProfitsBot/1.0 (+https://comicbookstockexchange.com; story-description lookup)";
 const FETCH_TIMEOUT_MS = 6000;
+const GEMINI_TIMEOUT_MS = 14000;
+/** Minimum character count considered a full multi-paragraph dossier rather than a 5-6 line stub. */
+export const MIN_RICH_SYNOPSIS_CHARS = 650;
 const MAX_CHARS = 900;
 const NEGATIVE_TTL_MS = 14 * 24 * 3600 * 1000;
 const POSITIVE_TTL_MS = 90 * 24 * 3600 * 1000;
+
+/** Rejects raw MediaWiki template/infobox text (e.g. "| Appearing1 = ...") that is not narrative prose. */
+export function isRawWikitextJunk(text: string | null | undefined): boolean {
+  if (!text) return true;
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("|") || trimmed.startsWith("{{")) return true;
+  if (/(?:^|\n)\s*\|\s*[A-Za-z][A-Za-z0-9_ ]*\s*=/.test(trimmed)) return true;
+  return false;
+}
 
 /* ------------------------------------------------------------------ helpers (pure) */
 
@@ -189,7 +207,7 @@ export function extractFandomSynopsis(html: string): { text: string; storyTitle:
     .filter((p) => p.length > 0);
   const text = paras.join("\n\n").trim();
   if (text.length < 80) return null;
-  return { text: clipAtSentence(text), storyTitle };
+  return { text, storyTitle };
 }
 
 const KNOWN_YOUTUBE_TRAILERS: Record<string, { videoId: string; title: string }> = {
@@ -317,20 +335,39 @@ export function parseFandomWikitext(wikitext: string, host: string): Omit<StoryS
       }
     : null;
 
-  // Story Title
+  // Story Title & Full Multi-Story Synopsis (Synopsis1..12)
   const tM = wikitext.match(/\|\s*StoryTitle1\s*=\s*([^\n|]+)/);
   const storyTitle = tM ? tM[1].trim() : null;
 
-  // Synopsis
-  const synM = wikitext.match(/\|\s*Synopsis1[ \t]*=[ \t]*([\s\S]*?)(?=\n\s*\|\s*[A-Za-z][A-Za-z0-9_ ]*\s*=|\n==|\n\s*\}\})/);
-  const rawSynopsis = synM ? synM[1].trim() : "";
-  if (!rawSynopsis || rawSynopsis.length < 40) return null;
-  const text = rawSynopsis
-    .replace(/\r\n/g, "\n")
-    .split(/\n{2,}/)
-    .map((para) => parseWikitextLinks(para))
-    .filter(Boolean)
-    .join("\n\n");
+  const storySections: Array<{ title: string | null; body: string }> = [];
+  for (let idx = 1; idx <= 12; idx++) {
+    const titleMatch = wikitext.match(new RegExp(`\\|\\s*StoryTitle${idx}\\s*=\\s*([^\\n|]+)`));
+    const secTitle = titleMatch ? titleMatch[1].trim() : null;
+    if (idx > 1 && !secTitle) continue;
+    const sMatch = wikitext.match(
+      new RegExp(`\\|\\s*Synopsis${idx}[ \\t]*=[ \\t]*([\\s\\S]*?)(?=\\n\\s*\\|\\s*[A-Za-z][A-Za-z0-9_ ]*\\s*=|\\n==|\\n\\s*\\}\\}|$)`)
+    );
+    const rawS = sMatch ? sMatch[1].trim() : "";
+    if (!rawS || rawS.length < 40 || isRawWikitextJunk(rawS)) continue;
+    const cleanedS = rawS
+      .replace(/\r\n/g, "\n")
+      .split(/\n{2,}/)
+      .map((para) => parseWikitextLinks(para))
+      .filter(Boolean)
+      .join("\n\n");
+    if (cleanedS.length < 40) continue;
+    storySections.push({
+      title: secTitle,
+      body: cleanedS,
+    });
+  }
+  if (storySections.length === 0) return null;
+  const text =
+    storySections.length === 1
+      ? storySections[0].body
+      : storySections
+          .map((sec) => (sec.title ? `**${sec.title}**\n${sec.body}` : sec.body))
+          .join("\n\n");
 
   // Solicit Synopsis & Notes
   const rawSolicit = getField("Solicit");
@@ -628,7 +665,7 @@ export function extractLocgIssue(html: string): { publisher: string | null; year
   return {
     publisher: head ? head[1].trim() : null,
     year: head ? Number(head[2]) : null,
-    description: description.length >= 60 ? clipAtSentence(description) : null,
+    description: description.length >= 60 ? description : null,
   };
 }
 
@@ -1296,29 +1333,240 @@ async function fromLocg(input: StorySummaryInput): Promise<ProviderOutcome> {
 
 /* ------------------------------------------------------------------ public */
 
+function extractCleanFipStories(fip: any): {
+  combinedText: string | null;
+  leadTitle: string | null;
+  detailEntities: NonNullable<StorySummary["entities"]>;
+  credits: NonNullable<StorySummary["credits"]>;
+} {
+  const stories: any[] = Array.isArray(fip?.stories) ? fip.stories : [];
+  const wikiHost = (() => {
+    if (fip?.url) {
+      try {
+        return new URL(fip.url).hostname;
+      } catch {
+        /* fallback */
+      }
+    }
+    return "marvel.fandom.com";
+  })();
+
+  const cleanSyn = (raw: unknown): string => {
+    if (typeof raw !== "string") return "";
+    const trimmed = raw.trim();
+    if (!trimmed || isRawWikitextJunk(trimmed)) return "";
+    return trimmed
+      .replace(/<ref\b[^>]*>[\s\S]*?<\/ref>|<ref\b[^/]*\/\s*>/gi, "")
+      .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+      .replace(/\[\[([^\]]+)\]\]/g, "$1")
+      .replace(/'''/g, "**")
+      .replace(/''/g, "*")
+      .trim();
+  };
+
+  const parts: Array<{ title: string | null; text: string }> = [];
+  let leadTitle: string | null = null;
+  const detailEntities: NonNullable<StorySummary["entities"]> = {
+    firstAppearances: [],
+    featuredCharacters: [],
+    supportingCharacters: [],
+    antagonists: [],
+    otherCharacters: [],
+    locations: [],
+    items: [],
+    vehicles: [],
+  };
+
+  const pushDetail = (
+    bucket: keyof NonNullable<StorySummary["entities"]>,
+    name: string,
+    isFirstApp = false
+  ) => {
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return;
+    const item: StoryEntityLink = {
+      target: cleanName,
+      label: cleanName.replace(/\s*\([^)]*\)/g, "").trim() || cleanName,
+      url: `https://${wikiHost}/wiki/${encodeURIComponent(cleanName.replace(/ /g, "_"))}`,
+      ...(isFirstApp ? { isFirstApp: true } : {}),
+    };
+    (detailEntities[bucket] ||= []).push(item);
+    if (isFirstApp && bucket !== "firstAppearances") {
+      (detailEntities.firstAppearances ||= []).push({ ...item, isFirstApp: true });
+    }
+  };
+
+  const creditSet = {
+    writers: new Set<string>(),
+    pencilers: new Set<string>(),
+    inkers: new Set<string>(),
+    colorists: new Set<string>(),
+    letterers: new Set<string>(),
+    editors: new Set<string>(),
+    coverArtists: new Set<string>(),
+  };
+
+  const addCredits = (target: Set<string>, val: unknown) => {
+    const list = Array.isArray(val) ? val : typeof val === "string" ? [val] : [];
+    for (const v of list) {
+      const s = String(v || "").trim();
+      if (s && s !== "?" && !/^(unknown|none|uncredited|n\/a)$/i.test(s)) target.add(s);
+    }
+  };
+
+  for (const st of stories) {
+    if (!leadTitle && typeof st?.title === "string" && st.title.trim()) {
+      leadTitle = st.title.trim();
+    }
+    const syn = cleanSyn(st?.synopsis);
+    if (syn.length >= 60) {
+      parts.push({ title: typeof st?.title === "string" && st.title.trim() ? st.title.trim() : null, text: syn });
+    }
+
+    if (Array.isArray(st?.detail)) {
+      for (const d of st.detail) {
+        if (!d?.name) continue;
+        const grp = String(d.group || "").toLowerCase();
+        const isFirst = d.first === true;
+        if (grp.includes("antagonist") || grp.includes("villain")) {
+          pushDetail("antagonists", d.name, isFirst);
+        } else if (grp.includes("featured")) {
+          pushDetail("featuredCharacters", d.name, isFirst);
+        } else if (grp.includes("supporting")) {
+          pushDetail("supportingCharacters", d.name, isFirst);
+        } else if (grp.includes("location")) {
+          pushDetail("locations", d.name, isFirst);
+        } else if (grp.includes("item")) {
+          pushDetail("items", d.name, isFirst);
+        } else if (grp.includes("vehicle")) {
+          pushDetail("vehicles", d.name, isFirst);
+        } else {
+          pushDetail("otherCharacters", d.name, isFirst);
+        }
+      }
+    }
+
+    if (st?.credits && typeof st.credits === "object") {
+      addCredits(creditSet.writers, st.credits.writers ?? st.credits.writer);
+      addCredits(creditSet.pencilers, st.credits.pencilers ?? st.credits.penciler ?? st.credits.artist);
+      addCredits(creditSet.inkers, st.credits.inkers ?? st.credits.inker);
+      addCredits(creditSet.colorists, st.credits.colorists ?? st.credits.colorist);
+      addCredits(creditSet.letterers, st.credits.letterers ?? st.credits.letterer);
+      addCredits(creditSet.editors, st.credits.editors ?? st.credits.editor);
+      addCredits(creditSet.coverArtists, st.credits.cover_artists ?? st.credits.coverArtists);
+    }
+  }
+
+  const combinedText =
+    parts.length === 0
+      ? null
+      : parts.length === 1
+      ? parts[0].text
+      : parts.map((p) => (p.title ? `**${p.title}**\n${p.text}` : p.text)).join("\n\n");
+
+  return {
+    combinedText,
+    leadTitle,
+    detailEntities,
+    credits: {
+      writers: Array.from(creditSet.writers),
+      pencilers: Array.from(creditSet.pencilers),
+      inkers: Array.from(creditSet.inkers),
+      colorists: Array.from(creditSet.colorists),
+      letterers: Array.from(creditSet.letterers),
+      editors: Array.from(creditSet.editors),
+      coverArtists: Array.from(creditSet.coverArtists),
+      editorInChief: fip?.editor_in_chief ? [String(fip.editor_in_chief)] : [],
+    },
+  };
+}
+
+function mergeEntityMaps(
+  primary?: StorySummary["entities"],
+  secondary?: StorySummary["entities"]
+): StorySummary["entities"] | undefined {
+  if (!primary && !secondary) return undefined;
+  const keys: Array<keyof NonNullable<StorySummary["entities"]>> = [
+    "firstAppearances",
+    "featuredCharacters",
+    "supportingCharacters",
+    "antagonists",
+    "otherCharacters",
+    "racesAndSpecies",
+    "realities",
+    "locations",
+    "items",
+    "vehicles",
+    "events",
+  ];
+  const merged: NonNullable<StorySummary["entities"]> = {};
+  for (const k of keys) {
+    const combined = [...(primary?.[k] ?? []), ...(secondary?.[k] ?? [])];
+    if (!combined.length) continue;
+    const seen = new Set<string>();
+    const deduped = combined.filter((item) => {
+      const key = String(item.target || item.label || "").toLowerCase().trim();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (deduped.length) merged[k] = deduped;
+  }
+  return Object.keys(merged).length ? merged : undefined;
+}
+
 async function enrichFromFandomIssuePages(
   db: ReturnType<typeof createAdminServerClient>,
   input: StorySummaryInput,
   base: StorySummary | null
 ): Promise<StorySummary | null> {
   try {
-    const cleanSeries = input.series
-      .replace(/\(\s*\d{4}(?:\s*-\s*(?:\d{4})?)?\s*\)/g, "")
-      .replace(/^the\s+/i, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const vol = input.volume || 1;
-    const candidateTitles = [
-      `${cleanSeries} Vol ${vol} ${input.issueNumber}`,
-      `${cleanSeries} Vol 1 ${input.issueNumber}`,
-      ...(input.storyTitle ? [input.storyTitle.trim()] : []),
-    ];
-    const { data: fipRows } = await db
-      .from("fandom_issue_pages")
-      .select("*")
-      .in("page_title", Array.from(new Set(candidateTitles)))
-      .limit(1);
-    const fip = fipRows?.[0];
+    let fip: any = null;
+
+    // Priority 1: Exact pp_id lookup via fandom_pp_match (187,772 verified mappings)
+    if (input.ppId) {
+      const cleanPpId = String(input.ppId).replace(/^pp-/i, "").trim();
+      if (cleanPpId) {
+        const { data: matchRow } = await db
+          .from("fandom_pp_match")
+          .select("wiki, page_title")
+          .eq("pp_id", cleanPpId)
+          .limit(1)
+          .maybeSingle();
+        if (matchRow?.wiki && matchRow?.page_title) {
+          const { data: exactFip } = await db
+            .from("fandom_issue_pages")
+            .select("*")
+            .eq("wiki", matchRow.wiki)
+            .eq("page_title", matchRow.page_title)
+            .limit(1)
+            .maybeSingle();
+          if (exactFip) fip = exactFip;
+        }
+      }
+    }
+
+    // Priority 2: Title-based fallback in fandom_issue_pages
+    if (!fip) {
+      const cleanSeries = input.series
+        .replace(/\(\s*\d{4}(?:\s*-\s*(?:\d{4})?)?\s*\)/g, "")
+        .replace(/^the\s+/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const vol = input.volume || 1;
+      const candidateTitles = [
+        `${cleanSeries} Vol ${vol} ${input.issueNumber}`,
+        `${cleanSeries} Vol 1 ${input.issueNumber}`,
+        ...(input.storyTitle ? [input.storyTitle.trim()] : []),
+      ];
+      const { data: fipRows } = await db
+        .from("fandom_issue_pages")
+        .select("*")
+        .in("page_title", Array.from(new Set(candidateTitles)))
+        .limit(1);
+      fip = fipRows?.[0] ?? null;
+    }
+
     if (!fip) return base;
 
     const coerceSectionText = (val: unknown): string => {
@@ -1370,6 +1618,57 @@ async function enrichFromFandomIssuePages(
       ? fip.categories.filter((c: string) => String(c).trim().toUpperCase() !== "NFT")
       : [];
 
+    const extracted = extractCleanFipStories(fip);
+    const fipHost = (() => {
+      if (fip.url) {
+        try {
+          return new URL(fip.url).hostname;
+        } catch {
+          /* ignore */
+        }
+      }
+      return "marvel.fandom.com";
+    })();
+
+    const extraFirstApps = Array.isArray(fip.first_appearances)
+      ? fip.first_appearances.map((c: string) => ({
+          target: c,
+          label: c.replace(/\s*\([^)]*\)/g, ""),
+          url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
+          isFirstApp: true,
+        }))
+      : [];
+    const extraCharacters = Array.isArray(fip.characters)
+      ? fip.characters.map((c: string) => ({
+          target: c,
+          label: c.replace(/\s*\([^)]*\)/g, ""),
+          url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
+        }))
+      : [];
+    const extraLocations = Array.isArray(fip.sections?.Locations)
+      ? fip.sections.Locations.map((c: string) => ({
+          target: c,
+          label: c,
+          url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
+        }))
+      : [];
+    const extraVehicles = Array.isArray(fip.sections?.Vehicles)
+      ? fip.sections.Vehicles.map((c: string) => ({
+          target: c,
+          label: c,
+          url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
+        }))
+      : [];
+
+    const fipEntityBundle = mergeEntityMaps(extracted.detailEntities, {
+      ...(extraFirstApps.length ? { firstAppearances: extraFirstApps } : {}),
+      ...(extraCharacters.length && !extracted.detailEntities.featuredCharacters?.length
+        ? { featuredCharacters: extraCharacters }
+        : {}),
+      ...(extraLocations.length ? { locations: extraLocations } : {}),
+      ...(extraVehicles.length ? { vehicles: extraVehicles } : {}),
+    });
+
     if (base) {
       const cleanInlineWiki = (s: string | null | undefined) => {
         if (!s) return null;
@@ -1381,149 +1680,274 @@ async function enrichFromFandomIssuePages(
           .replace(/\|-/g, "\n")
           .trim();
       };
-      const fipHost = (() => {
-        if (fip.url) {
-          try { return new URL(fip.url).hostname; } catch { /* ignore */ }
-        }
-        return "marvel.fandom.com";
-      })();
-      const extraCharacters = Array.isArray(fip.characters)
-        ? fip.characters.map((c: string) => ({
-            target: c,
-            label: c.replace(/\s*\([^)]*\)/g, ""),
-            url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-          }))
-        : [];
-      const extraFirstApps = Array.isArray(fip.first_appearances)
-        ? fip.first_appearances.map((c: string) => ({
-            target: c,
-            label: c.replace(/\s*\([^)]*\)/g, ""),
-            url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-            isFirstApp: true,
-          }))
-        : [];
-      const extraLocations = Array.isArray(fip.sections?.Locations)
-        ? fip.sections.Locations.map((c: string) => ({
-            target: c,
-            label: c,
-            url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-          }))
-        : [];
-      const extraVehicles = Array.isArray(fip.sections?.Vehicles)
-        ? fip.sections.Vehicles.map((c: string) => ({
-            target: c,
-            label: c,
-            url: `https://${fipHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-          }))
-        : [];
-      const mergedEntitiesRaw = {
-        ...(base.entities || {}),
-        ...(!base.entities?.firstAppearances?.length && extraFirstApps.length ? { firstAppearances: extraFirstApps } : {}),
-        ...(!base.entities?.featuredCharacters?.length && extraCharacters.length ? { featuredCharacters: extraCharacters } : {}),
-        ...(!base.entities?.locations?.length && extraLocations.length ? { locations: extraLocations } : {}),
-        ...(!base.entities?.vehicles?.length && extraVehicles.length ? { vehicles: extraVehicles } : {}),
-      };
-      const dedupedEntities = Object.keys(mergedEntitiesRaw).length
-        ? Object.fromEntries(
-            Object.entries(mergedEntitiesRaw).map(([k, list]) => {
-              const seen = new Set<string>();
-              const filtered = (list || []).filter((item: any) => {
-                const key = String(item.target || item.label || "").toLowerCase().trim();
-                if (!key || seen.has(key)) return false;
-                seen.add(key);
-                return true;
-              });
-              return [k, filtered];
-            })
-          )
-        : undefined;
-      const combinedFipNotes = [parsedNotes, rawTrivia ? `**Trivia:** ${rawTrivia.trim()}` : ""].filter(Boolean).join("\n\n") || null;
+      const combinedFipNotes =
+        [parsedNotes, rawTrivia ? `**Trivia:** ${rawTrivia.trim()}` : ""].filter(Boolean).join("\n\n") || null;
+
+      // If fandom_issue_pages holds a significantly richer clean synopsis than base, upgrade it
+      const upgradedText =
+        extracted.combinedText &&
+        extracted.combinedText.length > base.text.length + 120
+          ? extracted.combinedText
+          : base.text;
+
       return {
         ...base,
+        text: upgradedText,
+        storyTitle: base.storyTitle || extracted.leadTitle || null,
         fandomPageTitle: base.fandomPageTitle || fip.page_title || null,
         releaseDate: base.releaseDate || fip.cover_date || null,
         notes: cleanInlineWiki(base.notes) || combinedFipNotes,
-        continuityNotes: cleanInlineWiki(base.continuityNotes) || parsedContinuity || (typeof fip.sections?.Continuity === "string" ? fip.sections.Continuity : null) || null,
+        continuityNotes:
+          cleanInlineWiki(base.continuityNotes) ||
+          parsedContinuity ||
+          (typeof fip.sections?.Continuity === "string" ? fip.sections.Continuity : null) ||
+          null,
         youtubeTrailer: base.youtubeTrailer || trailer || null,
-        entities: dedupedEntities,
-        categories: base.categories?.length ? base.categories.filter((c) => c.toUpperCase() !== "NFT") : (cleanCats.length ? cleanCats : undefined),
+        entities: mergeEntityMaps(base.entities, fipEntityBundle),
+        categories: base.categories?.length
+          ? base.categories.filter((c) => c.toUpperCase() !== "NFT")
+          : cleanCats.length
+          ? cleanCats
+          : undefined,
       };
     }
 
-    const leadStory = Array.isArray(fip.stories) ? fip.stories[0] : null;
-    if (!leadStory?.synopsis) return null;
-    const wikiHost = (() => {
-      if (fip.url) {
-        try { return new URL(fip.url).hostname; } catch { /* fallback below */ }
-      }
-      return "marvel.fandom.com";
-    })();
+    if (!extracted.combinedText) return null;
     const fipWikiLabel = fip.wiki
-      ? (String(fip.wiki).includes("Fandom") || String(fip.wiki).includes("Wiki") ? String(fip.wiki) : `${fip.wiki} Database (Fandom)`)
+      ? String(fip.wiki).includes("Fandom") || String(fip.wiki).includes("Wiki")
+        ? String(fip.wiki)
+        : `${fip.wiki} Database (Fandom)`
       : "Fandom Wiki";
-    const firstAppLinks = Array.isArray(fip.first_appearances) && fip.first_appearances.length
-      ? fip.first_appearances.map((c: string) => ({
-          target: c,
-          label: c.replace(/\s*\([^)]*\)/g, ""),
-          url: `https://${wikiHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-          isFirstApp: true,
-        }))
-      : [];
-    const charLinks = Array.isArray(fip.characters) && fip.characters.length
-      ? fip.characters.map((c: string) => ({
-          target: c,
-          label: c.replace(/\s*\([^)]*\)/g, ""),
-          url: `https://${wikiHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-        }))
-      : [];
-    const locLinks = Array.isArray(fip.sections?.Locations)
-      ? fip.sections.Locations.map((c: string) => ({
-          target: c,
-          label: c,
-          url: `https://${wikiHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-        }))
-      : [];
-    const vehLinks = Array.isArray(fip.sections?.Vehicles)
-      ? fip.sections.Vehicles.map((c: string) => ({
-          target: c,
-          label: c,
-          url: `https://${wikiHost}/wiki/${encodeURIComponent(c.replace(/ /g, "_"))}`,
-        }))
-      : [];
+
     return {
-      text: leadStory.synopsis,
-      storyTitle: leadStory.title || null,
+      text: extracted.combinedText,
+      storyTitle: extracted.leadTitle,
       fandomPageTitle: fip.page_title || null,
       releaseDate: fip.cover_date || null,
-      notes: parsedNotes,
-      continuityNotes: parsedContinuity || (typeof fip.sections?.Continuity === "string" ? fip.sections.Continuity : null),
+      notes: [parsedNotes, rawTrivia ? `**Trivia:** ${rawTrivia.trim()}` : ""].filter(Boolean).join("\n\n") || null,
+      continuityNotes:
+        parsedContinuity || (typeof fip.sections?.Continuity === "string" ? fip.sections.Continuity : null),
       youtubeTrailer: trailer,
-      categories: Array.isArray(fip.categories) && fip.categories.length ? fip.categories : undefined,
-      credits: {
-        writers: leadStory.credits?.writers || [],
-        pencilers: leadStory.credits?.pencilers || [],
-        inkers: leadStory.credits?.inkers || [],
-        colorists: leadStory.credits?.colorists || [],
-        letterers: leadStory.credits?.letterers || [],
-        editors: leadStory.credits?.editors || [],
-        coverArtists: leadStory.credits?.cover_artists ? [leadStory.credits.cover_artists].flat() : [],
-        editorInChief: fip.editor_in_chief ? [fip.editor_in_chief] : [],
-      },
-      entities: (firstAppLinks.length || charLinks.length || locLinks.length || vehLinks.length)
-        ? {
-            ...(firstAppLinks.length ? { firstAppearances: firstAppLinks } : {}),
-            ...(charLinks.length ? { featuredCharacters: charLinks } : {}),
-            ...(locLinks.length ? { locations: locLinks } : {}),
-            ...(vehLinks.length ? { vehicles: vehLinks } : {}),
-          }
-        : undefined,
+      categories: cleanCats.length ? cleanCats : undefined,
+      credits: extracted.credits,
+      entities: fipEntityBundle,
       source: fipWikiLabel,
-      sourceUrl: fip.url || `https://${wikiHost}/wiki/${encodeURIComponent(fip.page_title.replace(/ /g, "_"))}`,
+      sourceUrl: fip.url || `https://${fipHost}/wiki/${encodeURIComponent(fip.page_title.replace(/ /g, "_"))}`,
       license: "CC BY-SA 3.0",
     };
   } catch {
     return base;
   }
+}
+
+/** Stored Grand Comics Database multi-story synopsis lookup from ppcf_gcd_stories. */
+async function fromStoredGcd(
+  db: ReturnType<typeof createAdminServerClient>,
+  input: StorySummaryInput
+): Promise<StorySummary | null> {
+  try {
+    let gcdIssueId: number | null =
+      input.gcdIssueId && Number.isFinite(Number(input.gcdIssueId)) ? Number(input.gcdIssueId) : null;
+
+    if (!gcdIssueId && input.ppId) {
+      const cleanPpId = String(input.ppId).replace(/^pp-/i, "").trim();
+      if (cleanPpId) {
+        const { data: row } = await db
+          .from("pp_series_rows_full")
+          .select("gcd_issue_id")
+          .eq("pp_id", cleanPpId)
+          .limit(1)
+          .maybeSingle();
+        if (row?.gcd_issue_id) gcdIssueId = Number(row.gcd_issue_id);
+      }
+    }
+
+    if (!gcdIssueId) {
+      const cleanSeries = input.series.replace(/\(\s*\d{4}[^)]*\)/g, "").trim();
+      const { data: snap } = await db
+        .from("gcd_candidate_snapshots")
+        .select("gcd_issue_id")
+        .ilike("series_name", cleanSeries)
+        .eq("issue_number", String(input.issueNumber).trim())
+        .limit(1)
+        .maybeSingle();
+      if (snap?.gcd_issue_id) gcdIssueId = Number(snap.gcd_issue_id);
+    }
+
+    if (!gcdIssueId) return null;
+
+    const { data: stories } = await db
+      .from("ppcf_gcd_stories")
+      .select("title, synopsis, characters, script, pencils, inks, colors, letters, editing, sequence_number")
+      .eq("gcd_issue_id", gcdIssueId)
+      .order("sequence_number", { ascending: true })
+      .limit(50);
+
+    const plots = (stories || []).filter(
+      (s: any) => typeof s?.synopsis === "string" && s.synopsis.trim().length >= 40 && !isRawWikitextJunk(s.synopsis)
+    );
+    if (!plots.length) return null;
+
+    const text =
+      plots.length === 1
+        ? plots[0].synopsis.trim()
+        : plots
+            .map((p: any) => (p.title?.trim() ? `**${p.title.trim()}**\n${p.synopsis.trim()}` : p.synopsis.trim()))
+            .join("\n\n");
+
+    const splitClean = (field: string) =>
+      Array.from(
+        new Set(
+          plots
+            .flatMap((p: any) => String(p[field] || "").split(/[;,]/))
+            .map((s) => s.trim())
+            .filter((s) => s && s !== "?" && !/^(none|unknown|uncredited)$/i.test(s))
+        )
+      );
+
+    const charNames = splitClean("characters").slice(0, 30);
+    const featuredCharacters: StoryEntityLink[] = charNames.map((name) => ({
+      target: name,
+      label: name.replace(/\s*\[[^\]]*\]/g, "").trim() || name,
+      url: `/wiki/entry/${encodeURIComponent(
+        name
+          .toLowerCase()
+          .replace(/\s*\[[^\]]*\]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+      )}`,
+    }));
+
+    return {
+      text,
+      storyTitle: plots[0].title?.trim() || null,
+      credits: {
+        writers: splitClean("script"),
+        pencilers: splitClean("pencils"),
+        inkers: splitClean("inks"),
+        colorists: splitClean("colors"),
+        letterers: splitClean("letters"),
+        editors: splitClean("editing"),
+      },
+      entities: featuredCharacters.length ? { featuredCharacters } : undefined,
+      referenceYear: input.year,
+      source: "Grand Comics Database (ppcf_gcd_stories)",
+      sourceUrl: `https://www.comics.org/issue/${gcdIssueId}/`,
+      license: "CC BY-SA 4.0",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Gemini Grounded Web Search enrichment (strictly backed by live Google Search citations).
+ * Runs ONLY when Fandom + GCD + League of Comic Geeks either have no synopsis OR only a short
+ * (< MIN_RICH_SYNOPSIS_CHARS) 5-6 line stub, and GEMINI_API_KEY is configured.
+ * Zero fabrication: rejects any response without grounding URLs or flagged UNVERIFIED.
+ */
+async function fromGeminiGrounded(
+  input: StorySummaryInput,
+  existingStub: StorySummary | null
+): Promise<StorySummary | null> {
+  if (!process.env.GEMINI_API_KEY) return null;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), GEMINI_TIMEOUT_MS);
+  try {
+    const issueLabel = `${input.series} #${input.issueNumber}${input.year ? ` (${input.year})` : ""}${
+      input.publisher ? ` — ${input.publisher}` : ""
+    }`;
+    const existingContext = existingStub?.text
+      ? `\nKnown verified stub/excerpt from ${existingStub.source}:\n"""${existingStub.text.slice(0, 700)}"""\n`
+      : "";
+
+    const prompt = [
+      `Use Google Search to verify the exact published comic book issue: ${issueLabel}.`,
+      input.storyTitle ? `Lead story title: "${input.storyTitle}".` : "",
+      existingContext,
+      `Task: Write a comprehensive, spoiler-complete, factually verified plot synopsis and collector-grade narrative dossier for THIS EXACT comic book issue based strictly on verified web sources (Marvel/DC/Image/Dark Horse Fandom wikis, Grand Comics Database, League of Comic Geeks, Comic Vine, publisher archives).`,
+      `Rules:`,
+      `1. If you cannot verify actual plot events for this exact issue from web search results, reply with the single word UNVERIFIED and nothing else.`,
+      `2. Never invent characters, villains, first appearances, creators, or plot twists.`,
+      `3. Write 3 to 5 rich, full paragraphs (950 to 1,800 characters total — never a brief 5-6 line blurb) covering: (a) opening setup and core conflict, (b) major plot progression naming the exact heroes, villains, teams, and locations involved, (c) climax and resolution, and (d) verified continuity significance or first-appearance/collector-market relevance if documented.`,
+      `4. Write clean plain prose paragraphs separated by blank lines. Do not use markdown headings, bullet lists, or intro preambles like "Here is the synopsis:".`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const { text, sources } = await geminiGroundedSearch({
+      prompt,
+      maxOutputTokens: 2000,
+      signal: ctrl.signal,
+    });
+
+    const cleaned = text
+      .replace(/^(?:Here is[^:\n]*:\s*\n+|Synopsis[^:\n]*:\s*\n+)/i, "")
+      .trim();
+
+    if (
+      !cleaned ||
+      /^UNVERIFIED\b/i.test(cleaned) ||
+      cleaned.length < 450 ||
+      isRawWikitextJunk(cleaned) ||
+      sources.length === 0
+    ) {
+      return null;
+    }
+
+    const references = [
+      ...(existingStub?.references ?? []),
+      ...sources.map((s) => ({ text: s.title, url: s.url })),
+    ];
+
+    return {
+      ...(existingStub ?? {}),
+      text: cleaned,
+      storyTitle: existingStub?.storyTitle || input.storyTitle || null,
+      references,
+      referenceYear: existingStub?.referenceYear ?? input.year,
+      source: existingStub
+        ? `${existingStub.source} + Gemini Grounded Web Research`
+        : "Gemini Grounded Web Research (Verified Sources)",
+      sourceUrl: existingStub?.sourceUrl || sources[0].url,
+      license: existingStub?.license ?? null,
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function mergeBestSummary(current: StorySummary | null, candidate: StorySummary | null): StorySummary | null {
+  if (!candidate || isRawWikitextJunk(candidate.text)) return current;
+  if (!current || isRawWikitextJunk(current.text)) return candidate;
+
+  // Prefer the substantially richer narrative text while retaining structured Fandom entities, credits & notes
+  if (candidate.text.length > current.text.length + 100) {
+    return {
+      ...current,
+      ...candidate,
+      storyTitle: candidate.storyTitle || current.storyTitle,
+      entities: mergeEntityMaps(current.entities, candidate.entities),
+      credits: {
+        ...candidate.credits,
+        ...current.credits,
+      },
+      notes: current.notes || candidate.notes,
+      continuityNotes: current.continuityNotes || candidate.continuityNotes,
+      quote: current.quote || candidate.quote,
+      references: [...(current.references ?? []), ...(candidate.references ?? [])],
+    };
+  }
+
+  return {
+    ...current,
+    entities: mergeEntityMaps(current.entities, candidate.entities),
+    notes: current.notes || candidate.notes,
+    continuityNotes: current.continuityNotes || candidate.continuityNotes,
+  };
 }
 
 async function readStorySummary(input: StorySummaryInput): Promise<StorySummary | null> {
@@ -1534,31 +1958,49 @@ async function readStorySummary(input: StorySummaryInput): Promise<StorySummary 
 
   // Unverified seller identities may show a sourced issue reference, visibly separated from an edition match.
   if (input.allowSeriesReference) {
-    const { data: reference } = await db.from("issue_story_summaries").select("*")
-      .eq("series", input.series).eq("issue_number", String(input.issueNumber))
-      .not("summary", "is", null).order("checked_at", { ascending: false }).limit(1).maybeSingle();
+    const { data: reference } = await db
+      .from("issue_story_summaries")
+      .select("*")
+      .eq("series", input.series)
+      .eq("issue_number", String(input.issueNumber))
+      .not("summary", "is", null)
+      .order("checked_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (reference?.summary) {
       try {
         const parsed = JSON.parse(reference.summary);
-        if (typeof parsed.text === "string") return {
-          ...parsed,
-          text: parsed.text.split(/\n\s*\|\s*[A-Za-z][A-Za-z0-9_ ]*\s*=/)[0].trim(),
-          source: reference.source, sourceUrl: reference.source_url, license: reference.license,
-          referenceYear: reference.year, referenceOnly: true,
-        };
-      } catch { /* A legacy plain-text cache continues through the regular lookup. */ }
+        if (typeof parsed.text === "string" && !isRawWikitextJunk(parsed.text)) {
+          return {
+            ...parsed,
+            text: parsed.text.split(/\n\s*\|\s*[A-Za-z][A-Za-z0-9_ ]*\s*=/)[0].trim(),
+            source: reference.source,
+            sourceUrl: reference.source_url,
+            license: reference.license,
+            referenceYear: reference.year,
+            referenceOnly: true,
+          };
+        }
+      } catch {
+        /* A legacy plain-text cache continues through the regular lookup. */
+      }
     }
   }
 
+  let best: StorySummary | null = null;
+  let cachedNegativeFresh = false;
+
+  // Tier 1: Cached dossier in issue_story_summaries (accept immediately ONLY if rich >= MIN_RICH_SYNOPSIS_CHARS)
   try {
     const { data } = await db.from("issue_story_summaries").select("*").eq("comic_key", key).maybeSingle();
     if (data) {
       const age = Date.now() - new Date(data.checked_at).getTime();
       if (data.summary && age < POSITIVE_TTL_MS) {
+        let cachedCandidate: StorySummary | null = null;
         try {
           const parsed = JSON.parse(data.summary);
-          if (parsed && typeof parsed === "object" && typeof parsed.text === "string") {
-            const hydrated: StorySummary = {
+          if (parsed && typeof parsed === "object" && typeof parsed.text === "string" && !isRawWikitextJunk(parsed.text)) {
+            cachedCandidate = {
               ...parsed,
               text: parsed.text.split(/\n\s*\|\s*[A-Za-z][A-Za-z0-9_ ]*\s*=/)[0].trim(),
               storyTitle: data.story_title || parsed.storyTitle || null,
@@ -1570,41 +2012,80 @@ async function readStorySummary(input: StorySummaryInput): Promise<StorySummary 
               sourceUrl: data.source_url,
               license: data.license,
             };
-            return await enrichFromFandomIssuePages(db, input, hydrated);
           }
         } catch {
-          // plain text string from earlier cache
+          if (!isRawWikitextJunk(data.summary)) {
+            cachedCandidate = {
+              text: data.summary,
+              storyTitle: data.story_title,
+              source: data.source,
+              sourceUrl: data.source_url,
+              license: data.license,
+            };
+          }
         }
-        return await enrichFromFandomIssuePages(db, input, {
-          text: data.summary,
-          storyTitle: data.story_title,
-          source: data.source,
-          sourceUrl: data.source_url,
-          license: data.license,
-        });
+
+        if (cachedCandidate) {
+          best = await enrichFromFandomIssuePages(db, input, cachedCandidate);
+          if (best && best.text.length >= MIN_RICH_SYNOPSIS_CHARS) {
+            return best;
+          }
+        }
+      } else if (!data.summary && age < NEGATIVE_TTL_MS) {
+        cachedNegativeFresh = true;
       }
-      if (!data.summary && age < NEGATIVE_TTL_MS) return null;
     }
   } catch {
-    /* cache unavailable: fall through to a live lookup */
+    /* cache unavailable: fall through to multi-source lookup */
   }
 
-  const fipFallback = await enrichFromFandomIssuePages(db, input, null);
-  if (fipFallback) return fipFallback;
+  // Tier 2: Stored Fandom (fandom_pp_match -> fandom_issue_pages)
+  if (!best || best.text.length < MIN_RICH_SYNOPSIS_CHARS) {
+    const fipHit = await enrichFromFandomIssuePages(db, input, best);
+    best = mergeBestSummary(best, fipHit);
+    if (best && best.text.length >= MIN_RICH_SYNOPSIS_CHARS) {
+      return best;
+    }
+  }
 
+  // Tier 3: Stored Grand Comics Database multi-story synopsis (ppcf_gcd_stories)
+  if (!best || best.text.length < MIN_RICH_SYNOPSIS_CHARS) {
+    const gcdHit = await fromStoredGcd(db, input);
+    best = mergeBestSummary(best, gcdHit);
+    if (best && best.text.length >= MIN_RICH_SYNOPSIS_CHARS) {
+      return best;
+    }
+  }
+
+  // If we already recorded a fresh negative miss and have no Gemini key to retry, avoid hammering Fandom/LoCG
+  if (cachedNegativeFresh && !best && !process.env.GEMINI_API_KEY) {
+    return null;
+  }
+
+  // Tier 4: Live Fandom MediaWiki API & League of Comic Geeks (full unclipped narratives)
   const outcomes: ProviderOutcome[] = [];
-  let hit: StorySummary | null = null;
   for (const provider of [fromFandom, fromLocg]) {
+    if (best && best.text.length >= MIN_RICH_SYNOPSIS_CHARS) break;
     const out = await provider({ ...input, issueNumber: String(input.issueNumber).trim() });
     outcomes.push(out);
-    if (out.hit) { hit = out.hit; break; }
+    if (out.hit) {
+      best = mergeBestSummary(best, out.hit);
+    }
   }
 
-  // Only cache a "none found" when every source answered cleanly (a blocked/failed fetch is not a miss).
+  // Tier 5: Gemini Grounded Web Search (verified citations) ONLY when still missing or < MIN_RICH_SYNOPSIS_CHARS
+  if (!best || best.text.length < MIN_RICH_SYNOPSIS_CHARS) {
+    const geminiHit = await fromGeminiGrounded(input, best);
+    if (geminiHit) {
+      best = mergeBestSummary(best, geminiHit);
+    }
+  }
+
+  // Persist verified upgrades (or clean misses) to issue_story_summaries so repeat views are instantaneous
   const clean = !outcomes.some((o) => o.errored);
-  if (hit || clean) {
+  if (best || clean) {
     try {
-      const storedPayload = hit ? JSON.stringify(hit) : null;
+      const storedPayload = best ? JSON.stringify(best) : null;
       await db.from("issue_story_summaries").upsert({
         comic_key: key,
         series: input.series,
@@ -1612,17 +2093,17 @@ async function readStorySummary(input: StorySummaryInput): Promise<StorySummary 
         year: input.year,
         publisher: input.publisher,
         summary: storedPayload,
-        story_title: hit?.storyTitle ?? null,
-        source: hit?.source ?? null,
-        source_url: hit?.sourceUrl ?? null,
-        license: hit?.license ?? null,
+        story_title: best?.storyTitle ?? null,
+        source: best?.source ?? null,
+        source_url: best?.sourceUrl ?? null,
+        license: best?.license ?? null,
         checked_at: new Date().toISOString(),
       });
     } catch {
       /* best-effort cache */
     }
   }
-  return hit;
+  return best;
 }
 
 /** Keep confirmed internal wiki pages; link other characters to their actual source wiki. */

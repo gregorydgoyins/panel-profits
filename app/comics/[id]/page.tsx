@@ -2949,8 +2949,23 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   year={comic.publication_year ?? null}
                   publisher={authoritativePublisher}
                   volume={railVolume}
+                  ppId={String(comic.pp_source_id || comic.id || "").replace(/^pp-/i, "") || null}
+                  gcdIssueId={comic.gcd_source_id ? Number(comic.gcd_source_id) : (gcdStoryDossier?.gcdIssueId ?? null)}
                   storyTitle={gcdStoryDossier?.leadStoryTitle || null}
                   accent={eraColors.border}
+                  marketContext={{
+                    hasFirstAppearances:
+                      (Array.isArray((comic as any).fandom_first_appearances) &&
+                        (comic as any).fandom_first_appearances.length > 0) ||
+                      Boolean(debut?.characters?.length),
+                    publicationYear: comic.publication_year ? Number(comic.publication_year) : null,
+                    effectivePrice: effectivePrice > 0 ? effectivePrice : null,
+                    rawPrice: rawPrice != null ? Number(rawPrice) : null,
+                    totalGraded: fullCensusSummary.totalGraded || null,
+                    census98Count: fullCensusSummary.census98Count ?? null,
+                    keyStatus: fullVariant.keyStatus ?? null,
+                    scarcityTier: scarcityKey ?? null,
+                  }}
                   canonicalVariants={
                     gcdRelational?.variants
                       ? gcdRelational.variants.filter((v: any) => {

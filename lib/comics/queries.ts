@@ -567,15 +567,54 @@ async function overlayAuthenticPpPrices(comic: ComicRecord): Promise<ComicRecord
         ? String(ppRow.pp_cover_url)
         : null);
 
+    const existingCbData =
+      comic.comicbase_data && typeof comic.comicbase_data === "object"
+        ? { ...(comic.comicbase_data as Record<string, unknown>) }
+        : {};
+    let resolvedCbPrice = comic.comicbase_price ?? null;
+    if ((resolvedCbPrice == null || Number(resolvedCbPrice) <= 0) && ppRow.cb_guide_price != null && Number(ppRow.cb_guide_price) > 0) {
+      resolvedCbPrice = Number(ppRow.cb_guide_price);
+      existingCbData["CB - Price"] = String(ppRow.cb_guide_price);
+      existingCbData["CB - Guide Source"] = String(ppRow.cb_guide_source || "ComicBase Guide");
+      if (ppRow.cb_guide_grade) {
+        existingCbData["CB - Grade"] = String(ppRow.cb_guide_grade);
+        if (String(ppRow.cb_guide_grade) === "9.2") {
+          existingCbData["CB - Condition"] = "NM";
+        }
+      }
+    }
+
+    const cleanSyn =
+      typeof ppRow.fandom_synopsis === "string" &&
+      ppRow.fandom_synopsis.trim().length > 0 &&
+      !ppRow.fandom_synopsis.trim().startsWith("|")
+        ? ppRow.fandom_synopsis.trim()
+        : null;
+
     return {
       ...comic,
       publisher: resolvedPublisher,
       publication_year: verifiedYear,
       cover_url: verifiedCoverUrl ?? comic.cover_url,
       pp_source_id: cleanId,
+      gcd_source_id: comic.gcd_source_id || (ppRow.gcd_issue_id != null ? String(ppRow.gcd_issue_id) : null),
+      comicbase_source_id: comic.comicbase_source_id || ppRow.comicbase_item_id || null,
+      comicbase_price: resolvedCbPrice,
+      comicbase_data: Object.keys(existingCbData).length > 0 ? existingCbData : comic.comicbase_data,
       pp_grade_9_8_price: ppRow.pp_price_9_8 != null ? Number(ppRow.pp_price_9_8) : comic.pp_grade_9_8_price,
       panel_profits_data: ppData,
-    };
+      ...(cleanSyn && !(comic as any).fandom_synopsis ? { fandom_synopsis: cleanSyn } : {}),
+      ...(ppRow.synopsis_source && !(comic as any).synopsis_source ? { synopsis_source: ppRow.synopsis_source } : {}),
+      ...(ppRow.fandom_url && !(comic as any).fandom_url ? { fandom_url: ppRow.fandom_url } : {}),
+      ...(ppRow.fandom_page_title && !(comic as any).fandom_page_title ? { fandom_page_title: ppRow.fandom_page_title } : {}),
+      ...(Array.isArray(ppRow.fandom_characters) && ppRow.fandom_characters.length > 0 && !(comic as any).fandom_characters?.length
+        ? { fandom_characters: ppRow.fandom_characters }
+        : {}),
+      ...(Array.isArray(ppRow.fandom_first_appearances) && ppRow.fandom_first_appearances.length > 0 && !(comic as any).fandom_first_appearances?.length
+        ? { fandom_first_appearances: ppRow.fandom_first_appearances }
+        : {}),
+      ...(ppRow.fandom_credits && !(comic as any).fandom_credits ? { fandom_credits: ppRow.fandom_credits } : {}),
+    } as ComicRecord;
   } catch (err) {
     console.warn("Notice overlaying authentic PriceCharting daily prices:", err);
     return comic;
