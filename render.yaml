@@ -26,6 +26,8 @@ services:
         sync: false
       - key: PRICECHARTING_API_TOKEN
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: GPA_INGESTION_SECRET
         sync: false
       - key: SESSION_SECRET
@@ -44,6 +46,32 @@ services:
         value: mailto:alerts@comicbookstockexchange.com
 
   - type: cron
+    name: panel-profits-nightly-sync
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: production
+    schedule: "0 3 * * *"
+    buildCommand: echo ready
+    startCommand: curl -fsS -X POST "https://comicbookstockexchange.com/api/cron/nightly-sync" -H "Authorization: Bearer $CRON_SECRET" -H "User-Agent: Render-Cron-Job/1.0"
+    envVars:
+      - key: CRON_SECRET
+        sync: false
+
+  - type: cron
+    name: panel-profits-price-backfill
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: production
+    schedule: "30 3 * * *"
+    buildCommand: echo ready
+    startCommand: curl -fsS -X POST "https://comicbookstockexchange.com/api/cron/backfill-unpriced?mode=auto&limit=45" -H "Authorization: Bearer $CRON_SECRET" -H "User-Agent: Render-Cron-Job/1.0"
+    envVars:
+      - key: CRON_SECRET
+        sync: false
+
+  - type: cron
     name: panel-profits-watchlist-alerts
     runtime: node
     plan: starter
@@ -52,6 +80,19 @@ services:
     schedule: "0 4 * * *"
     buildCommand: echo ready
     startCommand: curl -fsS -X POST "https://comicbookstockexchange.com/api/cron/watchlist-alerts" -H "Authorization: Bearer $CRON_SECRET" -H "User-Agent: Render-Cron-Job/1.0"
+    envVars:
+      - key: CRON_SECRET
+        sync: false
+
+  - type: cron
+    name: panel-profits-synopsis-enrichment
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: production
+    schedule: "0 5 * * *"
+    buildCommand: echo ready
+    startCommand: curl -fsS -X POST "https://comicbookstockexchange.com/api/cron/enrich-synopses?limit=10" -H "Authorization: Bearer $CRON_SECRET" -H "User-Agent: Render-Cron-Job/1.0"
     envVars:
       - key: CRON_SECRET
         sync: false

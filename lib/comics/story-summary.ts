@@ -2099,6 +2099,29 @@ async function readStorySummary(input: StorySummaryInput): Promise<StorySummary 
         license: best?.license ?? null,
         checked_at: new Date().toISOString(),
       });
+
+      // Also persist verified rich synopses back onto pp_series_rows_full so the catalog stays permanently upgraded
+      if (best && input.ppId && best.text.length >= MIN_RICH_SYNOPSIS_CHARS && !isRawWikitextJunk(best.text)) {
+        const cleanPpId = String(input.ppId).replace(/^pp-/i, "").trim();
+        if (cleanPpId) {
+          const { data: existingRow } = await db
+            .from("pp_series_rows_full")
+            .select("fandom_synopsis")
+            .eq("pp_id", cleanPpId)
+            .limit(1)
+            .maybeSingle();
+          const curLen = typeof existingRow?.fandom_synopsis === "string" ? existingRow.fandom_synopsis.trim().length : 0;
+          if (best.text.length > curLen) {
+            await db
+              .from("pp_series_rows_full")
+              .update({
+                fandom_synopsis: best.text,
+                synopsis_source: best.source || "Verified Multi-Source Synopsis",
+              })
+              .eq("pp_id", cleanPpId);
+          }
+        }
+      }
     } catch {
       /* best-effort cache */
     }

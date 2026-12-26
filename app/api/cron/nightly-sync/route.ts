@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { syncGoCollectCpi } from "@/lib/gocollect/cpi-sync";
 import { getStorySummary } from "@/lib/comics/story-summary";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { runUnpricedProductApiBackfill } from "@/lib/pricing/pricecharting-backfill";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -147,19 +148,32 @@ export async function GET(req: NextRequest) {
   }
 
   // 3. Task: Lore & Due Diligence Pre-warming (Top Benchmark Books)
-  const priorityLoreBooks = [
-    { series: "Avengers", issueNumber: "2", year: 2013, publisher: "Marvel", volume: 5 },
-    { series: "Batman", issueNumber: "251", year: 1973, publisher: "DC Comics", volume: 1 },
-    { series: "Amazing Spider-Man", issueNumber: "300", year: 1988, publisher: "Marvel", volume: 1 },
-    { series: "Giant-Size X-Men", issueNumber: "1", year: 1975, publisher: "Marvel", volume: 1 },
-  ];
-
+  // 3. Task: Dynamic Lore & Synopsis Enrichment (zero hardcoding; active rail + top volume comics < 650 chars)
+  const db = createAdminServerClient();
   const prewarmedTitles: string[] = [];
   try {
-    for (const b of priorityLoreBooks) {
-      const summary = await getStorySummary(b);
+    const { data: queueRows } = await db.rpc("get_synopsis_enrichment_queue", { p_limit: 6 });
+    const dynamicQueue: Array<{
+      pp_id: string;
+      series: string;
+      issue_number: string;
+      publication_year: number | null;
+      publisher: string | null;
+      gcd_issue_id: number | null;
+    }> = Array.isArray(queueRows) ? queueRows : [];
+
+    for (const b of dynamicQueue) {
+      if (Date.now() - startTime > 32_000) break;
+      const summary = await getStorySummary({
+        series: b.series,
+        issueNumber: b.issue_number,
+        year: b.publication_year,
+        publisher: b.publisher,
+        ppId: b.pp_id,
+        gcdIssueId: b.gcd_issue_id,
+      });
       if (summary) {
-        prewarmedTitles.push(`${b.series} #${b.issueNumber} (${summary.storyTitle || "synopsis"})`);
+        prewarmedTitles.push(`${b.series} #${b.issue_number} (${summary.text.length}c · ${summary.source})`);
       }
     }
     report.tasks.lore_prewarming = {
@@ -167,7 +181,7 @@ export async function GET(req: NextRequest) {
       books_processed: prewarmedTitles.length,
       titles: prewarmedTitles,
     };
-  } catch (err: unknown) {
+  } catch {
     report.tasks.lore_prewarming = {
       status: "ERROR",
       books_processed: prewarmedTitles.length,
@@ -176,13 +190,17 @@ export async function GET(req: NextRequest) {
     report.status = "PARTIAL";
   }
 
-  // 4. Task: Database Connectivity & Automated Equities Rail Reconciliation
+  // 4. Task: Automated Unpriced Pricing Backfill + Database Reconciliation
   try {
-    const db = createAdminServerClient();
     const { error: dbErr } = await db.from("issue_story_summaries").select("comic_key").limit(1);
     report.tasks.system_health.database = dbErr ? "UNREACHABLE" : "CONNECTED";
 
     if (!dbErr) {
+      const apiBackfill = await runUnpricedProductApiBackfill({
+        limit: 20,
+        maxRuntimeMs: Math.max(8_000, 48_000 - (Date.now() - startTime)),
+      });
+
       const [
         { data: recData, error: recErr },
         { data: covData, error: covErr },
@@ -200,6 +218,7 @@ export async function GET(req: NextRequest) {
                 equitiesError: recErr?.message,
                 coversError: covErr?.message,
                 referencePricesError: refPriceErr?.message,
+                pricecharting_api_backfill: apiBackfill,
               },
             }
           : {
@@ -208,6 +227,7 @@ export async function GET(req: NextRequest) {
                 equities: (recData as Record<string, unknown>) || {},
                 catalog_covers: (covData as Record<string, unknown>) || {},
                 reference_prices: (refPriceData as Record<string, unknown>) || {},
+                pricecharting_api_backfill: apiBackfill,
               },
             };
       if (recErr || covErr || refPriceErr) report.status = "PARTIAL";
