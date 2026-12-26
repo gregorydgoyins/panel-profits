@@ -36,7 +36,7 @@ export function HeaderAuth({ compact = false }: { compact?: boolean } = {}) {
         aria-label="Sign in"
         className={
           compact
-            ? "flex h-10 items-center justify-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/35 px-2.5 text-[11px] font-semibold text-cyan-200 transition-colors active:bg-cyan-900/50"
+            ? "flex h-10 min-w-[40px] items-center justify-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/35 px-2.5 text-[11px] font-semibold text-cyan-200 transition-colors active:bg-cyan-900/50"
             : "flex items-center gap-1.5 rounded px-3 py-1 text-slate-200 bg-purple-950/40 hover:bg-purple-900/60 transition-colors border border-purple-500/50 hover:border-purple-400 text-xs"
         }
       >
@@ -52,7 +52,7 @@ export function HeaderAuth({ compact = false }: { compact?: boolean } = {}) {
         <Link
           href="/account"
           aria-label={`Account (${account.displayName})`}
-          className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-[#0C1220] px-2.5 text-[11px] font-semibold text-slate-100 active:bg-slate-800"
+          className="flex h-10 min-w-[40px] items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-[#0C1220] px-2.5 text-[11px] font-semibold text-slate-100 active:bg-slate-800"
         >
           <UserIcon className="h-4 w-4 text-cyan-300" />
           <span className="hidden sm:inline max-w-[84px] truncate">{account.displayName}</span>
@@ -82,7 +82,7 @@ export function HeaderAuth({ compact = false }: { compact?: boolean } = {}) {
       aria-label="Sign in"
       className={
         compact
-          ? "flex h-10 items-center justify-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/35 px-2.5 text-[11px] font-semibold text-cyan-200 transition-colors active:bg-cyan-900/50"
+          ? "flex h-10 min-w-[40px] items-center justify-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-950/35 px-2.5 text-[11px] font-semibold text-cyan-200 transition-colors active:bg-cyan-900/50"
           : "flex items-center gap-1.5 rounded px-3 py-1 text-slate-200 bg-purple-950/40 hover:bg-purple-900/60 transition-colors border border-purple-500/50 hover:border-purple-400 text-xs"
       }
     >

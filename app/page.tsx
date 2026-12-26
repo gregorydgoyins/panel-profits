@@ -15,8 +15,13 @@ import { PriceIntelligenceCoverage } from "@/components/dashboard/price-intellig
 import { CatalogEntrySurface } from "@/components/dashboard/catalog-entry-surface";
 import { PlatformProvenance } from "@/components/dashboard/platform-provenance";
 import { AuthenticatedSnapshot } from "@/components/dashboard/authenticated-snapshot";
+import type { Metadata } from "next";
 import { getPpcfCoverage } from "@/lib/ppcf/queries";
 import { calculateMarketIndices } from "@/lib/market/indices";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export const revalidate = 60;
 
@@ -227,7 +232,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="w-full max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
+    <main className="w-full max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
       {/* Authenticated User Snapshot Banner */}
       {user && userHoldingsSummary && (
         <AuthenticatedSnapshot
@@ -260,6 +265,6 @@ export default async function DashboardPage() {
 
       {/* 5. Platform Provenance Architecture */}
       <PlatformProvenance />
-    </div>
+    </main>
   );
 }

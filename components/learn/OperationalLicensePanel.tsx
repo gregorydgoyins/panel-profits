@@ -165,7 +165,7 @@ export function OperationalLicensePanel({
                 key={val}
                 type="button"
                 onClick={() => setTierFilter(val)}
-                className={`min-h-[36px] rounded-lg border px-3 py-1 transition-colors ${
+                className={`min-h-[40px] rounded-lg border px-3 py-1.5 transition-colors ${
                   tierFilter === val
                     ? "border-cyan-500/60 bg-cyan-950/50 text-cyan-200 font-bold"
                     : "border-slate-800 bg-[#0B0F17] text-slate-400 hover:text-white"

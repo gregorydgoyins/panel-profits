@@ -174,7 +174,7 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
             </Link>
             <Link
               href={`/comics?q=${encodeURIComponent(query)}&view=cbr`}
-              className={`px-3 py-1.5 rounded text-xs transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[40px] px-3 py-1.5 rounded text-xs transition-colors flex items-center justify-center gap-1.5 ${
                 currentView === "cbr"
                   ? "bg-cyan-950/80 border border-cyan-500/50 text-cyan-300 font-medium"
                   : "text-slate-400 hover:text-slate-200"
@@ -188,8 +188,8 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
 
         {/* Era Filter Badges (when in Issues mode) */}
         {currentView === "issues" && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-slate-500 text-[11px] uppercase tracking-wider mr-1 font-mono">Filter Era:</span>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 pt-1 text-xs">
+            <span className="shrink-0 text-slate-500 text-[11px] uppercase tracking-wider mr-1 font-mono">Filter Era:</span>
             {[
               { label: "All Eras", value: "all" },
               { label: "Golden Age (Pre-1956)", value: "golden" },
@@ -202,7 +202,7 @@ export default async function ComicsPage({ searchParams }: ComicsPageProps) {
                 <Link
                   key={era.value}
                   href={`/comics?q=${encodeURIComponent(query)}&era=${era.value}`}
-                  className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                  className={`shrink-0 inline-flex min-h-[40px] items-center px-3 py-1.5 rounded-lg text-xs transition-colors ${
                     active
                       ? "bg-purple-950/80 border border-purple-500/60 text-purple-300 font-medium"
                       : "bg-[#0b0f15] border border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700"

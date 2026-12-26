@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "Comic Equities & Market Indices Terminal | Panel Profits",
   description:
     "Live comic market indices (CE70, PPIX 100, PPIX Composite), market telemetry, 6 collector hubs, and v5 supply intelligence.",
+  alternates: { canonical: "/market" },
 };
 
 export default async function MarketPage() {

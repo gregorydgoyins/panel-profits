@@ -247,26 +247,29 @@ export function MobileBottomNav() {
               </div>
             </div>
 
-            {/* Live Ticker Rails Control */}
-            <div className="mt-4 border-t border-slate-800/80 pt-3 flex items-center justify-between gap-2">
+            {/* Live Ticker Rails & Feedback Controls */}
+            <div className="mt-4 border-t border-slate-800/80 pt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
                   dispatchMobileRailsToggle();
                   setDrawerOpen(false);
                 }}
-                className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#0E1422] px-3 text-xs font-semibold text-slate-200 active:bg-slate-800"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-700/80 bg-[#0E1422] px-3 text-xs font-semibold text-slate-200 active:bg-slate-800"
               >
-                <Activity className="h-4 w-4 text-emerald-400" />
-                <span>{railsOpen ? "Hide Live Market Rails" : "Show Live Market Rails"}</span>
+                <Activity className="h-4 w-4 text-emerald-400 shrink-0" />
+                <span className="truncate">{railsOpen ? "Hide Live Rails" : "Live Rails"}</span>
               </button>
-              <Link
-                href="/account"
-                onClick={() => setDrawerOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700/80 bg-[#0E1422] px-4 text-xs font-semibold text-slate-200 active:bg-slate-800"
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  window.dispatchEvent(new Event("cbse-open-feedback"));
+                }}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-950/30 px-3 text-xs font-semibold text-cyan-200 active:bg-cyan-950/60"
               >
-                Account
-              </Link>
+                <span>Beta Feedback</span>
+              </button>
             </div>
           </div>
         </div>

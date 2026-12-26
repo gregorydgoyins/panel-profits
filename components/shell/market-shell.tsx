@@ -87,7 +87,7 @@ export async function MarketShell({ children }: MarketShellProps) {
         </MobileRailsGate>
       )}
 
-      <main className="flex-1 min-w-0">{children}</main>
+      <div id="app-content" className="flex-1 min-w-0">{children}</div>
       <Footer />
       <MobileBottomNav />
     </div>

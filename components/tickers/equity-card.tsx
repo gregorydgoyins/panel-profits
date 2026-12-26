@@ -265,8 +265,8 @@ export const EquityCard = React.memo(function EquityCard({
           </div>
         )}
 
-        {/* Cover image */}
-        {coverUrl && !imgError && (
+        {/* Cover image or branded ticker fallback */}
+        {coverUrl && !imgError ? (
           <img
             ref={coverRef}
             src={coverUrl}
@@ -289,6 +289,55 @@ export const EquityCard = React.memo(function EquityCard({
               pointerEvents: "none",
             }}
           />
+        ) : (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "16px",
+              textAlign: "center",
+              background: `radial-gradient(circle at 50% 30%, ${withAlpha(rimColor, 0.22)}, #070b14 75%)`,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "monospace",
+                fontSize: "20px",
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                color: rimColor,
+              }}
+            >
+              ${effectiveTicker}
+            </span>
+            <span
+              style={{
+                marginTop: "6px",
+                fontSize: "11px",
+                fontWeight: 600,
+                color: "#cbd5e1",
+                lineHeight: 1.3,
+              }}
+            >
+              {series} {issueNum ? `#${issueNum}` : ""}
+            </span>
+            <span
+              style={{
+                marginTop: "8px",
+                fontSize: "9px",
+                fontFamily: "monospace",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: "#64748b",
+              }}
+            >
+              CBSE VERIFIED EQUITY
+            </span>
+          </div>
         )}
 
         {/* Depth vignette at base */}

@@ -65,6 +65,16 @@ export function BetaFeedbackDrawer() {
     }
   };
 
+  React.useEffect(() => {
+    const onOpen = () => {
+      setSubmitted(false);
+      setErrorMsg("");
+      setOpen(true);
+    };
+    window.addEventListener("cbse-open-feedback", onOpen);
+    return () => window.removeEventListener("cbse-open-feedback", onOpen);
+  }, []);
+
   return (
     <>
       <button
@@ -74,12 +84,11 @@ export function BetaFeedbackDrawer() {
           setErrorMsg("");
           setOpen(true);
         }}
-        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-3 lg:bottom-5 lg:right-5 z-40 flex items-center gap-1.5 lg:gap-2 rounded-full border border-[#38f6ff]/50 bg-[#040d18]/90 px-3 py-2 lg:px-4 lg:py-2.5 text-[11px] lg:text-xs font-mono font-bold uppercase tracking-wider text-[#38f6ff] shadow-[0_0_20px_rgba(56,246,255,0.28)] backdrop-blur-xl transition-all hover:border-[#38f6ff] hover:bg-[#07192d] hover:text-white cursor-pointer"
+        className="hidden lg:flex fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full border border-[#38f6ff]/50 bg-[#040d18]/90 px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-[#38f6ff] shadow-[0_0_20px_rgba(56,246,255,0.28)] backdrop-blur-xl transition-all hover:border-[#38f6ff] hover:bg-[#07192d] hover:text-white cursor-pointer"
         aria-label="Open Beta Feedback Drawer"
       >
         <MessageSquarePlus className="h-4 w-4" />
-        <span className="hidden sm:inline">Beta Feedback</span>
-        <span className="sm:hidden">Feedback</span>
+        <span>Beta Feedback</span>
       </button>
 
       {open && (

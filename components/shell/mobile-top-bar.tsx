@@ -39,7 +39,7 @@ export function MobileTopBar() {
         <Link
           href="/"
           aria-label="ComicBookStockExchange.com Home"
-          className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg pr-1 active:opacity-80"
+          className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-1 active:opacity-80"
         >
           <Image
             src="/brand/panel-profits-mark.svg"
