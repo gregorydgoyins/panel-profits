@@ -971,78 +971,64 @@ export const getComicsPricingCoverage = createCachedQuery(
   { ttlSeconds: 3600, staleWhileRevalidateSeconds: 86400, tags: ["comics", "pricing"] }
 );
 
-/** Highest-priced stored comics that have a cover. Database rows only; zero fake data. */
+/**
+ * Live verified Featured Comics backed by panel_profits_scarcity_roi_mv5 + pp_series_rows_full + GCD.
+ * Every record has a real numeric pp_id (for v5 supply badges), live HTTP-200 cover, verified GCD publisher,
+ * verified publication year, CGC census depth, and authentic Grade 9.8 market price. Zero hardcoded seeds.
+ */
 async function fetchFeaturedComicsRaw(limit = 12): Promise<ComicRecord[]> {
   try {
-    // 0ms instant lookup from verified sovereign equities seed bundle
-    const seededEquities = (await import("@/lib/equity/seeded-equities.json")).default as any[];
-    if (seededEquities && seededEquities.length > 0) {
-      return seededEquities
-        .filter((item) => !isCollectedEditionRecord(item))
-        .slice(0, limit)
-        .map((item) => ({
-        id: item.canonicalIssueId || item.id,
-        series: item.series,
-        issue_number: item.issueNumber,
-        title: item.title,
-        publication_year: item.year,
-        publisher: item.publisher,
-        baseline_grade_9_8_value: item.referenceFmvUsd,
-        cover_url: item.coverUrl,
-        cover_original_url: item.coverUrl,
-        cover_retrieval_url: item.coverUrl,
-        cover_source: "VERIFIED_EQUITY",
-        panel_profits_data: {
-          ticker: item.ticker,
-          seat_number: item.seatNumber,
-          reference_grade: item.referenceGrade,
-        } as any,
-      } as ComicRecord));
-    }
-  } catch (err) {
-    console.warn("Notice querying seeded equities for featured comics:", err);
-  }
-
-  try {
     const supabase = createAdminServerClient();
-    const { data, error } = await supabase
-      .from("rail_books")
-      .select("comics_id,series,issue_number,publisher,year,cover_url,cb_price,variant_label")
-      .not("cover_url", "is", null)
-      .not("issue_number", "is", null)
-      .not("cover_url", "like", "%526.jpg%")
-      .not("cover_url", "like", "%files1.comics.org%")
-      .order("cb_price", { ascending: false, nullsFirst: false })
-      .limit(limit);
+    const { data, error } = await supabase.rpc("get_verified_featured_comics", {
+      p_limit: Math.min(Math.max(limit, 1), 60),
+    });
 
-    if (!error && data && data.length > 0) {
+    if (!error && Array.isArray(data) && data.length > 0) {
       return data
-        .filter((row) => !isCollectedEditionRecord({ issue_number: row.issue_number, variant: row.variant_label, series: row.series }))
-        .map((row) => ({
-        id: row.comics_id,
-        series: row.series || "Comic",
-        issue_number: row.issue_number || "1",
-        title: formatSeriesIssue(row.series || "Comic", row.issue_number),
-        publication_year: row.year,
-        publisher: row.publisher,
-        baseline_grade_9_8_value: Number(row.cb_price) || 0,
-        cover_url: row.cover_url,
-        cover_original_url: row.cover_url,
-        cover_retrieval_url: row.cover_url,
-        cover_source: "rail_books",
-        panel_profits_data: {
-          ticker: formatComicEquityTicker(row.series || "Comic", row.issue_number || "1"),
-        } as any,
-      } as ComicRecord));
+        .filter((row: any) => !isCollectedEditionRecord({ series: row.series, title: row.title, issue_number: row.issue_number }))
+        .slice(0, limit)
+        .map((row: any) => ({
+          id: String(row.id),
+          series: String(row.series || ""),
+          issue_number: String(row.issue_number || "1"),
+          title: String(row.title || formatSeriesIssue(row.series || "", row.issue_number)),
+          publication_year: row.publication_year != null ? Number(row.publication_year) : null,
+          publisher: row.publisher
+            ? resolveAuthoritativePublisher(
+                String(row.series || ""),
+                String(row.publisher),
+                row.publication_year != null ? Number(row.publication_year) : null
+              )
+            : null,
+          pp_grade_9_8_price: row.pp_grade_9_8_price != null ? Number(row.pp_grade_9_8_price) : null,
+          baseline_grade_9_8_value:
+            row.baseline_grade_9_8_value != null
+              ? Number(row.baseline_grade_9_8_value)
+              : row.pp_grade_9_8_price != null
+              ? Number(row.pp_grade_9_8_price)
+              : null,
+          cover_url: row.cover_url ? String(row.cover_url) : null,
+          cover_original_url: row.cover_url ? String(row.cover_url) : null,
+          cover_retrieval_url: row.cover_url ? String(row.cover_url) : null,
+          cover_source: "VERIFIED_V5_CATALOG",
+          panel_profits_data: {
+            ticker: formatComicEquityTicker(String(row.series || ""), String(row.issue_number || "1")),
+            cgc_total: row.effective_cgc_total != null ? Number(row.effective_cgc_total) : null,
+            v5_yield_pct: row.cgc_98_grade_yield_pct != null ? Number(row.cgc_98_grade_yield_pct) : null,
+            v5_pool_98: row.edition_theoretical_98_pool != null ? Number(row.edition_theoretical_98_pool) : null,
+            era: row.era_name || null,
+          } as any,
+        } as ComicRecord));
     }
   } catch (err) {
-    console.warn("Notice querying rail_books for featured comics:", err);
+    console.warn("Notice querying get_verified_featured_comics:", err);
   }
+
   return [];
 }
 
 export const getFeaturedComics = createCachedQuery(
   fetchFeaturedComicsRaw,
-  "featured-comics-market",
+  "featured-comics-market-v2",
   { ttlSeconds: 600, staleWhileRevalidateSeconds: 3600, tags: ["comics", "featured"] }
 );

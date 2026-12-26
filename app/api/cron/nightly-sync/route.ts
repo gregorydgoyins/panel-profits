@@ -183,11 +183,21 @@ export async function GET(req: NextRequest) {
     report.tasks.system_health.database = dbErr ? "UNREACHABLE" : "CONNECTED";
 
     if (!dbErr) {
-      const { data: recData, error: recErr } = await db.rpc("reconcile_verified_equities");
-      report.tasks.equities_reconciliation = recErr
-        ? { status: "ERROR", details: { error: recErr.message } }
-        : { status: "SUCCESS", details: (recData as Record<string, unknown>) || {} };
-      if (recErr) report.status = "PARTIAL";
+      const [{ data: recData, error: recErr }, { data: covData, error: covErr }] = await Promise.all([
+        db.rpc("reconcile_verified_equities"),
+        db.rpc("reconcile_catalog_covers_and_metadata"),
+      ]);
+      report.tasks.equities_reconciliation =
+        recErr || covErr
+          ? { status: "ERROR", details: { equitiesError: recErr?.message, coversError: covErr?.message } }
+          : {
+              status: "SUCCESS",
+              details: {
+                equities: (recData as Record<string, unknown>) || {},
+                catalog_covers: (covData as Record<string, unknown>) || {},
+              },
+            };
+      if (recErr || covErr) report.status = "PARTIAL";
     }
   } catch (err: unknown) {
     report.tasks.system_health.database = "UNREACHABLE";

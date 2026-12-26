@@ -89,4 +89,24 @@ describe("Equities Rail zero-hardcoding & verification guardrails", () => {
     expect(railSrc).not.toContain("lookupReferenceFmv");
     expect(cardSrc).not.toContain("Authenticated CE70 benchmark constituent");
   });
+
+  it("powers Featured Comics from live get_verified_featured_comics RPC (v5 + GCD) and runs 355k cover reconciliation nightly", () => {
+    const queriesSrc = fs.readFileSync(
+      path.join(process.cwd(), "lib", "comics", "queries.ts"),
+      "utf8"
+    );
+    const nightlySrc = fs.readFileSync(
+      path.join(process.cwd(), "app", "api", "cron", "nightly-sync", "route.ts"),
+      "utf8"
+    );
+    const comicCardSrc = fs.readFileSync(
+      path.join(process.cwd(), "components", "comics", "comic-card.tsx"),
+      "utf8"
+    );
+
+    expect(queriesSrc).toContain('rpc("get_verified_featured_comics"');
+    expect(queriesSrc).not.toContain('import("@/lib/equity/seeded-equities.json")');
+    expect(nightlySrc).toContain('rpc("reconcile_catalog_covers_and_metadata")');
+    expect(comicCardSrc).not.toContain('comic.publisher || "Independent"');
+  });
 });

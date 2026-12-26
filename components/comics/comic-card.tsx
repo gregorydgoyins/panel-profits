@@ -53,7 +53,7 @@ export function ComicCard({ comic, v5Supply }: ComicCardProps) {
           </div>
 
           <p className="text-[11px] text-slate-400 line-clamp-1">
-            {comic.publisher || "Independent"} · {comic.publication_year || (comic.publication_date ? comic.publication_date.slice(0, 4) : "—")}
+            {comic.publisher ? `${comic.publisher} · ` : ""}{comic.publication_year || (comic.publication_date ? comic.publication_date.slice(0, 4) : "—")}
           </p>
 
           {/* Badges / Variants */}
