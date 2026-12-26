@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getStripeClient } from "@/lib/stripe";
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import { saveSubscriber } from "@/lib/leads/subscribers";
+import { getSiteBaseUrl } from "@/lib/auth/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -59,10 +60,10 @@ export async function POST(req: Request) {
       });
     }
 
+    const requestOrigin = req.headers.get("origin")?.trim();
     const origin = (
-      req.headers.get("origin") ||
-      process.env.RENDER_EXTERNAL_URL ||
-      "https://panel-profits.onrender.com"
+      (requestOrigin && !/onrender\.com/i.test(requestOrigin) ? requestOrigin : undefined) ||
+      getSiteBaseUrl()
     ).replace(/\/$/, "");
 
     // Check optional preconfigured Stripe Price IDs for the 3 book tiers

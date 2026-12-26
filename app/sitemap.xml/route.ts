@@ -1,20 +1,10 @@
 import { generateSitemaps } from "../sitemap";
+import { getSiteBaseUrl } from "@/lib/auth/origin";
 
 export const revalidate = 86400;
 
-function resolveRenderBaseUrl(): string {
-  const envSite = process.env.NEXT_PUBLIC_SITE_URL?.includes("onrender.com")
-    ? process.env.NEXT_PUBLIC_SITE_URL
-    : undefined;
-  return (
-    process.env.RENDER_EXTERNAL_URL ||
-    envSite ||
-    "https://panel-profits.onrender.com"
-  ).replace(/\/$/, "");
-}
-
 export async function GET() {
-  const baseUrl = resolveRenderBaseUrl();
+  const baseUrl = getSiteBaseUrl();
   const sitemaps = await generateSitemaps();
   const lastmod = new Date().toISOString();
 

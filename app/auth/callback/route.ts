@@ -8,11 +8,16 @@ function getPublicOrigin(request: Request) {
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
   const host = forwardedHost || request.headers.get("host");
 
-  if (host && /(^|\.)onrender\.com$/i.test(host.split(":")[0])) {
+  if (host && /(^|\.)comicbookstockexchange\.com$/i.test(host.split(":")[0])) {
     return `${forwardedProto || "https"}://${host}`;
   }
 
-  return getAuthOrigin(new URL(request.url).origin);
+  const requestUrl = new URL(request.url);
+  const candidateOrigin = host
+    ? `${forwardedProto || requestUrl.protocol.replace(/:$/, "")}://${host}`
+    : requestUrl.origin;
+
+  return getAuthOrigin(candidateOrigin);
 }
 
 export async function GET(request: Request) {

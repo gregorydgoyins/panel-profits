@@ -574,5 +574,5 @@ where $r = y_{\text{rf}}(T)$ is the step-function Treasury yield (`3.5%` $\le 1\
 > Readers of the **Complete Quantitative Edition** ($19.99) and **Collector's Hardcover / Institutional Bundle** ($49.99) receive an automatic **30-day Panel Profits Pro trial** wired directly to the live data engine behind this manuscript.
 >
 > - **Promo / Trial Code:** `PANELPROFITS30`
-> - **Redeem Online:** [https://comicbookstockexchange.com](https://comicbookstockexchange.com) (or [https://onrender.com](https://onrender.com))
+> - **Redeem Online:** [https://comicbookstockexchange.com](https://comicbookstockexchange.com)
 > - **Included Pro Capabilities:** Unlimited 115-Slot CGC Census Tear Sheets, Interactive EV Grading Simulator, 4-Tab Market Screeners (`/screeners`), Mobile Bin Radar (`/bin-radar`), Portfolio Scarcity Audit (`/portfolio-audit`), and automated Target Buy Price Watchlist Alerts (`/watchlist`).

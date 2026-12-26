@@ -1,18 +1,8 @@
 import type { MetadataRoute } from "next";
-
-function resolveRenderBaseUrl(): string {
-  const envSite = process.env.NEXT_PUBLIC_SITE_URL?.includes("onrender.com")
-    ? process.env.NEXT_PUBLIC_SITE_URL
-    : undefined;
-  return (
-    process.env.RENDER_EXTERNAL_URL ||
-    envSite ||
-    "https://panel-profits.onrender.com"
-  ).replace(/\/$/, "");
-}
+import { getSiteBaseUrl } from "@/lib/auth/origin";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = resolveRenderBaseUrl();
+  const baseUrl = getSiteBaseUrl();
 
   return {
     rules: [

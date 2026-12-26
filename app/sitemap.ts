@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createAdminServerClient } from "@/lib/supabase/admin";
 import { isCollectedEditionRecord } from "@/lib/comics/display";
+import { getSiteBaseUrl } from "@/lib/auth/origin";
 
 export const revalidate = 86400;
 
@@ -74,17 +75,6 @@ const MARKET_HUB_SLUGS = [
 const CHUNK_SIZE = 10000;
 const PAGE_SIZE = 1000;
 
-function resolveRenderBaseUrl(): string {
-  const envSite = process.env.NEXT_PUBLIC_SITE_URL?.includes("onrender.com")
-    ? process.env.NEXT_PUBLIC_SITE_URL
-    : undefined;
-  return (
-    process.env.RENDER_EXTERNAL_URL ||
-    envSite ||
-    "https://panel-profits.onrender.com"
-  ).replace(/\/$/, "");
-}
-
 export async function generateSitemaps() {
   // id: 0 = core & market hubs; id: 1..35 = 35 x 10,000 issue chunks covering all 341,596 issues
   return Array.from({ length: 36 }, (_, i) => ({ id: i }));
@@ -93,7 +83,7 @@ export async function generateSitemaps() {
 export default async function sitemap(props: {
   id: Promise<number | string> | number | string;
 }): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = resolveRenderBaseUrl();
+  const baseUrl = getSiteBaseUrl();
   const resolvedId = Number(await props.id);
 
   if (resolvedId === 0) {
