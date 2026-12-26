@@ -4,7 +4,7 @@ import * as React from "react";
 import type { SovereignEquityItem } from "@/lib/equity/canonical-equities";
 import type { MarketIndexRecord } from "@/lib/market/indices";
 import type { EquityItem, EquityResponse } from "@/lib/equity/ticker-types";
-import { lookupReferenceFmv, isProvenSovereignCopy } from "@/lib/pricing/reference-benchmarks";
+import { isSovereignSpecimen } from "@/lib/pricing/market-tiers";
 import { formatComicEquityTicker } from "@/lib/equity/ticker-formatting";
 import {
   resolveHistoricalKeyBadge,
@@ -50,14 +50,11 @@ export function EquitiesRail({ items: initialItems = [], seedItems, indices = []
           const fmv = item.referenceFmvUsd || 0;
           const itemGrade = item.referenceGrade ? String(item.referenceGrade).trim() : null;
 
-          const bench = lookupReferenceFmv(item.seatNumber, item.title, item.canonicalIssueId);
-          const isTrulySovereign =
-            !item.variant &&
-            (item.marketClass === "SOV" ||
-              isProvenSovereignCopy(itemGrade || "", bench, {
-                isVariant: Boolean(item.variant),
-                variantName: item.variant,
-              }));
+          const isTrulySovereign = isSovereignSpecimen({
+            grade: itemGrade,
+            variant: item.variant || "Direct",
+            isVariant: Boolean(item.variant),
+          });
 
           const keyBadge = item.keyBadge || resolveHistoricalKeyBadge(item.series, item.issueNumber);
           const tier = resolveHistoricalScarcityTier({

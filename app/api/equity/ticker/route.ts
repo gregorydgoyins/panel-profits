@@ -5,6 +5,7 @@ import {
   RAIL_MIN_FMV_USD,
 } from "@/lib/equity/continuous-queue-engine";
 import { formatComicEquityTicker } from "@/lib/equity/ticker-formatting";
+import { isSovereignSpecimen } from "@/lib/pricing/market-tiers";
 import {
   resolveHistoricalKeyBadge,
   resolveHistoricalScarcityTier,
@@ -50,17 +51,16 @@ export async function GET(request: Request) {
 
     const itemGrade = item.referenceGrade ? String(item.referenceGrade).trim() : null;
 
-    // Strict Sovereign Constitutional Gating:
-    // Direct universal blue-label 9.8 CE70 constituent (zero variants/reprints/newsstands).
-    const isTrulySovereign =
-      itemGrade === "9.8" &&
-      !item.variant &&
-      (item.marketClass === "SOV" ||
-        Boolean((item as any).isSovereign === true) ||
-        (String(item.id).startsWith("seat-") && (item as any).seatNumber <= 70));
+    // Universal Sovereign rule across the entire catalog (not limited to the 70-comic CE70 barometer):
+    // Any direct universal blue-label 9.8 copy is Sovereign (SOV).
+    const isTrulySovereign = isSovereignSpecimen({
+      grade: itemGrade,
+      variant: item.variant || "Direct",
+      isVariant: Boolean(item.variant),
+    });
 
     // Canonical Market Security Class Legend (lib/equity/ticker-constants.ts):
-    // - SOV: Direct universal blue-label 9.8 CE70 constituent
+    // - SOV: Any direct universal blue-label 9.8 copy
     // - PREMIUM: $45.00+
     // - STD: $25.00 – $44.99
     // - OTC: $17.00 – $24.99

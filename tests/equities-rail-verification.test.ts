@@ -60,4 +60,33 @@ describe("Equities Rail zero-hardcoding & verification guardrails", () => {
     expect(queriesSrc).toContain("ppcf_gcd_series");
     expect(queriesSrc).toContain("ppcf_gcd_publishers");
   });
+
+  it("never lets the 70-comic CE70 barometer gate Sovereign (SOV) or override historical scarcity across the universe", async () => {
+    const { resolveHistoricalScarcityTier } = await import("@/lib/equity/significance-classifier");
+    // A 2024 Post-Modern direct 9.8 is Sovereign (SOV), NOT mythic scarcity
+    expect(
+      resolveHistoricalScarcityTier({ year: 2024, era: "postmodern", isSovereign: true })
+    ).toBe(
+      resolveHistoricalScarcityTier({ year: 2024, era: "postmodern", isSovereign: false })
+    );
+
+    const apiSrc = fs.readFileSync(
+      path.join(process.cwd(), "app", "api", "equity", "ticker", "route.ts"),
+      "utf8"
+    );
+    const railSrc = fs.readFileSync(
+      path.join(process.cwd(), "components", "shell", "equities-rail.tsx"),
+      "utf8"
+    );
+    const cardSrc = fs.readFileSync(
+      path.join(process.cwd(), "components", "tickers", "equity-card.tsx"),
+      "utf8"
+    );
+
+    expect(apiSrc).toContain("isSovereignSpecimen");
+    expect(apiSrc).not.toContain('startsWith("seat-")');
+    expect(railSrc).toContain("isSovereignSpecimen");
+    expect(railSrc).not.toContain("lookupReferenceFmv");
+    expect(cardSrc).not.toContain("Authenticated CE70 benchmark constituent");
+  });
 });

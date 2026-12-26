@@ -62,9 +62,8 @@ export function resolveHistoricalKeyBadge(
 /**
  * Scarcity tier from float mechanics (lib/equity/scarcity-float.ts): the issue's age
  * (era of its own publication year) → assumed print run × survival × 9.0+ share →
- * estimated census → canon tier cutoffs. Price, key status and variants never move it
- * (Price Firewall; modifiers never change scarcity). Only a proven CE70 Sovereign seat
- * is pinned mythic.
+ * estimated census → canon tier cutoffs. Price, key status, variants, and CE70 index
+ * membership never override historical scarcity (Price Firewall; modifiers never change scarcity).
  */
 export function resolveHistoricalScarcityTier(params: {
   year?: number | null;
@@ -73,7 +72,6 @@ export function resolveHistoricalScarcityTier(params: {
   isSovereign?: boolean | null;
   variant?: string | null;
 }): ScarcityTier {
-  if (params.isSovereign) return "mythic";
   return classifyScarcityTier(estimateCensusAt9Plus(params.era, params.year));
 }
 

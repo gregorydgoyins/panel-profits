@@ -1767,12 +1767,12 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
   // A cover found by a wiki name search for a different publisher is a false match: never show it.
   const dbCoverContradicts = coverSourceContradictsPublisher(comic.cover_source, comic.publisher);
   const railOwnCover = railRows.find((r) => r.cover_source === "google_bucket" && r.cover_url)?.cover_url ?? null;
-  // Audited CE70 cover takes priority when verified; otherwise authentic comic cover from database (pp_comics / rail_books)
+  // Authentic comic cover from database (pp_comics / rail_books) takes priority; CE70 dossier cover is fallback only
   const ownComicCover = comic.cover_url && !dbCoverContradicts ? comic.cover_url : null;
   const authoritativeCoverImage =
-    ce70Dossier?.coverUrl ||
     ownComicCover ||
     railOwnCover ||
+    ce70Dossier?.coverUrl ||
     getAuthoritativeCover(comic.series, comic.issue_number, authoritativePublisher, comic.publication_year) ||
     (dbCoverContradicts ? null : comic.cover_retrieval_url || coverEvidence?.image_url) ||
     null;
@@ -1863,11 +1863,18 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
       if (integrityCheck.verified) conf += 40;
       if (comic.gcd_source_id || gcdStoryDossier) conf += 25;
       if (totalGradedCount > 0) conf += 20;
-      if (ce70Dossier) conf += 14;
-      else if (salesObservations.length > 0) conf += 10;
+      if (salesObservations.length > 0) conf += 14;
       return conf > 0 ? Math.min(99, conf) : null;
     })(),
-    keyStatus: ce70SeatMeta ? `CE70 SEAT #${ce70SeatMeta.seatNumber} · MAJOR KEY` : null,
+    keyStatus: (() => {
+      const hasHistoricalKey =
+        (Array.isArray((comic as any).fandom_first_appearances) && (comic as any).fandom_first_appearances.length > 0) ||
+        gcdBadges.length > 0;
+      if (hasHistoricalKey && ce70SeatMeta) return `KEY ISSUE · CE70 INDEX #${ce70SeatMeta.seatNumber}`;
+      if (hasHistoricalKey) return "KEY ISSUE";
+      if (ce70SeatMeta) return `CE70 INDEX #${ce70SeatMeta.seatNumber}`;
+      return null;
+    })(),
     firstAppearance: Array.isArray((comic as any).fandom_first_appearances) && (comic as any).fandom_first_appearances.length > 0
       ? String((comic as any).fandom_first_appearances[0])
       : null,
@@ -3070,7 +3077,7 @@ export default async function ComicDetailPage({ params }: ComicDetailPageProps) 
                   series={comic.series}
                   issueNumber={String(comic.issue_number)}
                   publicationYear={comic.publication_year ?? null}
-                  keyStatus={ce70SeatMeta ? `CE70 SEAT #${ce70SeatMeta.seatNumber} · MAJOR KEY` : (gcdBadges.length > 0 ? "KEY" : "MAJOR KEY")}
+                  keyStatus={fullVariant.keyStatus ?? undefined}
                   storyTitle={(comic as any).fandom_synopsis ? `${seriesLabel} #${comic.issue_number}${comic.publication_year ? ` (${comic.publication_year})` : ""}` : (gcdStoryDossier?.leadStoryTitle || (isSsb01Series ? "Black: One of Five" : comic.title || seriesLabel))}
                   synopsis={(comic as any).fandom_synopsis || gcdStoryDossier?.leadSynopsis || undefined}
                   characters={Array.isArray((comic as any).fandom_characters) ? (comic as any).fandom_characters.slice(0, 10).join(", ") : undefined}

@@ -195,7 +195,7 @@ export const EquityCard = React.memo(function EquityCard({
 
   const detailHref =
     identity.detailUrl ||
-    (effectiveTicker ? `/comics/${encodeURIComponent(effectiveTicker)}` : `/equity/${assetId || "CE70"}`);
+    (effectiveTicker ? `/comics/${encodeURIComponent(effectiveTicker)}` : "/comics");
 
   return (
     <Link
@@ -627,7 +627,7 @@ export const EquityCard = React.memo(function EquityCard({
               {/* Scarcity / Edition / Sovereign Badge */}
               {isProvenSovereign ? (
                 <span
-                  title="Verified Sovereign Copy: Authenticated CE70 benchmark constituent"
+                  title="Sovereign Specimen: Direct Universal Blue Label 9.8"
                   style={{
                     fontSize: "8px",
                     fontFamily: "var(--font-sans, system-ui)",
