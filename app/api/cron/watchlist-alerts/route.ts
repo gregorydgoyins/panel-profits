@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron-auth";
 import { createAdminServerClient } from "@/lib/supabase/admin";
+import { isWebPushConfigured, sendWebPushNotifications } from "@/lib/push/web-push";
 
 export const dynamic = "force-dynamic";
 
@@ -113,6 +114,8 @@ async function handleCron(request: Request) {
   let failed = 0;
   let pushSubscriberHits = 0;
   let pushDispatched = 0;
+  let pushPruned = 0;
+  const webPushReady = isWebPushConfigured();
   const pushWebhookUrl = process.env.PUSH_DISPATCH_WEBHOOK_URL?.trim() || null;
 
   for (const alert of triggered) {
@@ -139,20 +142,33 @@ async function handleCron(request: Request) {
 
       if (pushSubs && pushSubs.length > 0) {
         pushSubscriberHits += pushSubs.length;
-        if (pushWebhookUrl) {
+        const notificationPayload = {
+          title: `Buy Signal: ${alert.series} #${alert.issue_number}`,
+          body: `${alert.target_grade} live at $${Number(alert.live_market_price_usd).toFixed(2)} (target $${Number(alert.target_max_price_usd).toFixed(2)})`,
+          url: `/comics/${alert.issue_id}`,
+          icon: "/icons/icon-192.png",
+          tag: `cbse-watchlist-${alert.issue_id}`,
+        };
+
+        if (webPushReady) {
+          const delivery = await sendWebPushNotifications(pushSubs, notificationPayload);
+          pushDispatched += delivery.sent;
+          if (delivery.expiredEndpoints.length > 0) {
+            await supabase
+              .from("push_subscriptions")
+              .delete()
+              .eq("user_id", alert.user_id)
+              .in("endpoint", delivery.expiredEndpoints);
+            pushPruned += delivery.expiredEndpoints.length;
+          }
+        } else if (pushWebhookUrl) {
           try {
             const pushResp = await fetch(pushWebhookUrl, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 event: "watchlist_push_signal",
-                notification: {
-                  title: `Buy Signal: ${alert.series} #${alert.issue_number}`,
-                  body: `${alert.target_grade} live at $${Number(alert.live_market_price_usd).toFixed(2)} (target $${Number(alert.target_max_price_usd).toFixed(2)})`,
-                  url: `/comics/${alert.issue_id}`,
-                  icon: "/icons/icon-192.png",
-                  tag: `cbse-watchlist-${alert.issue_id}`,
-                },
+                notification: notificationPayload,
                 subscriptions: pushSubs.map((sub) => ({
                   endpoint: sub.endpoint,
                   keys: { p256dh: sub.p256dh, auth: sub.auth },
@@ -195,6 +211,7 @@ async function handleCron(request: Request) {
     failed_count: failed,
     push_subscriber_hits: pushSubscriberHits,
     push_dispatched_count: pushDispatched,
+    push_pruned_count: pushPruned,
     executed_at_utc: new Date().toISOString(),
   });
 }

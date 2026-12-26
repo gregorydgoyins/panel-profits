@@ -6,7 +6,7 @@ This guide covers (1) activating live Web Push notifications for Watchlist price
 
 ## 1. Activating Live Web Push Notifications
 
-The PWA service worker ([`public/sw.js`](../public/sw.js)), subscription API ([`app/api/push/subscribe/route.ts`](../app/api/push/subscribe/route.ts)), Watchlist UI toggle ([`components/watchlist/PushAlertsToggle.tsx`](../components/watchlist/PushAlertsToggle.tsx)), and Supabase `public.push_subscriptions` table are already live.
+The PWA service worker ([`public/sw.js`](../public/sw.js)), subscription API ([`app/api/push/subscribe/route.ts`](../app/api/push/subscribe/route.ts)), Watchlist UI toggle ([`components/watchlist/PushAlertsToggle.tsx`](../components/watchlist/PushAlertsToggle.tsx)), direct VAPID sender ([`lib/push/web-push.ts`](../lib/push/web-push.ts)), cron dispatcher ([`app/api/cron/watchlist-alerts/route.ts`](../app/api/cron/watchlist-alerts/route.ts)), and Supabase `public.push_subscriptions` table are already live.
 
 ### Step A — Generate VAPID Keys
 Run once on any machine with Node.js:
@@ -16,18 +16,18 @@ npx web-push generate-vapid-keys
 ```
 
 ### Step B — Add Render Environment Variables
-In the Render Dashboard for `comicbookstockexchange.com`, add:
+In the Render Dashboard for `comicbookstockexchange.com` (also declared in [`render.yaml`](../render.yaml)), add:
 
 | Variable | Visibility | Value |
 | --- | --- | --- |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public (client + server) | Public key output from `web-push` |
 | `VAPID_PRIVATE_KEY` | Secret (server only) | Private key output from `web-push` |
 | `VAPID_SUBJECT` | Server | `mailto:alerts@comicbookstockexchange.com` |
-| `PUSH_DISPATCH_WEBHOOK_URL` | Optional secret | Optional Edge Function or worker URL that signs & delivers Web Push payloads from `app/api/cron/watchlist-alerts/route.ts` |
 
-Once `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set and Render redeploys:
+Once `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set and Render redeploys:
 - Signed-in users can tap **Enable Push Alerts** on `/watchlist`.
 - Subscriptions are saved in `public.push_subscriptions` with user-scoped RLS.
+- When `panel-profits-watchlist-alerts` runs, triggered alerts are encrypted and delivered directly to Apple APNs / Google FCM / Mozilla Autopush via `web-push` (no external webhook required), and expired (`404`/`410`) endpoints are pruned automatically.
 - On iOS, users must first install the PWA via **Share → Add to Home Screen** (iOS requires standalone mode for Web Push).
 
 ---

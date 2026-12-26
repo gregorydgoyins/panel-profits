@@ -75,4 +75,31 @@ describe("P2 mobile & offline features", () => {
     const configSource = fs.readFileSync(configPath, "utf8");
     expect(configSource).toContain("camera=(self)");
   });
+
+  it("wires VAPID Web Push env vars in render.yaml and degrades gracefully when unset", async () => {
+    const renderYaml = fs.readFileSync(path.join(process.cwd(), "render.yaml"), "utf8");
+    expect(renderYaml).toContain("NEXT_PUBLIC_VAPID_PUBLIC_KEY");
+    expect(renderYaml).toContain("VAPID_PRIVATE_KEY");
+    expect(renderYaml).toContain("VAPID_SUBJECT");
+
+    const { isWebPushConfigured, sendWebPushNotifications } = await import("@/lib/push/web-push");
+    const prevPub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    const prevPriv = process.env.VAPID_PRIVATE_KEY;
+    delete process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    delete process.env.VAPID_PRIVATE_KEY;
+
+    try {
+      expect(isWebPushConfigured()).toBe(false);
+      const res = await sendWebPushNotifications(
+        [{ endpoint: "https://push.example.test/sub", p256dh: "key", auth: "auth" }],
+        { title: "Test", body: "Body", url: "/watchlist" }
+      );
+      expect(res.configured).toBe(false);
+      expect(res.sent).toBe(0);
+      expect(res.expiredEndpoints).toEqual([]);
+    } finally {
+      if (prevPub !== undefined) process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = prevPub;
+      if (prevPriv !== undefined) process.env.VAPID_PRIVATE_KEY = prevPriv;
+    }
+  });
 });
