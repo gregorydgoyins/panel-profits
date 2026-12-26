@@ -53,8 +53,8 @@ async function fetchPanelTelemetryRaw(): Promise<{
         .order("index_code"),
       cleanDb
         .from("recovered_index_observations")
-        .select("index_code,index_value,base_value,constituent_count,observation_date")
-        .order("observation_date", { ascending: false })
+        .select("index_code,index_value,previous_value,valid_constituent_count,observation_time")
+        .order("observation_time", { ascending: false })
         .limit(100),
     ]);
     const marketState: any = null;
@@ -76,9 +76,9 @@ async function fetchPanelTelemetryRaw(): Promise<{
         if (!latestByIndex.has(obs.index_code)) {
           latestByIndex.set(obs.index_code, {
             index_value: Number(obs.index_value),
-            base_value: Number(obs.base_value),
-            constituent_count: Number(obs.constituent_count),
-            date: obs.observation_date,
+            base_value: obs.previous_value != null ? Number(obs.previous_value) : Number(obs.index_value),
+            constituent_count: Number(obs.valid_constituent_count ?? 0),
+            date: String(obs.observation_time || ""),
           });
         }
       }

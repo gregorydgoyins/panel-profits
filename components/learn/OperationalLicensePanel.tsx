@@ -207,11 +207,11 @@ export function OperationalLicensePanel({
             return (
               <div
                 key={cert.id}
-                className="rounded-xl border border-slate-800 bg-[#0B0F17] p-5 space-y-3"
+                className="min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-[#0B0F17] p-4 sm:p-5 space-y-3"
               >
-                <div className="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase">
+                <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2 border-b border-slate-800/80 pb-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] font-mono uppercase">
                       <span className={`rounded border px-1.5 py-0.5 font-bold ${tierBadgeClass}`}>
                         {tierBadge}
                       </span>
@@ -219,9 +219,9 @@ export function OperationalLicensePanel({
                       <span className="text-slate-600">·</span>
                       <span className="text-slate-400">{cert.region}</span>
                     </div>
-                    <h3 className="mt-1.5 text-base font-bold text-white flex items-center gap-2">
+                    <h3 className="mt-1.5 text-base font-bold text-white flex items-center gap-2 min-w-0">
                       <Award className="h-4 w-4 text-amber-300 shrink-0" />
-                      <span>{cert.name}</span>
+                      <span className="break-words">{cert.name}</span>
                     </h3>
                   </div>
                   <span
@@ -245,7 +245,7 @@ export function OperationalLicensePanel({
                       <Link
                         key={c.id}
                         href={`/learn/${c.id}`}
-                        className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
+                        className={`flex min-h-[44px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
                           cPassed
                             ? "border-emerald-500/40 bg-emerald-950/15 text-emerald-200"
                             : unlocked
@@ -253,7 +253,7 @@ export function OperationalLicensePanel({
                             : "border-slate-800/60 bg-[#07090E] text-slate-500 hover:border-slate-700"
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
                           {cPassed ? (
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                           ) : unlocked ? (

@@ -71,4 +71,20 @@ describe("members-only gate", () => {
       expect(res.status, p).toBe(410);
     }
   });
+
+  it("permanently 301-redirects legacy panel-profits.onrender.com traffic to comicbookstockexchange.com", async () => {
+    const legacyReq = new NextRequest("https://panel-profits.onrender.com/comics/FF001?tab=terminal", {
+      headers: { host: "panel-profits.onrender.com" },
+    });
+    const res = await proxy(legacyReq);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://comicbookstockexchange.com/comics/FF001?tab=terminal");
+  });
+
+  it("allows read-only GET /api/news and /api/youtube/search publicly while blocking POST /api/news", async () => {
+    expect((await proxy(req("/api/news"))).status).toBe(200);
+    expect((await proxy(req("/api/youtube/search?q=spider-man"))).status).toBe(200);
+    const postNews = new NextRequest("https://comicbookstockexchange.com/api/news", { method: "POST" });
+    expect((await proxy(postNews)).status).toBe(401);
+  });
 });

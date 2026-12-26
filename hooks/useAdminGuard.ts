@@ -9,6 +9,16 @@ export function useAdminGuard() {
   useEffect(() => {
     let active = true;
 
+    const hasAuth =
+      typeof document !== "undefined" &&
+      document.cookie.split("; ").some((c) => c.startsWith("sb-") || c.includes("auth-token"));
+
+    if (!hasAuth) {
+      setIsAdmin(false);
+      setIsLoading(false);
+      return;
+    }
+
     fetch("/api/account/state", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((state) => {

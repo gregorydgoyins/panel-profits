@@ -60,6 +60,7 @@ export default async function MarketPage() {
                   <Link
                     key={comic.id}
                     href={`/comics/${encodeURIComponent(comic.id)}`}
+                    prefetch={false}
                     title={`${comic.series} #${comic.issue_number || "1"} — Click to inspect trading dossier`}
                     className="group flex items-center gap-2 bg-slate-900/80 hover:bg-slate-800/90 px-3 py-1.5 border border-slate-800 hover:border-cyan-500/60 rounded transition-all cursor-pointer shadow-sm"
                   >

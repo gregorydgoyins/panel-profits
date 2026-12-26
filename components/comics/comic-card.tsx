@@ -25,6 +25,7 @@ export function ComicCard({ comic, v5Supply }: ComicCardProps) {
   return (
     <Link
       href={`/comics/${comic.id}`}
+      prefetch={false}
       className="markets-rimlight-hover group relative flex flex-col justify-between overflow-hidden rounded-lg bg-[#111319] transition-all duration-200"
     >
       <div className="p-3">

@@ -126,7 +126,7 @@ export default async function WikiRecordPage({ params }: { params: Promise<{ ppc
           p_keys: [{ k: "wiki", title: (comic.series_name || "").replace(/^The /i, ""), issue: comic.issue_number }],
         })
       : Promise.resolve({ data: [], error: null }),
-    db.from("ppcf_creator_links").select("creator_name,role").eq("ppcf_id", ppcfId).limit(30),
+    db.from("ppcf_creator_links").select("credit_name,credited_as,relationship").eq("ppcf_id", ppcfId).limit(30),
   ]);
 
   let story = savedStory;
@@ -226,7 +226,12 @@ export default async function WikiRecordPage({ params }: { params: Promise<{ ppc
     issueNumber: comic.issue_number,
   });
 
-  const dbCreators = (creatorLinksResult.data || []) as { creator_name?: string; role?: string }[];
+  const dbCreators = ((creatorLinksResult.data || []) as { credit_name?: string | null; credited_as?: string | null; relationship?: string | null }[])
+    .map((r) => ({
+      creator_name: r.credit_name || r.credited_as || undefined,
+      role: r.relationship || undefined,
+    }))
+    .filter((r) => Boolean(r.creator_name));
   const characters = [
     ...new Map(
       [...(story?.entities?.featuredCharacters || []), ...(story?.entities?.antagonists || [])].map((e) => [e.url, e]),

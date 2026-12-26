@@ -119,9 +119,24 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   requestHeaders.set("x-panel-profits-path", path);
 
+  // Permanently redirect legacy Render hostnames to canonical comicbookstockexchange.com (SEO dedup)
+  const rawHost =
+    (request.headers.get("x-forwarded-host") || request.headers.get("host") || request.nextUrl.host || "")
+      .split(",")[0]
+      .trim()
+      .split(":")[0]
+      .toLowerCase();
+  if (rawHost.endsWith(".onrender.com") && !path.startsWith("/api/cron/")) {
+    const canonical = new URL(path + request.nextUrl.search, "https://comicbookstockexchange.com");
+    return NextResponse.redirect(canonical, 301);
+  }
+
   const ua = (request.headers.get("user-agent") || "").toLowerCase();
   const isSearchBot = ALLOWED_SEARCH_BOTS.some((b) => ua.includes(b));
   const isCronRoute = path.startsWith("/api/cron/");
+  const isPrefetch =
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose") === "prefetch";
   const isProtectedSurface =
     under(path, ["/comics"]) || under(path, ["/api"]);
   const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
@@ -140,11 +155,11 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  // Sliding-window rate limiting: 20 req/min on /api/og/*; 600 req/min for signed-in users (separate bucket) or 60 req/min anonymous on /comics/* and /api/*
-  if (!isSearchBot) {
+  // Sliding-window rate limiting: skip Next.js router prefetches so normal scrolling doesn't self-DDoS with 429s
+  if (!isSearchBot && !isPrefetch) {
     const ip = getClientIp(request);
     if (under(path, ["/api/og"])) {
-      const rl = checkRateLimit(ip, "og", 20);
+      const rl = checkRateLimit(ip, "og", 30);
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Rate limit exceeded" },
@@ -154,7 +169,7 @@ export async function proxy(request: NextRequest) {
     } else if (isProtectedSurface) {
       const rl = hasAuthCookie
         ? checkRateLimit(ip, "api_comics_auth", 600)
-        : checkRateLimit(ip, "api_comics", 60);
+        : checkRateLimit(ip, "api_comics", 240);
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Rate limit exceeded" },
@@ -172,6 +187,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Sniper is disabled" }, { status: 410 });
   }
 
+  // Read-only public feeds embedded inside public /comics/[id] pages
+  const isPublicReadOnlyApi =
+    request.method === "GET" &&
+    (path === "/api/news" || path === "/api/youtube/search");
+
   // Public marketing, SEO catalog, & crawler surface: no session work at all.
   if (
     PUBLIC_LEAD.includes(path) ||
@@ -179,7 +199,8 @@ export async function proxy(request: NextRequest) {
     PUBLIC_EXACT.includes(path) ||
     path.startsWith("/sitemap/") ||
     /^\/google[a-zA-Z0-9]+\.html$/.test(path) ||
-    under(path, PUBLIC_API)
+    under(path, PUBLIC_API) ||
+    isPublicReadOnlyApi
   ) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }

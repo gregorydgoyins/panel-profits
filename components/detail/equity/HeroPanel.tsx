@@ -177,11 +177,11 @@ export default function HeroPanel({
 
   return (
     <>
-      <div className="rounded-xl p-6 mb-6 relative overflow-hidden" style={{ background: scarcityColors.bgGradient || scarcityColors.bg || '#111827', border: `2px solid ${scarcityColors.border}40` }}>
+      <div className="rounded-xl p-4 sm:p-6 mb-6 relative overflow-hidden" style={{ background: scarcityColors.bgGradient || scarcityColors.bg || '#111827', border: `2px solid ${scarcityColors.border}40` }}>
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: `linear-gradient(90deg, ${eraColors.border}00, ${eraColors.border}, ${eraColors.border}00)` }} />
-        <div className="flex gap-6 flex-wrap">
+        <div className="flex flex-col md:flex-row gap-5 md:gap-6">
           {/* Cover image */}
-          <div id="no-cover-badge" className="flex-shrink-0">
+          <div id="no-cover-badge" className="flex-shrink-0 mx-auto md:mx-0">
             {heroSrc ? (
               <button
                 type="button"

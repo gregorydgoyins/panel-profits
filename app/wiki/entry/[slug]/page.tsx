@@ -143,24 +143,25 @@ export default async function LoreEntityPage({
           // 2. Try GCD creator lookup
           const { data: gcdCreator } = await adminDb
             .from('ppcf_gcd_creators')
-            .select('gcd_creator_id, official_name, birth_date, death_date, notes')
+            .select('gcd_creator_id, official_name, birth_city, death_city, biography, disambiguation')
             .ilike('official_name', `%${safeName}%`)
             .limit(1)
             .maybeSingle();
 
           if (gcdCreator) {
-            const lifespan =
-              gcdCreator.birth_date || gcdCreator.death_date
-                ? `${gcdCreator.birth_date || '?'} – ${gcdCreator.death_date || 'Present'}`
+            const originInfo =
+              gcdCreator.birth_city || gcdCreator.death_city
+                ? [gcdCreator.birth_city, gcdCreator.death_city].filter(Boolean).join(' · ')
                 : undefined;
             entity = {
               slug,
               title: gcdCreator.official_name,
               universe: 'CANONICAL',
               type: 'creator',
-              reality: lifespan,
+              reality: originInfo,
               summary:
-                gcdCreator.notes ||
+                gcdCreator.biography ||
+                gcdCreator.disambiguation ||
                 `${gcdCreator.official_name} is an indexed comic book creator in the Panel Profits Grand Comics Database bibliographic archive.`,
             };
           }
@@ -211,12 +212,12 @@ export default async function LoreEntityPage({
 
   if (!universe && safeLookup.length >= 2) {
     try {
+      const ftsQuery = safeLookup.replace(/\s+/g, ' ').slice(0, 80);
       const [storiesRes, creatorRes] = await Promise.all([
-        adminDb
-          .from('ppcf_gcd_stories')
-          .select('gcd_story_id, title, feature, synopsis, script, pencils')
-          .or(`characters.ilike.%${safeLookup}%,feature.ilike.%${safeLookup}%,title.ilike.%${safeLookup}%`)
-          .limit(8),
+        adminDb.rpc('search_ppcf_gcd_stories', {
+          p_query: ftsQuery,
+          p_limit: 8,
+        }),
         adminDb
           .from('ppcf_gcd_creators')
           .select('gcd_creator_id')

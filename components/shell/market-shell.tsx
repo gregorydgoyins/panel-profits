@@ -43,18 +43,26 @@ export async function MarketShell({ children }: MarketShellProps) {
     return <>{children}</>;
   }
 
+  const isHome = pathname === "/" || pathname === "";
+
   // Rotate the starting chunk once an hour (not per request) so the rail stays varied but its query is cacheable.
   const totalChunks = Math.floor(TOTAL_CATALOG_UNIVERSE / 260);
   const randomChunk = Math.floor(Date.now() / 3_600_000) % totalChunks;
   const randomInitialOffset = randomChunk * 260;
 
-  // Pure public shell queries
-  const [telemetry, newsStories, marketIndices, initialEquities] = await Promise.all([
+  // Pure public shell queries (skip heavy sovereign rail query on non-home routes)
+  const [telemetry, rawNewsStories, marketIndices, initialEquities] = await Promise.all([
     cachedTelemetry(),
-    getNewsStories(32),
+    getNewsStories(20),
     calculateMarketIndices(),
-    cachedSovereign(40, randomInitialOffset),
+    isHome ? cachedSovereign(40, randomInitialOffset) : Promise.resolve([]),
   ]);
+
+  const newsStories = rawNewsStories.slice(0, 20).map((story) => ({
+    ...story,
+    summary: story.summary ? story.summary.slice(0, 160) : "",
+    content: undefined,
+  }));
 
   return (
     <div className="flex min-h-screen flex-col bg-[#07080B] text-slate-100 antialiased selection:bg-purple-900 selection:text-purple-100">
@@ -70,12 +78,14 @@ export async function MarketShell({ children }: MarketShellProps) {
         </MobileRailsGate>
       </div>
 
-      {/* Non-Sticky Flow Rails: Desktop default on Home (/); on mobile revealed on demand via Live toggle */}
-      <MobileRailsGate>
-        <RailVisibility setting="equities"><EquitiesRail items={initialEquities} indices={marketIndices} initialOffset={randomInitialOffset} /></RailVisibility>
-        <RailVisibility setting="assets"><AssetsRail /></RailVisibility>
-        <RailVisibility setting="diary"><DiaryRail /></RailVisibility>
-      </MobileRailsGate>
+      {/* Non-Sticky Flow Rails: Server-rendered only on Home (/) to avoid ~800KB hidden HTML bloat on inner routes */}
+      {isHome && (
+        <MobileRailsGate>
+          <RailVisibility setting="equities"><EquitiesRail items={initialEquities} indices={marketIndices} initialOffset={randomInitialOffset} /></RailVisibility>
+          <RailVisibility setting="assets"><AssetsRail /></RailVisibility>
+          <RailVisibility setting="diary"><DiaryRail /></RailVisibility>
+        </MobileRailsGate>
+      )}
 
       <main className="flex-1 min-w-0">{children}</main>
       <Footer />

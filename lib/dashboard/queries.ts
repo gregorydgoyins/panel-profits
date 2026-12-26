@@ -103,9 +103,9 @@ export async function getMarketTelemetry(): Promise<MarketTelemetry | null> {
     const cleanDb = createCleanReadOnlyServerClient();
     const { data: obs } = await cleanDb
       .from("recovered_index_observations")
-      .select("index_code,index_value,base_value,observation_date")
+      .select("index_code,index_value,previous_value,observation_time")
       .eq("index_code", "CE70")
-      .order("observation_date", { ascending: false })
+      .order("observation_time", { ascending: false })
       .limit(1)
       .maybeSingle();
 
